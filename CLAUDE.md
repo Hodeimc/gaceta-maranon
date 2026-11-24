@@ -116,3 +116,18 @@ El disparo manual (`workflow_dispatch`) usa `--forzar`.
   (puede partir de los `archivo/*.sesgo.json`).
 - Reintentos con backoff también en las llamadas al LLM (los feeds ya los tienen).
 - Canal de entrega: de momento solo `archivo/` en el repo (email/Telegram listos si se añaden los secrets).
+- **Gaceta en audio (MP3) por Telegram** — siguiente tarea acordada con Hodei (24/11/2026), para
+  escucharla en el móvil:
+  1. Hodei crea el bot con @BotFather y añade los secrets `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`
+     (guiarle paso a paso; que no pegue el token en la conversación).
+  2. Nuevo `gaceta/audio.py` (sin LLM): limpiar el Markdown para el oído (sin `*Fuentes*` ni URLs,
+     pausas entre noticias) y sintetizar con `edge-tts` (voz neural es-ES, gratis, sin clave; no es
+     API oficial de Microsoft → si falla, la gaceta sigue en texto, como una fuente caída).
+  3. Enviar con `sendAudio` de Telegram además del texto. **No guardar el MP3 en `archivo/`**
+     (~3 MB/día ≈ 1 GB/año en git).
+  4. Parámetros en `config.yaml` (activar, voz, velocidad), `requirements.txt`, test offline
+     con mocks y README.
+  - Referencia: la edición de ~1.150 palabras da ~7–8 min de audio.
+  - WhatsApp descartado: solo es automatizable con la API oficial de Meta (cuenta de desarrollador,
+    plantillas aprobadas); las librerías no oficiales arriesgan el bloqueo del número. Hodei puede
+    reenviar el audio de Telegram a WhatsApp a mano.
