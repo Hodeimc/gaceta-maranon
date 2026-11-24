@@ -3,103 +3,116 @@
   "alertas": [
     {
       "tema": 1,
-      "titulo_tema": "Jensen Huang vuelve a dirigir Nvidia tras su dimisión y Trump atribuye el acuerdo a su intervención",
+      "titulo_tema": "Jensen Huang vuelve a dirigir Nvidia tras la intervención de Trump y la empresa se dispara en bolsa",
       "fuente": "BBC Mundo",
       "tipo": "opinion_como_hecho",
-      "fragmento": "Trump, admitió lo obvio: que fue su mensaje de \"No estás despedido\"",
-      "explicacion": "Presenta como hecho evidente la causalidad de la intervención de Trump y usa «admitió lo obvio»; lo neutro sería «Trump afirmó que había intervenido»."
+      "fragmento": "admitió lo obvio: que fue su mensaje de \"No estás despedido\"",
+      "explicacion": "Presenta como evidente una causalidad que es valoración del autor; la versión neutra sería \"Trump afirmó que su intervención influyó en la decisión\"."
     },
     {
       "tema": 1,
-      "titulo_tema": "Jensen Huang vuelve a dirigir Nvidia tras su dimisión y Trump atribuye el acuerdo a su intervención",
-      "fuente": "BBC Mundo",
+      "titulo_tema": "Jensen Huang vuelve a dirigir Nvidia tras la intervención de Trump y la empresa se dispara en bolsa",
+      "fuente": "BBC News",
       "tipo": "opinion_como_hecho",
-      "fragmento": "Jensen era demasiado importante como para ser despedido.",
-      "explicacion": "Valoración del autor presentada como hecho; debería atribuirse o presentarse como opinión."
+      "fragmento": "The U-turn suggests Nvidia's board believe Huang is irreplaceable.",
+      "explicacion": "Atribuye una creencia a la junta sin cita ni fuente; debería presentarse como interpretación o atribuirse."
     },
     {
       "tema": 3,
-      "titulo_tema": "Ucrania hunde una corbeta rusa en el puerto de Libia y la guerra se extiende al Mediterráneo",
+      "titulo_tema": "Irán anuncia el cierre progresivo del estrecho de Ormuz mientras Qatar intenta reactivar las negociaciones de paz",
+      "fuente": "The Hindu",
+      "tipo": "encuadre",
+      "fragmento": "following the Republican Party's wipeout in this month's midterm elections",
+      "explicacion": "El marco prioriza la política interna estadounidense y usa \"wipeout\" valorativo; neutro: \"tras la derrota republicana en las elecciones legislativas\"."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Elecciones generales del 29N: campaña en su última semana, debates y sondeos con PP y Vox en el centro del debate",
+      "fuente": "The Guardian",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "familiar, baseless conspiracy theories",
+      "explicacion": "Califica sin atribuir de infundadas y conspirativas las afirmaciones de Abascal; sería neutro describir lo que dijo y citar rebatimientos atribuidos."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Elecciones generales del 29N: campaña en su última semana, debates y sondeos con PP y Vox en el centro del debate",
+      "fuente": "France 24 Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Vox, la máxima expresión de la ultraderecha española",
+      "explicacion": "Etiqueta ideológica presentada como hecho y superlativo; más neutro \"partido de derecha radical\" o atribuir la calificación."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Ucrania ataca con drones navales buques rusos en la costa de Libia y el conflicto se extiende al Mediterráneo",
       "fuente": "BBC News",
       "tipo": "lenguaje_cargado",
       "fragmento": "The audacious and successful night-time attack in Benghazi",
-      "explicacion": "«Audaz y exitoso» valora positivamente la operación ucraniana; sería neutro «el ataque nocturno»."
+      "explicacion": "Adjetivos de elogio hacia la operación ucraniana en la voz del medio; neutro: \"el ataque nocturno\"."
     },
     {
-      "tema": 3,
-      "titulo_tema": "Ucrania hunde una corbeta rusa en el puerto de Libia y la guerra se extiende al Mediterráneo",
+      "tema": 5,
+      "titulo_tema": "Ucrania ataca con drones navales buques rusos en la costa de Libia y el conflicto se extiende al Mediterráneo",
+      "fuente": "BBC News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "batter Ukraine's civilian population into submission",
+      "explicacion": "Atribuye a Rusia una intención con lenguaje valorativo sin atribución; sería neutro describir los ataques con misiles y drones."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Ucrania ataca con drones navales buques rusos en la costa de Libia y el conflicto se extiende al Mediterráneo",
       "fuente": "BBC Mundo",
       "tipo": "lenguaje_cargado",
       "fragmento": "El audaz y exitoso ataque nocturno en Bengasi",
-      "explicacion": "Adjetivos valorativos favorables a Ucrania sin atribución; bastaría «el ataque nocturno»."
+      "explicacion": "Adjetivos de elogio hacia la operación ucraniana en la voz del medio; neutro: \"el ataque nocturno\"."
     },
     {
-      "tema": 3,
-      "titulo_tema": "Ucrania hunde una corbeta rusa en el puerto de Libia y la guerra se extiende al Mediterráneo",
-      "fuente": "BBC News",
-      "tipo": "atribucion_asimetrica",
-      "fragmento": "batter Ukraine's civilian population into submission",
-      "explicacion": "Se atribuye a Rusia un propósito como hecho, sin atribución, mientras los ataques ucranianos se describen como «audaces»; debería atribuirse la intención."
-    },
-    {
-      "tema": 3,
-      "titulo_tema": "Ucrania hunde una corbeta rusa en el puerto de Libia y la guerra se extiende al Mediterráneo",
-      "fuente": "BBC Mundo",
-      "tipo": "atribucion_asimetrica",
-      "fragmento": "lleva a cabo una campaña incesante para doblegar a la población civil ucraniana",
-      "explicacion": "Atribuye como hecho una intención a Rusia sin fuente, mientras los ataques ucranianos se describen con adjetivos positivos."
-    },
-    {
-      "tema": 5,
-      "titulo_tema": "Irán amenaza con cerrar cada vez más el estrecho de Ormuz mientras Catar busca reactivar las negociaciones de paz",
-      "fuente": "Fox News",
-      "tipo": "encuadre",
-      "fragmento": "our economic pressure campaign is devastating Iran to such an extent",
-      "explicacion": "El artículo recoge sin contraste la versión de un funcionario estadounidense sobre la eficacia del bloqueo; debería equilibrarse con otras fuentes o datos."
-    },
-    {
-      "tema": 5,
-      "titulo_tema": "Irán amenaza con cerrar cada vez más el estrecho de Ormuz mientras Catar busca reactivar las negociaciones de paz",
-      "fuente": "Fox News",
+      "tema": 7,
+      "titulo_tema": "La UE presenta su 22.º paquete de sanciones contra Rusia: veto a deportistas con bandera rusa y ampliación contra la flota fantasma",
+      "fuente": "The Guardian",
       "tipo": "lenguaje_cargado",
-      "fragmento": "\"professional tap dancers\"",
-      "explicacion": "La frase de Trump sobre los negociadores iraníes se incluye como cita atribuida, pero el encabezado y el relato no contextualizan que es un insulto político; riesgo menor."
+      "fragmento": "sanctions against the Kremlin's war machine",
+      "explicacion": "Expresión valorativa para designar al Estado ruso; neutro: \"sanciones contra Rusia\"."
     },
     {
-      "tema": 10,
-      "titulo_tema": "Sheikh Hasina anuncia que regresará a Bangladés el 16 de diciembre pese a su condena a muerte",
-      "fuente": "DW Español",
-      "tipo": "atribucion_asimetrica",
-      "fragmento": "\"A un terrorista nunca se le permitirá regresar, salvo mediante extradición\"",
-      "explicacion": "Se cita la calificación de «terrorista» sin contexto de que el Gobierno acusa a Hasina; aunque está atribuida, BBC añade el contexto de las acusaciones y la negativa de Hasina."
+      "tema": 9,
+      "titulo_tema": "El Consejo de Ministros aprueba el permiso de nacimiento de 20 semanas, un duelo de 10 días y límites al crédito al consumo",
+      "fuente": "La Vanguardia",
+      "tipo": "encuadre",
+      "fragmento": "Ahora, a solo cinco días de las elecciones, el Consejo de Ministros extenderá el permiso una semana más.",
+      "explicacion": "Enmarca la medida como electoralista sin atribuirlo; neutro: informar de la fecha sin sugerir motivación."
     },
     {
-      "tema": 12,
-      "titulo_tema": "La UE propone restringir la llegada de coches híbridos chinos y de otros países con cuotas desde el 1 de diciembre",
+      "tema": 11,
+      "titulo_tema": "Bruselas fija un tope a la llegada de híbridos chinos y otros países desde el 1 de diciembre",
       "fuente": "La Vanguardia",
       "tipo": "lenguaje_cargado",
       "fragmento": "frenar la avalancha de coches híbridos chinos",
-      "explicacion": "«Avalancha» es un término valorativo en voz del medio; lo neutro sería «el aumento de las importaciones»."
-    },
-    {
-      "tema": 12,
-      "titulo_tema": "La UE propone restringir la llegada de coches híbridos chinos y de otros países con cuotas desde el 1 de diciembre",
-      "fuente": "La Vanguardia",
-      "tipo": "lenguaje_cargado",
-      "fragmento": "la cruzada de Bruselas no se limita a China",
-      "explicacion": "«Cruzada» es un término ideológico y cargado; lo neutro sería «las medidas de Bruselas»."
-    },
-    {
-      "tema": 12,
-      "titulo_tema": "La UE propone restringir la llegada de coches híbridos chinos y de otros países con cuotas desde el 1 de diciembre",
-      "fuente": "El Correo",
-      "tipo": "opinion_como_hecho",
-      "fragmento": "El principal problema de Europa sigue siendo Pekín",
-      "explicacion": "Valoración del medio presentada como hecho, sin atribución; sería neutro «China es el mayor exportador de híbridos a la UE»."
+      "explicacion": "\"Avalancha\" es un término alarmista donde cabría \"aumento de las importaciones\"."
     }
   ],
   "auditoria": {
-    "neutral": true,
-    "problemas": []
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "The Guardian califica esas afirmaciones de infundadas.",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Añadir la respuesta de Abascal o de Vox, o de Sánchez y el PSOE, para equilibrar. Por ejemplo: «The Guardian considera infundadas esas afirmaciones; Vox sostiene que…»."
+      },
+      {
+        "frase": "Según The Guardian, Vox podría acercarse al 20% de los votos y formar un Gobierno de coalición con el PP.",
+        "tipo": "encuadre",
+        "sugerencia": "Presentar las proyecciones de todos los partidos principales, no solo el escenario de Vox y PP, e indicar la fuente y la fecha de las encuestas."
+      },
+      {
+        "frase": "Huang dimitió el 12 de noviembre tras revelarse varias relaciones extramatrimoniales, una de ellas con una mujer presuntamente espía de China",
+        "tipo": "omision",
+        "sugerencia": "Indicar quién hizo la acusación de espionaje y si hay pruebas. Por ejemplo: «según [fuente], una de ellas con una mujer a la que se acusa de espiar para China»."
+      },
+      {
+        "frase": "Zelenski la calificó de «operación ejemplar» y Rusia, de «escalada peligrosa».",
+        "tipo": "omision",
+        "sugerencia": "El párrafo no recoge ninguna versión independiente de lo ocurrido. Añadir que los datos proceden de las partes y, si existe, la confirmación o el desmentido de un tercero."
+      }
+    ]
   }
 }
