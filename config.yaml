@@ -27,6 +27,8 @@ analizar_sesgo: true           # agente: detecta sesgo de las fuentes y avisa al
 guardarrail_neutralidad: true  # guardarraíl: audita el texto final (solo avisa, no reescribe)
 
 num_temas: 12                  # temas que entran en la gaceta (~5 min de lectura)
+palabras_min: 900              # longitud objetivo del texto (sin contar las líneas de fuentes)
+palabras_max: 1200             # el redactor reparte este máximo entre los temas
 articulos_por_tema: 3          # cuántas fuentes distintas se leen a fondo por tema
 palabras_por_articulo: 600     # recorte del texto completo de cada artículo
 

@@ -92,6 +92,7 @@ class BackendFalso:
             base = {"tipo": "lenguaje_cargado", "fragmento": "catástrofe", "explicacion": "valorativo"}
             return {"alertas": [
                 {**base, "tema": 1, "fuente": "Medio A"},           # válida
+                {**base, "tema": 1, "fuente": "Medio B (ES)"},      # válida: se quita la región
                 {**base, "tema": 99, "fuente": "Medio A"},          # tema inexistente
                 {**base, "tema": 2, "fuente": "Medio Inventado"},   # fuente ajena al tema
             ]}
@@ -131,8 +132,10 @@ def test_flujo_completo(tmp_path):
         assert "TEMA 1: Terremoto en Japón" in dossier
 
         alertas = agentes.analizar_sesgo(backend, temas, dossier, CFG)
-        assert len(alertas) == 1, "descarta alertas con tema o fuente inválidos"
-        assert temas[0].alertas[0].fuente == "Medio A" and not temas[1].alertas
+        assert len(alertas) == 2, "descarta alertas con tema o fuente inválidos"
+        assert [a.fuente for a in temas[0].alertas] == ["Medio A", "Medio B"],             "normaliza la fuente quitando la región entre paréntesis"
+        assert not temas[1].alertas
+        assert "FUENTE: Medio A | región:" in dossier
 
         borrador = agentes.redactar(backend, temas, dossier, CFG, hoy, "lunes")
         assert "<alertas_de_sesgo>" in backend.llamadas[-1]["mensaje"], "el redactor recibe las alertas"
@@ -221,6 +224,24 @@ def test_fallos_no_tumban_la_gaceta():
     assert agentes.auditar_neutralidad(BackendRoto(), "texto", CFG) == {"neutral": None, "problemas": []}
 
 
+def test_longitud_redactor():
+    """El prompt lleva el presupuesto de palabras del YAML y el contador ignora las fuentes."""
+    md = "# Gaceta\n**Titular**. Una dos tres.\n*Fuentes: [A](http://a), [B](http://b)*"
+    assert agentes.contar_palabras(md) == 6
+
+    class BackendEco:
+        def texto(self, sistema, mensaje, modelo, max_tokens):
+            self.sistema = sistema
+            return "texto", True
+
+    backend = BackendEco()
+    temas = [Tema(f"t{i}", "Internacional", 5, [0]) for i in range(10)]
+    cfg = {**CFG, "palabras_min": 500, "palabras_max": 760}
+    agentes.redactar(backend, temas, "dossier", cfg, datetime(2026, 11, 23), "lunes")
+    assert "entre 500 y 760 palabras" in backend.sistema
+    assert "unas 70 palabras por noticia" in backend.sistema  # (760 - 60) // 10
+
+
 def test_backend_suscripcion():
     """Comprueba cómo se invoca `claude -p` sin ejecutarlo de verdad."""
     capturado = {}
@@ -265,5 +286,6 @@ if __name__ == "__main__":
         test_flujo_completo(Path(d))
     test_guardian_reintentos_y_cabeceras()
     test_fallos_no_tumban_la_gaceta()
+    test_longitud_redactor()
     test_backend_suscripcion()
     print("OK")

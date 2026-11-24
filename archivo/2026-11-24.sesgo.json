@@ -2,59 +2,104 @@
   "fecha": "2026-11-24",
   "alertas": [
     {
-      "tema": 4,
-      "titulo_tema": "Ucrania hunde un buque de guerra ruso en un puerto de Libia y la guerra se extiende al Mediterráneo",
-      "fuente": "BBC News",
+      "tema": 1,
+      "titulo_tema": "Jensen Huang vuelve a dirigir Nvidia tras su dimisión y Trump atribuye el acuerdo a su intervención",
+      "fuente": "BBC Mundo",
       "tipo": "opinion_como_hecho",
-      "fragmento": "The audacious and successful night-time attack in Benghazi",
-      "explicacion": "«Audaz» es una valoración favorable al atacante sin atribuir; bastaría «el ataque nocturno en Bengasi»."
+      "fragmento": "Trump, admitió lo obvio: que fue su mensaje de \"No estás despedido\"",
+      "explicacion": "Presenta como hecho evidente la causalidad de la intervención de Trump y usa «admitió lo obvio»; lo neutro sería «Trump afirmó que había intervenido»."
     },
     {
-      "tema": 4,
-      "titulo_tema": "Ucrania hunde un buque de guerra ruso en un puerto de Libia y la guerra se extiende al Mediterráneo",
+      "tema": 1,
+      "titulo_tema": "Jensen Huang vuelve a dirigir Nvidia tras su dimisión y Trump atribuye el acuerdo a su intervención",
+      "fuente": "BBC Mundo",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Jensen era demasiado importante como para ser despedido.",
+      "explicacion": "Valoración del autor presentada como hecho; debería atribuirse o presentarse como opinión."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Ucrania hunde una corbeta rusa en el puerto de Libia y la guerra se extiende al Mediterráneo",
       "fuente": "BBC News",
       "tipo": "lenguaje_cargado",
-      "fragmento": "a non-stop campaign to batter Ukraine's civilian population into submission",
-      "explicacion": "Atribuye una intención («someter») a Rusia como hecho, sin citar fuente; la versión neutra sería «ataques diarios con misiles y drones contra Ucrania»."
+      "fragmento": "The audacious and successful night-time attack in Benghazi",
+      "explicacion": "«Audaz y exitoso» valora positivamente la operación ucraniana; sería neutro «el ataque nocturno»."
     },
     {
-      "tema": 7,
-      "titulo_tema": "La ONU alerta de que la guerra en Gaza ha borrado 77 años de desarrollo humano y de la contaminación tóxica del territorio",
-      "fuente": "Al Jazeera",
+      "tema": 3,
+      "titulo_tema": "Ucrania hunde una corbeta rusa en el puerto de Libia y la guerra se extiende al Mediterráneo",
+      "fuente": "BBC Mundo",
       "tipo": "lenguaje_cargado",
-      "fragmento": "casualties from Israel's genocidal war in Gaza",
-      "explicacion": "«Genocidal» es un calificativo jurídico e ideológico en voz del propio medio y no de los funcionarios; la versión neutra sería «la guerra de Israel en Gaza»."
+      "fragmento": "El audaz y exitoso ataque nocturno en Bengasi",
+      "explicacion": "Adjetivos valorativos favorables a Ucrania sin atribución; bastaría «el ataque nocturno»."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Ucrania hunde una corbeta rusa en el puerto de Libia y la guerra se extiende al Mediterráneo",
+      "fuente": "BBC News",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "batter Ukraine's civilian population into submission",
+      "explicacion": "Se atribuye a Rusia un propósito como hecho, sin atribución, mientras los ataques ucranianos se describen como «audaces»; debería atribuirse la intención."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Ucrania hunde una corbeta rusa en el puerto de Libia y la guerra se extiende al Mediterráneo",
+      "fuente": "BBC Mundo",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "lleva a cabo una campaña incesante para doblegar a la población civil ucraniana",
+      "explicacion": "Atribuye como hecho una intención a Rusia sin fuente, mientras los ataques ucranianos se describen con adjetivos positivos."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Irán amenaza con cerrar cada vez más el estrecho de Ormuz mientras Catar busca reactivar las negociaciones de paz",
+      "fuente": "Fox News",
+      "tipo": "encuadre",
+      "fragmento": "our economic pressure campaign is devastating Iran to such an extent",
+      "explicacion": "El artículo recoge sin contraste la versión de un funcionario estadounidense sobre la eficacia del bloqueo; debería equilibrarse con otras fuentes o datos."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Irán amenaza con cerrar cada vez más el estrecho de Ormuz mientras Catar busca reactivar las negociaciones de paz",
+      "fuente": "Fox News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "\"professional tap dancers\"",
+      "explicacion": "La frase de Trump sobre los negociadores iraníes se incluye como cita atribuida, pero el encabezado y el relato no contextualizan que es un insulto político; riesgo menor."
     },
     {
       "tema": 10,
-      "titulo_tema": "Macron plantea una 'regla de oro' para limitar el gasto público en Francia, entre críticas y dudas",
-      "fuente": "France 24",
-      "tipo": "lenguaje_cargado",
-      "fragmento": "Macron called a disastrous snap election",
-      "explicacion": "«Desastrosa» es una valoración del medio presentada como hecho; sería neutro «unas elecciones anticipadas que dejaron un parlamento fragmentado» o atribuir el juicio."
+      "titulo_tema": "Sheikh Hasina anuncia que regresará a Bangladés el 16 de diciembre pese a su condena a muerte",
+      "fuente": "DW Español",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "\"A un terrorista nunca se le permitirá regresar, salvo mediante extradición\"",
+      "explicacion": "Se cita la calificación de «terrorista» sin contexto de que el Gobierno acusa a Hasina; aunque está atribuida, BBC añade el contexto de las acusaciones y la negativa de Hasina."
     },
     {
       "tema": 12,
-      "titulo_tema": "El Gobierno español limita los intereses del crédito al consumo y propone un impuesto a las grandes fortunas",
-      "fuente": "El País Economía",
+      "titulo_tema": "La UE propone restringir la llegada de coches híbridos chinos y de otros países con cuotas desde el 1 de diciembre",
+      "fuente": "La Vanguardia",
       "tipo": "lenguaje_cargado",
-      "fragmento": "Hacienda ya tiene fichados a los posibles contribuyentes",
-      "explicacion": "«Fichados» evoca vigilancia policial de los ricos y condiciona la lectura; lo neutro sería «ha identificado»."
+      "fragmento": "frenar la avalancha de coches híbridos chinos",
+      "explicacion": "«Avalancha» es un término valorativo en voz del medio; lo neutro sería «el aumento de las importaciones»."
+    },
+    {
+      "tema": 12,
+      "titulo_tema": "La UE propone restringir la llegada de coches híbridos chinos y de otros países con cuotas desde el 1 de diciembre",
+      "fuente": "La Vanguardia",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "la cruzada de Bruselas no se limita a China",
+      "explicacion": "«Cruzada» es un término ideológico y cargado; lo neutro sería «las medidas de Bruselas»."
+    },
+    {
+      "tema": 12,
+      "titulo_tema": "La UE propone restringir la llegada de coches híbridos chinos y de otros países con cuotas desde el 1 de diciembre",
+      "fuente": "El Correo",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "El principal problema de Europa sigue siendo Pekín",
+      "explicacion": "Valoración del medio presentada como hecho, sin atribución; sería neutro «China es el mayor exportador de híbridos a la UE»."
     }
   ],
   "auditoria": {
-    "neutral": false,
-    "problemas": [
-      {
-        "frase": "Jensen Huang vuelve a dirigir Nvidia tras la intervención de Trump",
-        "tipo": "opinion_como_hecho",
-        "sugerencia": "Jensen Huang vuelve a dirigir Nvidia; Trump afirma haber intervenido ante el consejo. El titular da por probada una influencia que el cuerpo del texto atribuye a Trump."
-      },
-      {
-        "frase": "CC OO y UGT llaman a votar a la izquierda para «reeditar el Gobierno de coalición progresista» y advierten de riesgos para los derechos laborales si PP y Vox logran mayoría absoluta.",
-        "tipo": "atribucion_asimetrica",
-        "sugerencia": "Incluir la posición de PP y Vox sobre estas advertencias, o la de otros actores. Ahora solo se recoge el mensaje de los sindicatos afines a la izquierda, sin réplica."
-      }
-    ]
+    "neutral": true,
+    "problemas": []
   }
 }

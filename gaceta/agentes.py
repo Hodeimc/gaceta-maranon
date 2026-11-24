@@ -5,6 +5,7 @@ Todos hablan con el modelo a través de un `backend` (ver gaceta/llm.py), nunca 
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime
 
 from .modelos import AlertaSesgo, Articulo, Tema
@@ -109,7 +110,10 @@ def construir_dossier(temas: list[Tema]) -> str:
     for n, t in enumerate(temas, 1):
         partes.append(f"=== TEMA {n}: {t.titulo} | sección: {t.seccion} | importancia {t.importancia}")
         for a in t.articulos:
-            partes.append(f"--- {a.fuente} ({a.region}) — {a.url}\n{a.texto or a.resumen}")
+            # La fuente va en su propio campo: si va pegada a la región («BBC News (Reino Unido)»)
+            # el analista de sesgo copia la cadena entera y sus alertas no casan con `a.fuente`.
+            partes.append(f"--- FUENTE: {a.fuente} | región: {a.region} | {a.url}\n"
+                          f"{a.texto or a.resumen}")
     return "\n\n".join(partes)
 
 
@@ -135,7 +139,8 @@ Reglas:
 - No inventes sesgos: si un tema está contado de forma neutra, no lo incluyas. Una lista \
 vacía es una respuesta válida.
 - `fragmento` debe ser una cita literal y breve del texto de la fuente.
-- `tema` es el número del TEMA en el dossier y `fuente` el nombre del medio tal como aparece.
+- `tema` es el número del TEMA en el dossier y `fuente` el nombre del medio exactamente como \
+aparece tras «FUENTE:» (sin la región).
 - `explicacion`: una frase, en español, sobre por qué es sesgo y cuál sería la versión neutra.
 
 Devuelve el resultado SOLO en el formato estructurado `registrar_sesgos`."""
@@ -175,10 +180,21 @@ def analizar_sesgo(backend, temas: list[Tema], dossier: str, cfg: dict) -> list[
     validas, descartadas = [], 0
     for a in (datos or {}).get("alertas", []):
         n = a.get("tema")
-        # validar la salida del LLM: el tema debe existir y la fuente pertenecer a ese tema
-        if not isinstance(n, int) or not 1 <= n <= len(temas) \
-                or a.get("fuente") not in {x.fuente for x in temas[n - 1].articulos} \
-                or a.get("tipo") not in TIPOS_SESGO:
+        # Red de seguridad: si aun así el modelo añade la región («BBC News (Reino Unido)»),
+        # se la quitamos antes de validar en vez de perder una alerta buena.
+        a["fuente"] = re.sub(r"\s*\([^)]*\)\s*$", "", str(a.get("fuente", ""))).strip()
+        # validar la salida del LLM: el tema debe existir y la fuente pertenecer a ese tema.
+        # Se loguea el motivo de cada descarte para poder depurar el prompt.
+        motivo = None
+        if not isinstance(n, int) or not 1 <= n <= len(temas):
+            motivo = f"tema inexistente ({n!r})"
+        elif a.get("fuente") not in {x.fuente for x in temas[n - 1].articulos}:
+            motivo = (f"fuente {a.get('fuente')!r} no está en el tema {n} "
+                      f"({sorted({x.fuente for x in temas[n - 1].articulos})})")
+        elif a.get("tipo") not in TIPOS_SESGO:
+            motivo = f"tipo desconocido ({a.get('tipo')!r})"
+        if motivo:
+            log.info("  alerta descartada: %s", motivo)
             descartadas += 1
             continue
         alerta = AlertaSesgo(n, a["fuente"], a["tipo"], a["fragmento"], a["explicacion"])
@@ -199,7 +215,12 @@ def _bloque_alertas(temas: list[Tema]) -> str:
 # ───────────────────────── Agente 4: redactor ─────────────────────────
 
 PROMPT_REDACTOR = """Eres el redactor de «{nombre}». Escribe la edición del {fecha} en español \
-de España, en Markdown, para leer en unos 5 minutos (900–1200 palabras).
+de España, en Markdown, para leer en unos 5 minutos.
+
+Longitud (límite estricto): entre {palabras_min} y {palabras_max} palabras de texto, sin contar \
+las líneas de *Fuentes*. Con {n} noticias son unas {por_noticia} palabras por noticia más el \
+resumen inicial. Si no cabe todo, acorta las noticias de menor importancia a 1–2 frases; \
+nunca te pases del máximo.
 
 Reglas:
 - Usa SOLO la información de los textos de fuentes que te paso. No añadas datos, cifras ni \
@@ -209,7 +230,7 @@ contexto que no aparezcan en ellos. Si algo no está claro, dilo («según X…�
 - Si recibes <alertas_de_sesgo>, son sesgos detectados en las fuentes: no reproduzcas ese \
 lenguaje ni ese encuadre; usa términos neutros y atribuye las valoraciones a quien las hace. \
 No menciones las alertas en el texto.
-- Cada noticia: titular en negrita y 2–4 frases. Termina con los enlaces de las fuentes \
+- Cada noticia: titular en negrita y 1–3 frases. Termina con los enlaces de las fuentes \
 usadas en el formato: *Fuentes: [Medio](url), [Medio](url)*
 - Agrupa por sección con encabezados `## Sección`, en este orden: {secciones}. Omite \
 secciones vacías.
@@ -225,11 +246,23 @@ Estructura:
 """
 
 
+def contar_palabras(markdown: str) -> int:
+    """Palabras que de verdad se leen: sin las líneas de *Fuentes: …* (son enlaces, no texto)."""
+    return sum(len(linea.split()) for linea in markdown.splitlines()
+               if not linea.lstrip().startswith("*Fuentes"))
+
+
 def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
              fecha_larga: str) -> str:
+    palabras_min = cfg.get("palabras_min", 900)
+    palabras_max = cfg.get("palabras_max", 1200)
+    # Un presupuesto por noticia es más fácil de cumplir para el modelo que un total abstracto
+    # (se reservan ~60 palabras para el titular de la gaceta y el resumen «En tres frases»).
+    por_noticia = max(40, (palabras_max - 60) // max(1, len(temas)))
     sistema = PROMPT_REDACTOR.format(
         nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), fecha_larga=fecha_larga,
-        secciones=", ".join(cfg["secciones"]),
+        secciones=", ".join(cfg["secciones"]), palabras_min=palabras_min,
+        palabras_max=palabras_max, n=len(temas), por_noticia=por_noticia,
     )
     mensaje = f"Textos de las fuentes:\n\n{dossier}"
     alertas = _bloque_alertas(temas)
@@ -237,7 +270,10 @@ def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
         mensaje += f"\n\n<alertas_de_sesgo>\n{alertas}\n</alertas_de_sesgo>"
     # 16000: Opus 5.5 siempre razona y ese razonamiento cuenta como salida
     texto, _ = backend.texto(sistema, mensaje, cfg["modelo_redaccion"], 16000)
-    log.info("Redactor: %d palabras", len(texto.split()))
+    palabras = contar_palabras(texto)
+    log.info("Redactor: %d palabras (objetivo %d–%d)", palabras, palabras_min, palabras_max)
+    if palabras > palabras_max * 1.1:  # solo avisa: no merece otra llamada al LLM para recortar
+        log.warning("La edición se pasa de longitud (%d > %d palabras)", palabras, palabras_max)
     return texto
 
 

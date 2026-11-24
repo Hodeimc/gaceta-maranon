@@ -109,7 +109,8 @@ con Sonnet (guardarraíl). Son unos 130k tokens al día.
   `num_temas: 8` o `palabras_por_articulo: 400`.
 
 ## Personalizar
-- **Secciones, número de temas, extensión** → `config.yaml`.
+- **Secciones, número de temas, extensión** → `config.yaml` (`palabras_min`/`palabras_max`: el
+  redactor reparte el máximo entre los temas; las líneas de fuentes no cuentan).
 - **Criterio editorial** → `PROMPT_EDITOR` en `gaceta/agentes.py` (p. ej. dar más peso a tecnología o al País Vasco).
 - **Estilo de redacción** → `PROMPT_REDACTOR`.
 - **Qué se considera sesgo** → `PROMPT_ANALISTA_SESGO` y `PROMPT_GUARDARRAIL`.
