@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Bash(cat .env)",
+      "Bash(cat ./.env)",
+      "Bash(head *.env)",
+      "Bash(tail *.env)",
+      "Bash(less .env)",
+      "Bash(more .env)",
+      "Bash(grep * .env)",
+      "Bash(sed * .env)",
+      "Bash(awk * .env)",
+      "Bash(type .env)",
+      "PowerShell(Get-Content .env)",
+      "PowerShell(Get-Content ./.env)",
+      "PowerShell(Get-Content .\\.env)",
+      "PowerShell(gc .env)",
+      "PowerShell(cat .env)",
+      "PowerShell(type .env)",
+      "PowerShell(Select-String * .env)"
+    ]
+  }
+}
