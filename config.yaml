@@ -1,0 +1,96 @@
+# ─────────────────────────────────────────────────────────────
+#  Gaceta Marañón — configuración del agente de noticias diario
+# ─────────────────────────────────────────────────────────────
+nombre: "Gaceta Marañón"
+zona_horaria: "Europe/Madrid"
+
+# Recolección
+ventana_horas: 26              # noticias publicadas en las últimas N horas
+max_items_por_fuente: 25       # tope por feed antes de deduplicar (hay ~33 fuentes)
+timeout_segundos: 15
+reintentos_feed: 2             # reintentos (1 s, 2 s) si un feed falla: hay servidores intermitentes
+
+# Cómo se llega al modelo (ver gaceta/llm.py)
+#   "suscripcion": usa `claude -p` (Claude Code) con tu plan Pro. Sin coste de API, pero
+#                  consume de los límites del plan. En Actions necesita CLAUDE_CODE_OAUTH_TOKEN.
+#   "api":         usa el SDK con ANTHROPIC_API_KEY. Se paga por token en la Console.
+backend: "suscripcion"
+timeout_llm_segundos: 600      # máximo por llamada con `claude -p`
+
+# Agentes (modelos de Anthropic)
+modelo_seleccion: "claude-haiku-5-5"    # editor jefe: elige y agrupa temas (tarea mecánica)
+modelo_redaccion: "claude-opus-5-5"     # redactor: escribe la gaceta
+modelo_verificacion: "claude-haiku-5-5" # verificador: comprueba contra las fuentes
+modelo_sesgo: "claude-sonnet-5-5"       # analista de sesgo y guardarraíl de neutralidad
+verificar: true
+analizar_sesgo: true           # agente: detecta sesgo de las fuentes y avisa al redactor
+guardarrail_neutralidad: true  # guardarraíl: audita el texto final (solo avisa, no reescribe)
+
+num_temas: 12                  # temas que entran en la gaceta (~5 min de lectura)
+articulos_por_tema: 3          # cuántas fuentes distintas se leen a fondo por tema
+palabras_por_articulo: 600     # recorte del texto completo de cada artículo
+
+secciones:
+  - "Internacional"
+  - "Europa"
+  - "España"
+  - "Economía"
+  - "Ciencia y tecnología"
+  - "Clima y medio ambiente"
+
+# Fuentes gratuitas y de referencia. Mezcla DELIBERADA de países y de líneas editoriales
+# (izquierda, centro y derecha) para que el analista de sesgo pueda comparar cómo cuenta cada medio
+# el mismo hecho. El analista juzga el texto, nunca la reputación del medio.
+# Por decisión de Hodei no se incluyen medios con sede en Oriente Medio.
+# Comprueba que responden con:  python -m gaceta check-feeds
+fuentes:
+  # Servicios públicos / multilaterales
+  - { nombre: "BBC News",        url: "https://feeds.bbci.co.uk/news/world/rss.xml",            region: "Reino Unido" }
+  - { nombre: "BBC Mundo",       url: "https://feeds.bbci.co.uk/mundo/rss.xml",                 region: "Reino Unido" }
+  - { nombre: "DW",              url: "https://rss.dw.com/rdf/rss-en-world",                    region: "Alemania" }
+  - { nombre: "DW Español",      url: "https://rss.dw.com/xml/rss-sp-all",                      region: "Alemania" }
+  - { nombre: "France 24",       url: "https://www.france24.com/en/rss",                        region: "Francia" }
+  - { nombre: "France 24 Español", url: "https://www.france24.com/es/rss",                      region: "Francia" }
+  - { nombre: "NPR",             url: "https://feeds.npr.org/1004/rss.xml",                     region: "EE. UU." }
+  - { nombre: "ABC Australia",   url: "https://www.abc.net.au/news/feed/2942460/rss.xml",       region: "Australia" }
+  - { nombre: "ONU Noticias",    url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml", region: "Multilateral" }
+  # Prensa internacional
+  # The Guardian bloquea su RSS a clientes automáticos: se usa su API oficial gratuita
+  # (necesita GUARDIAN_API_KEY; clave en https://open-platform.theguardian.com/access/)
+  - { nombre: "The Guardian",    tipo: "guardian_api", seccion: "world",                        region: "Reino Unido" }
+  - { nombre: "Le Monde",        url: "https://www.lemonde.fr/en/rss/une.xml",                  region: "Francia" }
+  - { nombre: "Euronews",        url: "https://www.euronews.com/rss",                           region: "Europa" }
+  - { nombre: "Politico Europe", url: "https://www.politico.eu/feed/",                          region: "Europa" }
+  - { nombre: "The Hindu",       url: "https://www.thehindu.com/news/international/feeder/default.rss", region: "India" }
+  - { nombre: "Fox News",        url: "https://moxie.foxnews.com/google-publisher/world.xml",   region: "EE. UU." }
+  - { nombre: "Africanews",      url: "https://www.africanews.com/feed/rss",                    region: "África" }
+  - { nombre: "Infobae",         url: "https://www.infobae.com/arc/outboundfeeds/rss/?outputType=xml", region: "Latinoamérica" }
+  - { nombre: "Kyiv Independent", url: "https://kyivindependent.com/news-archive/rss/",         region: "Ucrania" }
+  # España (de izquierda a derecha, aproximadamente)
+  - { nombre: "elDiario.es",     url: "https://www.eldiario.es/rss/",                           region: "España" }
+  - { nombre: "El País",         url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada", region: "España" }
+  - { nombre: "El País España",  url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",        region: "España" }
+  - { nombre: "El País Economía",url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada",      region: "España" }
+  - { nombre: "La Vanguardia",   url: "https://www.lavanguardia.com/rss/home.xml",              region: "España" }
+  - { nombre: "20minutos",       url: "https://www.20minutos.es/rss/",                          region: "España" }
+  - { nombre: "Europa Press",    url: "https://www.europapress.es/rss/rss.aspx",                region: "España" }
+  - { nombre: "El Confidencial", url: "https://rss.elconfidencial.com/espana/",                 region: "España" }
+  - { nombre: "El Mundo",        url: "https://e00-elmundo.uecdn.es/elmundo/rss/internacional.xml",  region: "España" }
+  - { nombre: "El Español",      url: "https://www.elespanol.com/rss/",                         region: "España" }
+  - { nombre: "ABC",             url: "https://www.abc.es/rss/2.0/portada/",                    region: "España" }
+  - { nombre: "Cinco Días",      url: "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada", region: "España" }
+  # País Vasco
+  # (EITB y RTVE no aparecen: sus RSS públicos están abandonados)
+  - { nombre: "Naiz",            url: "https://www.naiz.eus/es/rss/news.rss",                   region: "País Vasco" }
+  - { nombre: "El Correo",       url: "https://www.elcorreo.com/rss/2.0/portada",               region: "País Vasco" }
+  - { nombre: "Diario Vasco",    url: "https://www.diariovasco.com/rss/2.0/portada",            region: "País Vasco" }
+  # Ciencia, clima y tecnología
+  - { nombre: "Nature News",     url: "https://www.nature.com/nature.rss",                      region: "Ciencia" }
+  - { nombre: "Carbon Brief",    url: "https://www.carbonbrief.org/feed/",                      region: "Clima" }
+  - { nombre: "Ars Technica",    url: "https://feeds.arstechnica.com/arstechnica/index",        region: "Tecnología" }
+
+# Entrega (las credenciales van en .env o en los secrets de GitHub, nunca aquí)
+entrega:
+  archivo: true      # guarda archivo/AAAA-MM-DD.md y .html
+  email: true
+  telegram: false

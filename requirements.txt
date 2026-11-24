@@ -1,0 +1,7 @@
+anthropic>=0.40
+feedparser>=6.0
+requests>=2.31
+trafilatura>=1.12
+markdown>=3.5
+pyyaml>=6.0
+python-dotenv>=1.0

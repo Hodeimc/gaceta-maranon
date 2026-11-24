@@ -1,0 +1,136 @@
+"""Orquestador de la Gaceta Marañón.
+
+Uso:
+  python -m gaceta                   # edición de hoy (recoge, selecciona, analiza sesgo, redacta,
+                                     # verifica, audita neutralidad, envía)
+  python -m gaceta --sin-envio       # genera y guarda, pero no envía
+  python -m gaceta --solo-recoger    # solo descarga feeds y muestra estadísticas (sin coste de API)
+  python -m gaceta check-feeds       # comprueba qué fuentes responden
+  python -m gaceta --franja 7-10     # solo ejecuta si en Madrid son entre las 7 y las 10 y aún
+                                     # no hay edición de hoy (pensado para GitHub Actions)
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import yaml
+from dotenv import load_dotenv
+
+from . import agentes, entrega, llm
+from .dedup import deduplicar
+from .extractor import leer_articulos
+from .recolector import descargar_feed, parsear, recolectar
+
+RAIZ = Path(__file__).resolve().parent.parent
+log = logging.getLogger("gaceta")
+
+DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+         "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def fecha_larga(d: datetime) -> str:
+    return f"{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]} de {d.year}"
+
+
+def check_feeds(cfg: dict) -> int:
+    from datetime import timedelta, timezone
+    desde = datetime.now(timezone.utc) - timedelta(hours=cfg["ventana_horas"])
+    malos = 0
+    for f in cfg["fuentes"]:
+        fuente, contenido, error = descargar_feed(f, cfg["timeout_segundos"],
+                                                  cfg.get("reintentos_feed", 2))
+        if error:
+            malos += 1
+            print(f"  ✗ {f['nombre']:<18} {error[:80]}")
+        else:
+            n = len(parsear(fuente, contenido, desde, 999))
+            print(f"  {'✓' if n else '!'} {f['nombre']:<18} {n} noticias recientes")
+    return 1 if malos else 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="gaceta")
+    p.add_argument("comando", nargs="?", default="run", choices=["run", "check-feeds"])
+    p.add_argument("--config", default=str(RAIZ / "config.yaml"))
+    p.add_argument("--sin-envio", action="store_true")
+    p.add_argument("--solo-recoger", action="store_true")
+    p.add_argument("--franja", help="p. ej. 7-10: solo ejecuta en esa franja horaria local")
+    p.add_argument("--forzar", action="store_true", help="regenera aunque ya exista la de hoy")
+    args = p.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                        datefmt="%H:%M:%S")
+    load_dotenv(RAIZ / ".env")
+    cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
+
+    if args.comando == "check-feeds":
+        return check_feeds(cfg)
+
+    hoy = datetime.now(ZoneInfo(cfg["zona_horaria"]))
+    fecha_iso = hoy.strftime("%Y-%m-%d")
+    carpeta = RAIZ / "archivo"
+
+    if args.franja:
+        ini, fin = map(int, args.franja.split("-"))
+        if not ini <= hoy.hour < fin:
+            log.info("Fuera de franja (%02d:%02d en %s). Nada que hacer.",
+                     hoy.hour, hoy.minute, cfg["zona_horaria"])
+            return 0
+    if (carpeta / f"{fecha_iso}.md").exists() and not args.forzar:
+        log.info("La edición de %s ya existe. Usa --forzar para regenerarla.", fecha_iso)
+        return 0
+
+    # 1. Recolectar + deduplicar
+    articulos, errores = recolectar(cfg)
+    articulos = deduplicar(articulos)
+    log.info("Total tras deduplicar: %d titulares (%d fuentes fallaron)", len(articulos), len(errores))
+    if args.solo_recoger:
+        return 0
+    if len(articulos) < 20:
+        log.error("Demasiado pocas noticias (%d): revisa las fuentes.", len(articulos))
+        return 1
+
+    backend = llm.crear_backend(cfg)  # "suscripcion" (claude -p) o "api" (SDK)
+
+    # 2. Editor jefe → 3. Lector → 3b. Analista de sesgo → 4. Redactor → 5. Verificador
+    #    → 5b. Guardarraíl de neutralidad
+    temas = agentes.seleccionar_temas(backend, articulos, cfg, hoy)
+    agentes.elegir_articulos(temas, articulos, cfg["articulos_por_tema"])
+    leer_articulos([a for t in temas for a in t.articulos], cfg)
+    dossier = agentes.construir_dossier(temas)
+    if cfg.get("analizar_sesgo", False):
+        agentes.analizar_sesgo(backend, temas, dossier, cfg)
+    borrador = agentes.redactar(backend, temas, dossier, cfg, hoy, fecha_larga(hoy))
+    final = agentes.verificar(backend, borrador, dossier, cfg) if cfg.get("verificar") else borrador
+    auditoria = {"neutral": None, "problemas": []}
+    if cfg.get("guardarrail_neutralidad", False):
+        auditoria = agentes.auditar_neutralidad(backend, final, cfg)
+    if errores:
+        final += "\n\n---\n*Fuentes no disponibles hoy: " + ", ".join(errores) + ".*"
+
+    # 6. Guardar y enviar
+    titulo = f"{cfg['nombre']} — {fecha_larga(hoy)}"
+    html = entrega.a_html(final, titulo)
+    ruta = entrega.guardar(final, html, carpeta, fecha_iso)
+    log.info("Edición guardada en %s", ruta)
+    if cfg.get("analizar_sesgo") or cfg.get("guardarrail_neutralidad"):
+        log.info("Informe de sesgo en %s", entrega.guardar_sesgo(temas, auditoria, carpeta, fecha_iso))
+
+    if not args.sin_envio:
+        e = cfg.get("entrega", {})
+        if e.get("email") and os.environ.get("SMTP_HOST"):
+            entrega.enviar_email(titulo, final, html)
+        if e.get("telegram") and os.environ.get("TELEGRAM_BOT_TOKEN"):
+            entrega.enviar_telegram(final)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,127 @@
+# 🗞️ Gaceta Marañón
+
+Agente de IA que cada mañana lee ~15 medios gratuitos y fiables de distintos países y te
+envía un resumen en español de lo que pasa en el mundo (unos 5 minutos de lectura), con
+enlaces a las fuentes.
+
+## Cómo funciona (pipeline multiagente)
+
+```
+ Recolector ─► Dedup ─► Editor jefe ─► Lector ─► Analista de sesgo ─► Redactor ─► Verificador ─► Guardarraíl ─► Repartidor
+  (RSS)       (sin      (Haiku: elige   (texto    (Sonnet: detecta     (Opus:      (Haiku:        (Sonnet:       (email /
+  ~400 tit.    LLM)      12 temas,       completo  lenguaje cargado,    escribe     contrasta      audita la      Telegram /
+                         JSON)           de 3      encuadre, omisiones  evitando    cada dato)     neutralidad    archivo)
+                                         medios)   → alertas)           el sesgo)                  del final)
+```
+
+| Agente | Archivo | Qué hace |
+|---|---|---|
+| Recolector | `gaceta/recolector.py` | Descarga los feeds en paralelo y filtra las últimas 26 h. Si una fuente cae, sigue con el resto. |
+| Deduplicador | `gaceta/dedup.py` | Quita URLs repetidas y titulares casi idénticos (Jaccard) para no gastar tokens. |
+| Editor jefe | `gaceta/agentes.py` | Agrupa titulares del mismo hecho y elige los 12 temas más relevantes. Devuelve JSON validado contra un schema. |
+| Lector | `gaceta/extractor.py` | Para cada tema, descarga el texto completo de hasta 3 artículos **de medios distintos**. |
+| Analista de sesgo | `gaceta/agentes.py` | **Agente.** Compara cómo cuenta cada medio el mismo hecho y detecta lenguaje cargado, encuadre, omisiones, atribución asimétrica y opinión presentada como hecho. Sus alertas pasan al redactor. |
+| Redactor | `gaceta/agentes.py` | Escribe la gaceta usando solo el dossier: tono neutro, discrepancias señaladas, fuentes enlazadas. Evita reproducir el sesgo señalado por el analista. |
+| Verificador | `gaceta/agentes.py` | Contrasta cifras, nombres y fechas con las fuentes y corrige lo que no esté respaldado. |
+| Guardarraíl de neutralidad | `gaceta/agentes.py` | **Guardarraíl.** Audita el texto final. No reescribe ni bloquea: si ve problemas, avisa en el log. |
+| Repartidor | `gaceta/entrega.py` | Guarda `archivo/AAAA-MM-DD.md/.html` y lo envía por email (HTML con estilo de periódico) o Telegram. Guarda también el informe interno `AAAA-MM-DD.sesgo.json`. |
+
+### ¿Agente o guardarraíl?
+- Un **agente** razona y produce información nueva que cambia lo que hace la etapa siguiente. El
+  analista de sesgo es un agente: sus alertas hacen que el redactor escriba de otra forma.
+- Un **guardarraíl** valida una entrada o una salida sin aportar contenido. El auditor de
+  neutralidad es un guardarraíl: mira el texto final y avisa, pero nunca lo reescribe ni frena el envío.
+
+Las alertas son de uso interno: el lector no las ve. Se revisan en el log o en `archivo/AAAA-MM-DD.sesgo.json`.
+
+### Backends: suscripción Pro o API (`backend:` en `config.yaml`)
+`gaceta/llm.py` es un *adaptador*. Los agentes llaman a `texto()` y `estructurado()` sin saber qué hay detrás:
+- **`suscripcion`** (por defecto): llama a `claude -p` (Claude Code en modo headless) con tu
+  plan Pro. **No cuesta dinero de API, pero cada edición gasta de los límites de 5 h y semanal
+  del plan** (~130k tokens). Revisa el consumo con `/usage` en Claude Code.
+- **`api`**: usa el SDK con `ANTHROPIC_API_KEY` y se paga por token en <https://platform.claude.com>.
+
+### Fuentes (editables en `config.yaml`)
+Unas 35 fuentes gratuitas, mezcladas a propósito por país y por línea editorial para que el analista
+de sesgo pueda comparar cómo cuenta cada medio el mismo hecho:
+- **Servicio público y multilaterales:** BBC (inglés y Mundo), DW (inglés y español), France 24 (inglés y español), NPR, ABC Australia y ONU Noticias.
+- **Internacional:** The Guardian (vía API), Le Monde, Euronews, Politico Europe, The Hindu, Fox News, Africanews, Infobae y Kyiv Independent.
+- **España:** elDiario.es, El País, La Vanguardia, 20minutos, Europa Press, El Confidencial, El Mundo, El Español, ABC y Cinco Días.
+- **País Vasco:** Naiz, El Correo y Diario Vasco.
+- **Ciencia, clima y tecnología:** Nature, Carbon Brief y Ars Technica.
+
+Ninguna exige suscripción. Cuando un artículo está tras un muro de pago, se usa el resumen del RSS.
+No hay medios con sede en Oriente Medio, por decisión editorial. Reuters y AP no figuran porque no
+tienen RSS público. RTVE y EITB tampoco, porque sus RSS están abandonados.
+
+**The Guardian** bloquea su RSS a clientes automáticos. Se lee con su API oficial gratuita, que
+devuelve además el texto completo. Pide una clave en <https://open-platform.theguardian.com/access/>
+y ponla en `GUARDIAN_API_KEY`, en `.env` y en los secrets de GitHub. Sin clave, esa fuente se salta y
+aparece en la nota de fuentes no disponibles.
+
+Si un feed falla, el recolector reintenta 2 veces, esperando 1 s y luego 2 s (`reintentos_feed`).
+Algunos servidores, como Euronews, rechazan peticiones de forma intermitente.
+
+## Puesta en marcha (local, 5 min)
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env        # datos de email (y ANTHROPIC_API_KEY solo si usas backend: api)
+# backend suscripcion: instala Claude Code e inicia sesión con tu cuenta Pro (`claude`)
+python -m gaceta check-feeds        # ✓/✗ por fuente
+python -m gaceta --solo-recoger     # cuenta titulares, sin llamar al LLM
+python -m gaceta --sin-envio        # genera archivo/HOY.html sin enviarlo
+python -m gaceta --forzar           # edición completa + envío
+```
+
+**Email con Gmail:** activa la verificación en 2 pasos → *Contraseñas de aplicación* →
+genera una y ponla en `SMTP_PASSWORD`.
+
+**Telegram (opcional):** habla con @BotFather → `/newbot` → token. Escribe algo a tu bot y abre
+`https://api.telegram.org/bot<TOKEN>/getUpdates` para ver tu `chat_id`. Pon `telegram: true` en `config.yaml`.
+
+## Que llegue sola cada mañana a las 8:00 (GitHub Actions, gratis)
+
+1. Crea un repositorio **privado** en GitHub y sube esta carpeta.
+2. En tu PC ejecuta `claude setup-token` y copia el token que genera (va ligado a tu suscripción;
+   no lo compartas).
+3. *Settings → Secrets and variables → Actions → New repository secret*: añade
+   `CLAUDE_CODE_OAUTH_TOKEN` (el token del paso 2), `GUARDIAN_API_KEY` y, si quieres recibirla por email, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_TO`
+   (y los de Telegram si los usas). `ANTHROPIC_API_KEY` solo hace falta con `backend: api`.
+4. Pestaña *Actions* → «Gaceta Marañón (diaria)» → **Run workflow** para probarla ya.
+
+El workflow se dispara a las 05:25 y 06:25 UTC. El flag `--franja 7-10` hace que solo trabaje
+la ejecución que cae entre las 7:00 y las 10:00 de Madrid, así funciona igual en horario de
+verano y de invierno y la gaceta llega hacia las 7:30. Cada edición se guarda en `archivo/`
+con un commit, y así tienes una hemeroteca. GitHub puede retrasar los cron unos minutos en horas punta.
+
+*Alternativa en tu ordenador:* `crontab -e` → `25 7 * * * cd /ruta/gaceta-maranon && .venv/bin/python -m gaceta`
+
+## Coste aproximado
+Cada edición hace 5 llamadas al LLM: unos 25k tokens con Haiku (selección), unos 35k con Sonnet
+(análisis de sesgo), unos 35k con Opus (redacción), unos 37k con Haiku (verificación) y unos 3k
+con Sonnet (guardarraíl). Son unos 130k tokens al día.
+- Con `backend: suscripcion` no se paga API, pero consume de tu plan Pro. Si gasta demasiado,
+  pon `modelo_redaccion: "claude-sonnet-5-5"`.
+- Con `backend: api` salen unos 0,30–0,45 $ al día (consulta <https://www.anthropic.com/pricing>).
+- Para abaratarlo: `analizar_sesgo: false`, `guardarrail_neutralidad: false`, `verificar: false`,
+  `num_temas: 8` o `palabras_por_articulo: 400`.
+
+## Personalizar
+- **Secciones, número de temas, extensión** → `config.yaml`.
+- **Criterio editorial** → `PROMPT_EDITOR` en `gaceta/agentes.py` (p. ej. dar más peso a tecnología o al País Vasco).
+- **Estilo de redacción** → `PROMPT_REDACTOR`.
+- **Qué se considera sesgo** → `PROMPT_ANALISTA_SESGO` y `PROMPT_GUARDARRAIL`.
+- **Añadir medios** → añade una línea a `fuentes:` y ejecuta `check-feeds`.
+
+## Tests
+```bash
+python tests/test_offline.py     # flujo completo con feeds y LLM simulados, sin red ni coste
+```
+
+## Ideas para seguir aprendiendo
+- Memoria entre días: pasar al editor los titulares de ayer para que priorice novedades y marque «seguimiento».
+- Agente con herramientas libres: dejar que el redactor llame a `buscar_mas(tema)` si un tema tiene una sola fuente.
+- Evaluación: un agente juez que puntúe cada edición (cobertura, neutralidad, errores) y guarde métricas.
+  Los `archivo/*.sesgo.json` ya son una primera serie de datos.

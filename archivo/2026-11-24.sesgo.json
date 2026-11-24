@@ -1,0 +1,60 @@
+{
+  "fecha": "2026-11-24",
+  "alertas": [
+    {
+      "tema": 4,
+      "titulo_tema": "Ucrania hunde un buque de guerra ruso en un puerto de Libia y la guerra se extiende al Mediterráneo",
+      "fuente": "BBC News",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "The audacious and successful night-time attack in Benghazi",
+      "explicacion": "«Audaz» es una valoración favorable al atacante sin atribuir; bastaría «el ataque nocturno en Bengasi»."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Ucrania hunde un buque de guerra ruso en un puerto de Libia y la guerra se extiende al Mediterráneo",
+      "fuente": "BBC News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "a non-stop campaign to batter Ukraine's civilian population into submission",
+      "explicacion": "Atribuye una intención («someter») a Rusia como hecho, sin citar fuente; la versión neutra sería «ataques diarios con misiles y drones contra Ucrania»."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "La ONU alerta de que la guerra en Gaza ha borrado 77 años de desarrollo humano y de la contaminación tóxica del territorio",
+      "fuente": "Al Jazeera",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "casualties from Israel's genocidal war in Gaza",
+      "explicacion": "«Genocidal» es un calificativo jurídico e ideológico en voz del propio medio y no de los funcionarios; la versión neutra sería «la guerra de Israel en Gaza»."
+    },
+    {
+      "tema": 10,
+      "titulo_tema": "Macron plantea una 'regla de oro' para limitar el gasto público en Francia, entre críticas y dudas",
+      "fuente": "France 24",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Macron called a disastrous snap election",
+      "explicacion": "«Desastrosa» es una valoración del medio presentada como hecho; sería neutro «unas elecciones anticipadas que dejaron un parlamento fragmentado» o atribuir el juicio."
+    },
+    {
+      "tema": 12,
+      "titulo_tema": "El Gobierno español limita los intereses del crédito al consumo y propone un impuesto a las grandes fortunas",
+      "fuente": "El País Economía",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Hacienda ya tiene fichados a los posibles contribuyentes",
+      "explicacion": "«Fichados» evoca vigilancia policial de los ricos y condiciona la lectura; lo neutro sería «ha identificado»."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Jensen Huang vuelve a dirigir Nvidia tras la intervención de Trump",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Jensen Huang vuelve a dirigir Nvidia; Trump afirma haber intervenido ante el consejo. El titular da por probada una influencia que el cuerpo del texto atribuye a Trump."
+      },
+      {
+        "frase": "CC OO y UGT llaman a votar a la izquierda para «reeditar el Gobierno de coalición progresista» y advierten de riesgos para los derechos laborales si PP y Vox logran mayoría absoluta.",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Incluir la posición de PP y Vox sobre estas advertencias, o la de otros actores. Ahora solo se recoge el mensaje de los sindicatos afines a la izquierda, sin réplica."
+      }
+    ]
+  }
+}

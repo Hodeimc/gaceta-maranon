@@ -1,0 +1,57 @@
+name: Gaceta Marañón (diaria)
+
+on:
+  schedule:
+    # GitHub solo admite UTC. Dos disparos cubren horario de invierno y de verano;
+    # el script (--franja 7-10) solo trabaja una vez, entre las 7:00 y las 10:00 de Madrid.
+    # 05:25 UTC = 07:25 en verano · 06:25 UTC = 07:25 en invierno → llega antes de las 8:00
+    - cron: "25 5 * * *"
+    - cron: "25 6 * * *"
+  workflow_dispatch: {}   # botón "Run workflow" para lanzarla a mano
+
+permissions:
+  contents: write         # para guardar la edición en archivo/
+
+jobs:
+  gaceta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45     # 5 llamadas al LLM en serie (Opus redacta)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Claude Code: el backend "suscripcion" llama a `claude -p` con tu plan Pro
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Generar y enviar la gaceta
+        env:
+          # backend "suscripcion": token de `claude setup-token` (usa tu plan Pro)
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # backend "api" (opcional, plan B): se paga por token
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python -m gaceta --forzar
+          else
+            python -m gaceta --franja 7-10
+          fi
+      - name: Archivar la edición en el repo
+        run: |
+          git config user.name "gaceta-bot"
+          git config user.email "gaceta-bot@users.noreply.github.com"
+          git add archivo/
+          git diff --cached --quiet || git commit -m "Edición $(TZ=Europe/Madrid date +%F)"
+          git push
