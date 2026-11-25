@@ -6,7 +6,7 @@ zona_horaria: "Europe/Madrid"
 
 # Recolección
 ventana_horas: 26              # noticias publicadas en las últimas N horas
-max_items_por_fuente: 25       # tope por feed antes de deduplicar (hay ~33 fuentes)
+max_items_por_fuente: 25       # tope por feed antes de deduplicar (hay ~60 fuentes)
 timeout_segundos: 15
 reintentos_feed: 2             # reintentos (1 s, 2 s) si un feed falla: hay servidores intermitentes
 
@@ -26,9 +26,11 @@ verificar: true
 analizar_sesgo: true           # agente: detecta sesgo de las fuentes y avisa al redactor
 guardarrail_neutralidad: true  # guardarraíl: audita el texto final (solo avisa, no reescribe)
 
-num_temas: 12                  # temas que entran en la gaceta (~5 min de lectura)
-palabras_min: 900              # longitud objetivo del texto (sin contar las líneas de fuentes)
-palabras_max: 1200             # el redactor reparte este máximo entre los temas
+num_temas: 12                  # temas que entran en la gaceta (~5–7 min de lectura)
+palabras_min: 900              # longitud mínima del texto (sin contar las líneas de fuentes).
+                               # No subirlo: obligaría al redactor a rellenar.
+palabras_max: 1500             # techo que el redactor reparte entre los temas (~120 palabras por
+                               # noticia). Solo lo usa si las fuentes aportan información nueva.
 articulos_por_tema: 3          # cuántas fuentes distintas se leen a fondo por tema
 palabras_por_articulo: 600     # recorte del texto completo de cada artículo
 
@@ -68,8 +70,22 @@ fuentes:
   - { nombre: "Africanews",      url: "https://www.africanews.com/feed/rss",                    region: "África" }
   - { nombre: "Infobae",         url: "https://www.infobae.com/arc/outboundfeeds/rss/?outputType=xml", region: "Latinoamérica" }
   - { nombre: "Kyiv Independent", url: "https://kyivindependent.com/news-archive/rss/",         region: "Ucrania" }
+  - { nombre: "The Independent", url: "https://www.independent.co.uk/news/world/rss",          region: "Reino Unido" }
+  - { nombre: "RFI Español",     url: "https://www.rfi.fr/es/rss",                              region: "Francia" }
+  # Meduza: medio ruso independiente, con sede en Letonia
+  - { nombre: "Meduza",          url: "https://meduza.io/rss/en/all",                           region: "Rusia" }
+  - { nombre: "CNBC",            url: "https://www.cnbc.com/id/100727362/device/rss/rss.html",  region: "EE. UU." }
+  # Asia
+  - { nombre: "South China Morning Post", url: "https://www.scmp.com/rss/91/feed",              region: "Asia" }
+  - { nombre: "Japan Times",     url: "https://www.japantimes.co.jp/feed/",                     region: "Asia" }
+  - { nombre: "CNA",             url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml", region: "Asia" }
+  # Latinoamérica
+  - { nombre: "Clarín",          url: "https://www.clarin.com/rss/mundo/",                      region: "Latinoamérica" }
+  - { nombre: "El Tiempo",       url: "https://www.eltiempo.com/rss/mundo.xml",                 region: "Latinoamérica" }
+  - { nombre: "La Jornada",      url: "https://www.jornada.com.mx/rss/mundo.xml",               region: "Latinoamérica" }
   # España (de izquierda a derecha, aproximadamente)
   - { nombre: "elDiario.es",     url: "https://www.eldiario.es/rss/",                           region: "España" }
+  - { nombre: "infoLibre",       url: "https://www.infolibre.es/rss",                           region: "España" }
   - { nombre: "El País",         url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada", region: "España" }
   - { nombre: "El País España",  url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",        region: "España" }
   - { nombre: "El País Economía",url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada",      region: "España" }
@@ -80,14 +96,29 @@ fuentes:
   - { nombre: "El Mundo",        url: "https://e00-elmundo.uecdn.es/elmundo/rss/internacional.xml",  region: "España" }
   - { nombre: "El Español",      url: "https://www.elespanol.com/rss/",                         region: "España" }
   - { nombre: "ABC",             url: "https://www.abc.es/rss/2.0/portada/",                    region: "España" }
+  - { nombre: "La Razón",        url: "https://www.larazon.es/?outputType=xml",                 region: "España" }
+  - { nombre: "The Objective",   url: "https://theobjective.com/feed/",                         region: "España" }
   - { nombre: "Cinco Días",      url: "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada", region: "España" }
+  - { nombre: "Expansión",       url: "https://e00-expansion.uecdn.es/rss/economia.xml",        region: "España" }
+  # Regionales
+  - { nombre: "Ara",             url: "https://es.ara.cat/rss/",                                region: "Cataluña" }
+  - { nombre: "Heraldo",         url: "https://www.heraldo.es/rss/",                            region: "Aragón" }
   # País Vasco
-  # (EITB y RTVE no aparecen: sus RSS públicos están abandonados)
+  # (EITB y RTVE no aparecen: sus RSS públicos están abandonados. Deia y Noticias de Gipuzkoa
+  #  bloquean a clientes automáticos con un WAF: no se fuerza)
   - { nombre: "Naiz",            url: "https://www.naiz.eus/es/rss/news.rss",                   region: "País Vasco" }
   - { nombre: "El Correo",       url: "https://www.elcorreo.com/rss/2.0/portada",               region: "País Vasco" }
   - { nombre: "Diario Vasco",    url: "https://www.diariovasco.com/rss/2.0/portada",            region: "País Vasco" }
+  - { nombre: "Berria",          url: "https://www.berria.eus/uploads/feeds/feed_berria_eu.xml", region: "País Vasco" }  # en euskera
   # Ciencia, clima y tecnología
   - { nombre: "Nature News",     url: "https://www.nature.com/nature.rss",                      region: "Ciencia" }
+  - { nombre: "Science",         url: "https://www.science.org/rss/news_current.xml",           region: "Ciencia" }
+  - { nombre: "Quanta Magazine", url: "https://www.quantamagazine.org/feed/",                   region: "Ciencia" }
+  - { nombre: "Phys.org",        url: "https://phys.org/rss-feed/",                             region: "Ciencia" }
+  - { nombre: "The Conversation", url: "https://theconversation.com/es/articles.atom",          region: "Ciencia" }
+  - { nombre: "NASA",            url: "https://www.nasa.gov/news-release/feed/",                region: "Ciencia" }
+  - { nombre: "Inside Climate News", url: "https://insideclimatenews.org/feed/",                region: "Clima" }
+  - { nombre: "MIT Technology Review", url: "https://www.technologyreview.com/feed/",           region: "Tecnología" }
   - { nombre: "Carbon Brief",    url: "https://www.carbonbrief.org/feed/",                      region: "Clima" }
   - { nombre: "Ars Technica",    url: "https://feeds.arstechnica.com/arstechnica/index",        region: "Tecnología" }
 

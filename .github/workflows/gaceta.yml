@@ -7,6 +7,10 @@ on:
     # 05:25 UTC = 07:25 en verano · 06:25 UTC = 07:25 en invierno → llega antes de las 8:00
     - cron: "25 5 * * *"
     - cron: "25 6 * * *"
+    # Respaldo: GitHub no garantiza los disparos programados (el 25/11/2026 no saltó ninguno).
+    # 07:25 UTC = 08:25 en invierno · 09:25 en verano, aún dentro de la franja. Si ya hay
+    # edición de hoy, la guarda de "ya existe archivo/HOY.md" hace que no se repita.
+    - cron: "25 7 * * *"
   workflow_dispatch: {}   # botón "Run workflow" para lanzarla a mano
 
 permissions:

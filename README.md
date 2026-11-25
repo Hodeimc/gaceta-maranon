@@ -1,7 +1,7 @@
 # 🗞️ Gaceta Marañón
 
-Agente de IA que cada mañana lee ~15 medios gratuitos y fiables de distintos países y te
-envía un resumen en español de lo que pasa en el mundo (unos 5 minutos de lectura), con
+Agente de IA que cada mañana lee unos 60 medios gratuitos y fiables de distintos países y te
+envía un resumen en español de lo que pasa en el mundo (entre 5 y 7 minutos de lectura), con
 enlaces a las fuentes.
 
 ## Cómo funciona (pipeline multiagente)
@@ -9,7 +9,7 @@ enlaces a las fuentes.
 ```
  Recolector ─► Dedup ─► Editor jefe ─► Lector ─► Analista de sesgo ─► Redactor ─► Verificador ─► Guardarraíl ─► Repartidor
   (RSS)       (sin      (Haiku: elige   (texto    (Sonnet: detecta     (Opus:      (Haiku:        (Sonnet:       (email /
-  ~400 tit.    LLM)      12 temas,       completo  lenguaje cargado,    escribe     contrasta      audita la      Telegram /
+  ~1000 tit.   LLM)      12 temas,       completo  lenguaje cargado,    escribe     contrasta      audita la      Telegram /
                          JSON)           de 3      encuadre, omisiones  evitando    cada dato)     neutralidad    archivo)
                                          medios)   → alertas)           el sesgo)                  del final)
 ```
@@ -42,17 +42,20 @@ Las alertas son de uso interno: el lector no las ve. Se revisan en el log o en `
 - **`api`**: usa el SDK con `ANTHROPIC_API_KEY` y se paga por token en <https://platform.claude.com>.
 
 ### Fuentes (editables en `config.yaml`)
-Unas 35 fuentes gratuitas, mezcladas a propósito por país y por línea editorial para que el analista
+Unas 60 fuentes gratuitas, mezcladas a propósito por país y por línea editorial para que el analista
 de sesgo pueda comparar cómo cuenta cada medio el mismo hecho:
 - **Servicio público y multilaterales:** BBC (inglés y Mundo), DW (inglés y español), France 24 (inglés y español), NPR, ABC Australia y ONU Noticias.
-- **Internacional:** The Guardian (vía API), Le Monde, Euronews, Politico Europe, The Hindu, Fox News, Africanews, Infobae y Kyiv Independent.
-- **España:** elDiario.es, El País, La Vanguardia, 20minutos, Europa Press, El Confidencial, El Mundo, El Español, ABC y Cinco Días.
-- **País Vasco:** Naiz, El Correo y Diario Vasco.
-- **Ciencia, clima y tecnología:** Nature, Carbon Brief y Ars Technica.
+- **Internacional:** The Guardian (vía API), Le Monde, Euronews, Politico Europe, The Hindu, Fox News, Africanews, Kyiv Independent, The Independent, RFI Español, Meduza (rusa independiente, con sede en Letonia) y CNBC.
+- **Asia:** South China Morning Post, Japan Times y CNA.
+- **Latinoamérica:** Infobae, Clarín, El Tiempo y La Jornada.
+- **España:** elDiario.es, infoLibre, El País, La Vanguardia, 20minutos, Europa Press, El Confidencial, El Mundo, El Español, ABC, La Razón, The Objective, Cinco Días y Expansión; regionales: Ara y Heraldo.
+- **País Vasco:** Naiz, El Correo, Diario Vasco y Berria (en euskera).
+- **Ciencia, clima y tecnología:** Nature, Science, Quanta Magazine, Phys.org, The Conversation, NASA, Carbon Brief, Inside Climate News, Ars Technica y MIT Technology Review.
 
 Ninguna exige suscripción. Cuando un artículo está tras un muro de pago, se usa el resumen del RSS.
 No hay medios con sede en Oriente Medio, por decisión editorial. Reuters y AP no figuran porque no
-tienen RSS público. RTVE y EITB tampoco, porque sus RSS están abandonados.
+tienen RSS público. RTVE y EITB tampoco, porque sus RSS están abandonados. Otros (El Periódico, Deia, Noticias de
+Gipuzkoa, Levante-EMV, elEconomista, New Scientist) bloquean a clientes automáticos y no se fuerza.
 
 **The Guardian** bloquea su RSS a clientes automáticos. Se lee con su API oficial gratuita, que
 devuelve además el texto completo. Pide una clave en <https://open-platform.theguardian.com/access/>

@@ -3,8 +3,8 @@
 Contexto para Claude Code. Léelo antes de tocar nada.
 
 ## Qué es
-Agente de IA en Python que cada mañana lee ~15 medios gratuitos (RSS), elige los temas más
-importantes del día, detecta el sesgo político de las fuentes y envía un resumen en español (~5 min de lectura, 900–1200 palabras) por
+Agente de IA en Python que cada mañana lee ~60 medios gratuitos (RSS), elige los temas más
+importantes del día, detecta el sesgo político de las fuentes y envía un resumen en español (~5–7 min de lectura, 900–1500 palabras; cada noticia se alarga solo si las fuentes aportan información nueva) por
 email/Telegram. Se ejecuta a diario en GitHub Actions y guarda cada edición en `archivo/`.
 
 **El autor (Hodei) está aprendiendo a construir agentes.** Cuando hagas cambios, explica
@@ -74,7 +74,8 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 - **`fecha_larga()` es manual** (listas de días/meses) a propósito: no depender del locale del servidor.
 
 ## Horario (detalle delicado)
-GitHub Actions solo entiende UTC. El workflow dispara a 05:25 y 06:25 UTC; `--franja 7-10` y la
+GitHub Actions solo entiende UTC. El workflow dispara a 05:25 y 06:25 UTC (+ respaldo a 07:25 UTC,
+porque GitHub no garantiza los `schedule`: el 25/11/2026 no saltó ninguno); `--franja 7-10` y la
 comprobación de "ya existe `archivo/HOY.md`" hacen que solo una ejecución trabaje, tanto en horario
 de verano como de invierno (llega ~07:30 Madrid). Si tocas esto, revisa ambos casos (UTC+1 y UTC+2).
 El disparo manual (`workflow_dispatch`) usa `--forzar`.
@@ -127,7 +128,7 @@ El disparo manual (`workflow_dispatch`) usa `--forzar`.
      (~3 MB/día ≈ 1 GB/año en git).
   4. Parámetros en `config.yaml` (activar, voz, velocidad), `requirements.txt`, test offline
      con mocks y README.
-  - Referencia: la edición de ~1.150 palabras da ~7–8 min de audio.
+  - Referencia: la edición de hasta ~1.450 palabras da ~9–10 min de audio.
   - WhatsApp descartado: solo es automatizable con la API oficial de Meta (cuenta de desarrollador,
     plantillas aprobadas); las librerías no oficiales arriesgan el bloqueo del número. Hodei puede
     reenviar el audio de Telegram a WhatsApp a mano.

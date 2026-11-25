@@ -215,12 +215,14 @@ def _bloque_alertas(temas: list[Tema]) -> str:
 # ───────────────────────── Agente 4: redactor ─────────────────────────
 
 PROMPT_REDACTOR = """Eres el redactor de «{nombre}». Escribe la edición del {fecha} en español \
-de España, en Markdown, para leer en unos 5 minutos.
+de España, en Markdown, para leer en entre 5 y 7 minutos.
 
 Longitud (límite estricto): entre {palabras_min} y {palabras_max} palabras de texto, sin contar \
-las líneas de *Fuentes*. Con {n} noticias son unas {por_noticia} palabras por noticia más el \
-resumen inicial. Si no cabe todo, acorta las noticias de menor importancia a 1–2 frases; \
-nunca te pases del máximo.
+las líneas de *Fuentes*. Con {n} noticias son unas {por_noticia} palabras por noticia como \
+máximo, más el resumen inicial. Ese máximo es margen, no obligación: alarga una noticia solo si \
+las fuentes aportan información nueva y relevante (contexto, cifras, consecuencias o \
+discrepancias entre medios). Si no la hay, sé breve; nunca rellenes ni repitas. Si no cabe todo, \
+acorta las noticias de menor importancia a 1–2 frases; nunca te pases del máximo.
 
 Reglas:
 - Usa SOLO la información de los textos de fuentes que te paso. No añadas datos, cifras ni \
@@ -230,7 +232,8 @@ contexto que no aparezcan en ellos. Si algo no está claro, dilo («según X…�
 - Si recibes <alertas_de_sesgo>, son sesgos detectados en las fuentes: no reproduzcas ese \
 lenguaje ni ese encuadre; usa términos neutros y atribuye las valoraciones a quien las hace. \
 No menciones las alertas en el texto.
-- Cada noticia: titular en negrita y 1–3 frases. Termina con los enlaces de las fuentes \
+- Cada noticia: titular en negrita y 1–4 frases (la cuarta, solo si añade información \
+que valga la pena). Termina con los enlaces de las fuentes \
 usadas en el formato: *Fuentes: [Medio](url), [Medio](url)*
 - Agrupa por sección con encabezados `## Sección`, en este orden: {secciones}. Omite \
 secciones vacías.
@@ -255,7 +258,7 @@ def contar_palabras(markdown: str) -> int:
 def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
              fecha_larga: str) -> str:
     palabras_min = cfg.get("palabras_min", 900)
-    palabras_max = cfg.get("palabras_max", 1200)
+    palabras_max = cfg.get("palabras_max", 1500)
     # Un presupuesto por noticia es más fácil de cumplir para el modelo que un total abstracto
     # (se reservan ~60 palabras para el titular de la gaceta y el resumen «En tres frases»).
     por_noticia = max(40, (palabras_max - 60) // max(1, len(temas)))
