@@ -6,7 +6,8 @@ zona_horaria: "Europe/Madrid"
 
 # Recolección
 ventana_horas: 26              # noticias publicadas en las últimas N horas
-max_items_por_fuente: 25       # tope por feed antes de deduplicar (hay ~60 fuentes)
+max_items_por_fuente: 15       # tope por feed antes de deduplicar (~60 fuentes → ~600 titulares;
+                               # con 25 el editor jefe llegaba a ~200k tokens, cerca de su límite)
 timeout_segundos: 15
 reintentos_feed: 2             # reintentos (1 s, 2 s) si un feed falla: hay servidores intermitentes
 
@@ -16,6 +17,10 @@ reintentos_feed: 2             # reintentos (1 s, 2 s) si un feed falla: hay ser
 #   "api":         usa el SDK con ANTHROPIC_API_KEY. Se paga por token en la Console.
 backend: "suscripcion"
 timeout_llm_segundos: 600      # máximo por llamada con `claude -p`
+reintentos_llm: 2              # reintentos (20 s, 40 s) si el LLM falla por algo pasajero
+espera_llm_segundos: 20        # (sobrecarga, respuesta rota); no se reintenta si faltan
+                               # credenciales, se agotó el plan o hubo timeout
+editor_rescate_por_fuente: 8   # plan B del editor jefe: si falla, reintenta con 8 por fuente
 
 # Agentes (modelos de Anthropic)
 modelo_seleccion: "claude-haiku-5-5"    # editor jefe: elige y agrupa temas (tarea mecánica)
@@ -25,24 +30,45 @@ modelo_sesgo: "claude-sonnet-5-5"       # analista de sesgo y guardarraíl de ne
 verificar: true
 analizar_sesgo: true           # agente: detecta sesgo de las fuentes y avisa al redactor
 guardarrail_neutralidad: true  # guardarraíl: audita el texto final (solo avisa, no reescribe)
+corregir_neutralidad: true     # corrector: aplica sus sugerencias como sustituciones validadas
+                               # por código (frase a frase; el resto del texto no se toca)
 # Archivista (memoria entre días): lee la edición anterior de archivo/ y descarta los temas ya
 # publicados sin novedad; los que tienen una actualización real pasan como «seguimiento».
 memoria: true
 modelo_memoria: "claude-haiku-5-5"  # comparar dos listas cortas: tarea mecánica
 memoria_dias: 3                # usa la última edición si tiene ≤ 3 días (por si un día falló)
 temas_reserva: 4               # el editor elige num_temas + 4 para cubrir los descartes
+                               # (memoria_dias también marca hasta dónde mira: edición anterior
+                               # entera + titulares de los días previos)
+
+# Breves locales: un subeditor mira solo los medios de esas regiones y elige unas pocas
+# noticias cortas (1–2 frases) para su sección. También pasan por el archivista.
+breves:
+  activar: true
+  seccion: "Euskadi"           # debe estar en `secciones:` (marca dónde van en la gaceta)
+  regiones: ["País Vasco"]     # el campo `region` de las fuentes
+  num: 3
+
+# Juez: mide cada edición (métricas + valoración del LLM) DESPUÉS de enviarla, sin cambiarla.
+# Guarda archivo/AAAA-MM-DD.juez.json y una línea por día en archivo/metricas.jsonl
+juez: true
+modelo_juez: "claude-sonnet-5-5"
 
 num_temas: 12                  # temas que entran en la gaceta (~9 min de lectura)
 palabras_min: 1500             # longitud mínima del texto (sin contar las líneas de fuentes)
 palabras_max: 2000             # techo que el redactor reparte entre los temas (~160 palabras por
                                # noticia): hecho + contexto de fondo para el lector general
-articulos_por_tema: 3          # cuántas fuentes distintas se leen a fondo por tema
+candidatos_por_tema: 5         # se intenta leer 5 medios por tema (regiones distintas primero)…
+palabras_minimas_texto: 80     # …y se prefieren los que dan texto completo (≥ 80 palabras;
+                               # menos suele ser un muro de pago o un aviso de cookies)
+articulos_por_tema: 3         # cuántas fuentes distintas se leen a fondo por tema
 palabras_por_articulo: 600     # recorte del texto completo de cada artículo
 
 secciones:
   - "Internacional"
   - "Europa"
   - "España"
+  - "Euskadi"          # solo breves (ver `breves:`); el editor jefe no la usa
   - "Economía"
   - "Ciencia y tecnología"
   - "Clima y medio ambiente"

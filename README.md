@@ -7,11 +7,16 @@ enlaces a las fuentes.
 ## Cómo funciona (pipeline multiagente)
 
 ```
- Recolector ─► Dedup ─► Editor jefe ─► Archivista ─► Lector ─► Analista de sesgo ─► Redactor ─► Verificador ─► Guardarraíl ─► Repartidor
-  (RSS)       (sin      (Haiku: elige   (Haiku: quita  (texto    (Sonnet: detecta     (Opus:      (Haiku:        (Sonnet:       (email /
-  ~1000 tit.   LLM)      12+4 temas,     lo ya          completo  lenguaje cargado,    escribe     contrasta      audita la      Telegram /
-                         JSON)           publicado)     de 3      encuadre, omisiones  evitando    cada dato)     neutralidad    archivo)
-                                                        medios)   → alertas)           el sesgo)                  del final)
+ Recolector ─► Dedup ─► Editor jefe ─► Archivista ─► Lector ─► Analista de sesgo
+  (RSS,        (sin      (Haiku: elige   (Haiku: quita  (lee 5     (Sonnet: lenguaje
+  ~700 tit.)   LLM)      12+4 temas)     lo publicado   medios,    cargado, encuadre,
+                                         sin novedad)   se queda   omisiones → alertas)
+                                                        con 3)
+     ─► Redactor ─► Verificador ─► Guardarraíl ─► Corrector ─► Repartidor ─► Juez
+        (Opus:       (Haiku:        (Sonnet:        (Sonnet:      (archivo /
+        hechos +     contrasta      audita la       aplica las    email /
+        contexto)    cada dato)     neutralidad)    sugerencias)  Telegram)    (mide la
+                                                                                 edición)
 ```
 
 | Agente | Archivo | Qué hace |
@@ -19,12 +24,15 @@ enlaces a las fuentes.
 | Recolector | `gaceta/recolector.py` | Descarga los feeds en paralelo y filtra las últimas 26 h. Si una fuente cae, sigue con el resto. |
 | Deduplicador | `gaceta/dedup.py` | Quita URLs repetidas y titulares casi idénticos (Jaccard) para no gastar tokens. |
 | Editor jefe | `gaceta/agentes.py` | Agrupa titulares del mismo hecho y elige los 12 temas más relevantes. Devuelve JSON validado contra un schema. Elige 4 de reserva por si el archivista descarta alguno. |
-| Archivista | `gaceta/agentes.py` | **Agente.** Lee la edición anterior (`archivo/`) y descarta los temas ya publicados sin novedad. Si hay una actualización real (decisión, desenlace, giro), el tema pasa como *seguimiento* y el redactor lo titula por la novedad. |
-| Lector | `gaceta/extractor.py` | Para cada tema, descarga el texto completo de hasta 3 artículos **de medios distintos**. |
+| Archivista | `gaceta/agentes.py` | **Agente.** Lee la edición anterior (`archivo/`) y los titulares de los días previos, y descarta los temas ya publicados sin novedad. Si hay una actualización real (decisión, desenlace, giro), el tema pasa como *seguimiento* y el redactor lo titula por la novedad. |
+| Lector | `gaceta/extractor.py` | Para cada tema, intenta leer 5 artículos **de medios y regiones distintos** y se queda con los 3 que dan texto completo (los de muro de pago quedan de reserva). |
 | Analista de sesgo | `gaceta/agentes.py` | **Agente.** Compara cómo cuenta cada medio el mismo hecho y detecta lenguaje cargado, encuadre, omisiones, atribución asimétrica y opinión presentada como hecho. Sus alertas pasan al redactor. |
 | Redactor | `gaceta/agentes.py` | Escribe la gaceta con los hechos del dossier y aclara el contexto que un lector general puede no conocer (dónde está un lugar, qué es un grupo): tono neutro, discrepancias señaladas, fuentes enlazadas. Evita reproducir el sesgo señalado por el analista. |
 | Verificador | `gaceta/agentes.py` | Contrasta cifras, nombres y fechas con las fuentes y corrige lo que no esté respaldado. Conserva el contexto de fondo si es correcto y quita el dudoso o que pueda haber cambiado. |
 | Guardarraíl de neutralidad | `gaceta/agentes.py` | **Guardarraíl.** Audita el texto final. No reescribe ni bloquea: si ve problemas, avisa en el log. |
+| Editor de breves | `gaceta/agentes.py` | Mira solo los medios vascos y elige 3 breves para la sección **Euskadi** (sin repetir la portada; también pasan por el archivista). |
+| Corrector de neutralidad | `gaceta/agentes.py` | Convierte los avisos del guardarraíl en sustituciones frase a frase. El código solo aplica las seguras: no puede añadir cifras, enlaces ni tocar las fuentes. |
+| Juez | `gaceta/juez.py` | **Evaluador.** Tras enviar, mide la edición: métricas (fuentes, regiones, % de texto completo, repetidos, sesgo…) y nota de 1 a 5 en claridad, contexto, neutralidad y variedad. Histórico en `archivo/metricas.jsonl`. |
 | Repartidor | `gaceta/entrega.py` | Guarda `archivo/AAAA-MM-DD.md/.html` y lo envía por email (HTML con estilo de periódico) o Telegram. Guarda también el informe interno `AAAA-MM-DD.sesgo.json`. |
 
 ### ¿Agente o guardarraíl?
@@ -32,6 +40,8 @@ enlaces a las fuentes.
   analista de sesgo es un agente: sus alertas hacen que el redactor escriba de otra forma.
 - Un **guardarraíl** valida una entrada o una salida sin aportar contenido. El auditor de
   neutralidad es un guardarraíl: mira el texto final y avisa, pero nunca lo reescribe ni frena el envío.
+  Quien corrige es el **corrector**, una etapa aparte: el LLM propone cambios y el código decide
+  cuáles aplica.
 
 Las alertas son de uso interno: el lector no las ve. Se revisan en el log o en `archivo/AAAA-MM-DD.sesgo.json`.
 
@@ -64,6 +74,9 @@ y ponla en `GUARDIAN_API_KEY`, en `.env` y en los secrets de GitHub. Sin clave, 
 aparece en la nota de fuentes no disponibles.
 
 Si un feed falla, el recolector reintenta 2 veces, esperando 1 s y luego 2 s (`reintentos_feed`).
+Las llamadas al LLM también reintentan lo pasajero (20 s y 40 s, `reintentos_llm`). Si el editor
+jefe falla, se reintenta con menos titulares por fuente (`editor_rescate_por_fuente`). Y si a
+media mañana no hay edición, un cron de rescate en GitHub Actions la genera.
 Algunos servidores, como Euronews, rechazan peticiones de forma intermitente.
 
 ## Puesta en marcha (local, 5 min)

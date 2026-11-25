@@ -23,12 +23,25 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 
 log = logging.getLogger(__name__)
 
 
 class ErrorLLM(RuntimeError):
-    """Fallo al hablar con el modelo (sin sesión, límite agotado, timeout…)."""
+    """Fallo al hablar con el modelo (sin sesión, límite agotado, timeout…).
+
+    `reintentable` dice si tiene sentido volver a intentarlo: una sobrecarga o una respuesta
+    rota, sí; credenciales malas, límite del plan agotado o un timeout, no (se repetiría igual).
+    """
+
+    def __init__(self, mensaje: str, reintentable: bool = True):
+        super().__init__(mensaje)
+        self.reintentable = reintentable
+
+
+# Pistas en el mensaje de `claude -p` de que el error no se arregla reintentando
+_PERMANENTES = ("api key", "not logged in", "login", "authentication", "usage limit")
 
 
 # ───────────────────────── Suscripción: `claude -p` ─────────────────────────
@@ -61,17 +74,22 @@ class BackendSuscripcion:
                                       encoding="utf-8", cwd=vacio, timeout=self.timeout,
                                       env=entorno)
             except FileNotFoundError as e:
-                raise ErrorLLM("No encuentro `claude`. Instala Claude Code o usa backend: api") from e
+                raise ErrorLLM("No encuentro `claude`. Instala Claude Code o usa backend: api",
+                               reintentable=False) from e
             except subprocess.TimeoutExpired as e:
-                raise ErrorLLM(f"`claude -p` superó {self.timeout} s ({modelo})") from e
+                # no se reintenta: con la misma entrada volvería a tardar igual (y el editor jefe
+                # tiene su propio plan B con menos titulares)
+                raise ErrorLLM(f"`claude -p` superó {self.timeout} s ({modelo})",
+                               reintentable=False) from e
         try:
             salida = json.loads(proc.stdout)
         except json.JSONDecodeError as e:
             raise ErrorLLM(f"`claude -p` falló (código {proc.returncode}): "
                            f"{(proc.stderr or proc.stdout)[:300]}") from e
         if salida.get("is_error"):
-            raise ErrorLLM(f"`claude -p` devolvió error ({salida.get('subtype')}): "
-                           f"{str(salida.get('result'))[:300]}")
+            detalle = str(salida.get("result"))[:300]
+            raise ErrorLLM(f"`claude -p` devolvió error ({salida.get('subtype')}): {detalle}",
+                           reintentable=not any(p in detalle.lower() for p in _PERMANENTES))
         u = salida.get("usage", {})
         log.info("LLM %s: %.0f s, %d tokens entrada (+%d caché), %d salida, coste teórico %.3f $",
                  modelo, salida.get("duration_ms", 0) / 1000,
@@ -136,10 +154,56 @@ class BackendAPI:
         return bloque.input
 
 
+# ───────────────────────── Reintentos (patrón *decorador*) ─────────────────────────
+# Envuelve cualquier backend y ofrece sus mismos dos métodos: los agentes no notan la diferencia
+# y los reintentos sirven igual para `claude -p` que para la API.
+
+# Errores del SDK que no se arreglan reintentando (por nombre: así no hay que importar anthropic)
+_PERMANENTES_SDK = {"AuthenticationError", "PermissionDeniedError", "BadRequestError",
+                    "NotFoundError"}
+
+
+def _reintentable(e: Exception) -> bool:
+    if isinstance(e, ErrorLLM):
+        return e.reintentable
+    return type(e).__name__ not in _PERMANENTES_SDK
+
+
+class ConReintentos:
+    def __init__(self, backend, reintentos: int = 2, espera: float = 20, dormir=time.sleep):
+        self.backend = backend
+        self.reintentos = reintentos
+        self.espera = espera
+        self.dormir = dormir  # inyectable: los tests no esperan de verdad
+
+    def _intentar(self, que: str, llamada):
+        for intento in range(self.reintentos + 1):
+            try:
+                return llamada()
+            except Exception as e:  # noqa: BLE001
+                if not _reintentable(e) or intento == self.reintentos:
+                    raise
+                pausa = self.espera * 2 ** intento  # backoff: 20 s, 40 s…
+                log.warning("%s falló (%s); reintento %d/%d en %.0f s",
+                            que, e, intento + 1, self.reintentos, pausa)
+                self.dormir(pausa)
+
+    def texto(self, sistema: str, mensaje: str, modelo: str, max_tokens: int) -> tuple[str, bool]:
+        return self._intentar(f"LLM {modelo}",
+                              lambda: self.backend.texto(sistema, mensaje, modelo, max_tokens))
+
+    def estructurado(self, sistema: str, mensaje: str, modelo: str, schema: dict,
+                     nombre: str) -> dict | None:
+        return self._intentar(f"LLM {modelo} ({nombre})", lambda: self.backend.estructurado(
+            sistema, mensaje, modelo, schema, nombre))
+
+
 def crear_backend(cfg: dict):
     tipo = cfg.get("backend", "suscripcion")
     if tipo == "suscripcion":
-        return BackendSuscripcion(timeout=cfg.get("timeout_llm_segundos", 600))
-    if tipo == "api":
-        return BackendAPI()
-    raise ValueError(f"backend desconocido en config.yaml: {tipo!r} (usa 'suscripcion' o 'api')")
+        backend = BackendSuscripcion(timeout=cfg.get("timeout_llm_segundos", 600))
+    elif tipo == "api":
+        backend = BackendAPI()
+    else:
+        raise ValueError(f"backend desconocido en config.yaml: {tipo!r} (usa 'suscripcion' o 'api')")
+    return ConReintentos(backend, cfg.get("reintentos_llm", 2), cfg.get("espera_llm_segundos", 20))

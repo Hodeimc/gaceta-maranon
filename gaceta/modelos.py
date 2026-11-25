@@ -14,6 +14,7 @@ class Articulo:
     url: str
     fecha: datetime | None
     texto: str = ""  # texto completo extraído (solo para los artículos seleccionados)
+    completo: bool = False  # True si `texto` es el artículo real y no el resumen RSS de reserva
 
 
 @dataclass
@@ -37,3 +38,4 @@ class Tema:
     # Lo rellena el archivista si el tema ya salió en la edición anterior y hoy hay novedad
     seguimiento: str = ""   # qué ha cambiado respecto a lo publicado
     titular_previo: str = ""  # titular de la edición anterior (para no repetirlo)
+    breve: bool = False       # noticia corta de la sección de breves (p. ej. Euskadi)

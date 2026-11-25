@@ -67,6 +67,24 @@ def _lista_titulares(articulos: list[Articulo]) -> str:
     )
 
 
+def _secciones_portada(cfg: dict) -> list[str]:
+    """Secciones para los temas principales: todas menos la de breves, que tiene su editor."""
+    breves = cfg.get("breves") or {}
+    return [s for s in cfg["secciones"] if not (breves.get("activar") and s == breves.get("seccion"))]
+
+
+def _recortar_por_fuente(articulos: list[Articulo], maximo: int) -> list[Articulo]:
+    """Los primeros `maximo` titulares de cada fuente (los feeds van de más nuevo a más viejo).
+    Conserva los ids originales, así la selección sigue casando con `articulos`."""
+    cuenta: dict[str, int] = {}
+    elegidos = []
+    for a in articulos:
+        cuenta[a.fuente] = cuenta.get(a.fuente, 0) + 1
+        if cuenta[a.fuente] <= maximo:
+            elegidos.append(a)
+    return elegidos
+
+
 def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: datetime,
                       reserva: int = 0) -> list[Tema]:
     """Elige `num_temas` + `reserva` temas, ordenados por importancia. La reserva cubre los
@@ -74,10 +92,24 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
     n = cfg["num_temas"] + reserva
     sistema = PROMPT_EDITOR.format(
         nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), n=n,
-        secciones=", ".join(cfg["secciones"]),
+        secciones=", ".join(_secciones_portada(cfg)),
     )
-    datos = backend.estructurado(sistema, _lista_titulares(articulos), cfg["modelo_seleccion"],
-                                 SCHEMA_SELECCION, "registrar_seleccion")
+    def pedir(lista: list[Articulo]) -> dict | None:
+        return backend.estructurado(sistema, _lista_titulares(lista), cfg["modelo_seleccion"],
+                                    SCHEMA_SELECCION, "registrar_seleccion")
+
+    # El editor es el único agente sin el que no hay gaceta, y su entrada es enorme (~1000
+    # titulares). Plan B: si falla o no devuelve nada, se reintenta con menos titulares.
+    try:
+        datos = pedir(articulos)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Editor jefe falló con %d titulares (%s)", len(articulos), e)
+        datos = None
+    if not datos:
+        recorte = _recortar_por_fuente(articulos, cfg.get("editor_rescate_por_fuente", 8))
+        log.warning("Editor jefe: plan B con %d titulares (máx. %d por fuente)",
+                    len(recorte), cfg.get("editor_rescate_por_fuente", 8))
+        datos = pedir(recorte)  # si también falla, el error sube: sin editor no hay gaceta
     if not datos:
         raise RuntimeError("El editor jefe no devolvió una selección de temas")
     por_id = {a.id: a for a in articulos}
@@ -100,11 +132,12 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
 ESTADOS_MEMORIA = ["nuevo", "actualizacion", "repetido"]
 
 PROMPT_ARCHIVISTA = """Eres el archivista de «{nombre}». Tu único trabajo es evitar que la \
-gaceta de hoy repita lo que ya contó la edición anterior ({fecha_previa}).
+gaceta de hoy repita lo que ya contaron las ediciones recientes.
 
-Recibes la edición anterior y los temas candidatos de hoy, cada uno con sus titulares. Para \
-cada tema candidato decide su estado:
-- nuevo: no apareció en la edición anterior.
+Recibes la edición anterior ({fecha_previa}) completa, los titulares de las ediciones de días \
+previos (si los hay) y los temas candidatos de hoy, cada uno con sus titulares. Para cada tema \
+candidato decide su estado:
+- nuevo: no apareció en ninguna de esas ediciones.
 - actualizacion: ya apareció, pero hoy ha cambiado la situación: una decisión o un resultado \
 nuevo, un giro, nuevas víctimas o detenciones, una respuesta oficial que cambia el curso de los \
 hechos, el desenlace de algo que estaba abierto.
@@ -114,7 +147,7 @@ el mismo hecho contado con otras palabras.
 En caso de duda entre actualizacion y repetido, elige repetido.
 
 Para actualizacion: `novedad` es una frase con lo que ha cambiado respecto a la edición \
-anterior, y `titular_previo` el titular que llevó entonces. Para los demás, deja ambos vacíos.
+publicada, y `titular_previo` el titular que llevó la última vez que salió. Para los demás, deja ambos vacíos.
 `tema` es el número del candidato. Devuelve un veredicto por cada candidato.
 Devuelve el resultado SOLO en el formato estructurado `registrar_memoria`."""
 
@@ -152,26 +185,35 @@ def _candidatos(temas: list[Tema], articulos: list[Articulo], por_tema: int = 5)
 
 
 def filtrar_repetidos(backend, temas: list[Tema], articulos: list[Articulo],
-                      anterior: tuple[str, str] | None, cfg: dict) -> list[Tema]:
-    """Quita los temas ya publicados sin novedad y marca los seguimientos. Devuelve como mucho
-    `num_temas`. Si no hay edición anterior o el agente falla, la gaceta sigue sin filtrar."""
-    limite = cfg["num_temas"]
+                      anterior: tuple[str, str] | None, cfg: dict,
+                      previos: list[tuple[str, list[str]]] = (),
+                      limite: int | None = None) -> tuple[list[Tema], list[str]]:
+    """Quita los temas ya publicados sin novedad y marca los seguimientos.
+
+    `anterior` es la última edición (fecha, markdown) y `previos` los titulares de días
+    anteriores: así un tema que vuelve cada dos días también se detecta, sin pagar el texto
+    entero de cada edición. Devuelve (temas, títulos descartados), como mucho `limite` temas
+    (por defecto `num_temas`). Si no hay edición anterior o el agente falla, no se filtra."""
+    limite = limite or cfg["num_temas"]
     if not anterior:
         log.info("Archivista: no hay edición anterior reciente; no se filtra nada")
-        return temas[:limite]
+        return temas[:limite], []
     fecha_previa, md_previo = anterior
     # Las líneas de *Fuentes* son solo enlaces: fuera, para ahorrar tokens
     md_previo = "\n".join(l for l in md_previo.splitlines()
                           if not l.lstrip().startswith("*Fuentes"))
-    mensaje = (f"<edicion_anterior fecha=\"{fecha_previa}\">\n{md_previo}\n</edicion_anterior>\n\n"
-               f"<candidatos_de_hoy>\n{_candidatos(temas, articulos)}\n</candidatos_de_hoy>")
+    mensaje = f"<edicion_anterior fecha=\"{fecha_previa}\">\n{md_previo}\n</edicion_anterior>\n\n"
+    for fecha, titulares in previos:
+        lista = "\n".join(f"- {t}" for t in titulares)
+        mensaje += f"<titulares_edicion fecha=\"{fecha}\">\n{lista}\n</titulares_edicion>\n\n"
+    mensaje += (f"<candidatos_de_hoy>\n{_candidatos(temas, articulos)}\n</candidatos_de_hoy>")
     try:
         datos = backend.estructurado(
             PROMPT_ARCHIVISTA.format(nombre=cfg["nombre"], fecha_previa=fecha_previa), mensaje,
             cfg.get("modelo_memoria", cfg["modelo_seleccion"]), SCHEMA_MEMORIA, "registrar_memoria")
     except Exception as e:  # la memoria es un extra: si falla, se sigue como antes
         log.warning("Archivista no disponible (%s); no se filtran repetidos", e)
-        return temas[:limite]
+        return temas[:limite], []
 
     # Validar la salida del LLM: número de tema válido y estado conocido. Un candidato sin
     # veredicto válido se trata como nuevo (mejor repetir algo que perder una noticia).
@@ -180,11 +222,12 @@ def filtrar_repetidos(backend, temas: list[Tema], articulos: list[Articulo],
         n = v.get("tema")
         if isinstance(n, int) and 1 <= n <= len(temas) and v.get("estado") in ESTADOS_MEMORIA:
             veredictos[n] = v
-    quedan = []
+    quedan, descartados = [], []
     for n, t in enumerate(temas, 1):
         v = veredictos.get(n, {"estado": "nuevo"})
         if v["estado"] == "repetido":
             log.info("  Archivista descarta (ya publicado): %s", t.titulo)
+            descartados.append(t.titulo)
             continue
         if v["estado"] == "actualizacion":
             t.seguimiento = v.get("novedad", "").strip()
@@ -193,8 +236,56 @@ def filtrar_repetidos(backend, temas: list[Tema], articulos: list[Articulo],
                      t.seguimiento)
         quedan.append(t)
     log.info("Archivista: %d candidatos, %d repetidos descartados, %d seguimientos",
-             len(temas), len(temas) - len(quedan), sum(1 for t in quedan if t.seguimiento))
-    return quedan[:limite]
+             len(temas), len(descartados), sum(1 for t in quedan if t.seguimiento))
+    return quedan[:limite], descartados
+
+
+# ───────────────────────── Agente 2c: editor de breves (Euskadi) ─────────────────────────
+# Una noticia local rara vez gana en importancia a las del mundo, así que con un único editor
+# nunca entra. Un subeditor mira solo los medios de la región y elige unas pocas breves.
+
+PROMPT_BREVES = """Eres el editor de la sección «{seccion}» de «{nombre}». Hoy es {fecha}.
+Recibes titulares de medios de {regiones}. Elige las {n} noticias locales más relevantes para \
+alguien que vive allí: política, economía, empleo, sociedad, servicios públicos, \
+infraestructuras, medio ambiente. Descarta deportes, sucesos menores, agenda cultural, \
+necrológicas, opinión y noticias nacionales o internacionales que no tengan un ángulo local.
+Agrupa los titulares que tratan el mismo hecho. No elijas nada de lo que ya va en portada:
+{portada}
+Usa la sección «{seccion}» en todos. Devuelve el resultado SOLO en el formato estructurado \
+`registrar_seleccion`."""
+
+
+def seleccionar_breves(backend, articulos: list[Articulo], portada: list[Tema], cfg: dict,
+                       hoy: datetime, reserva: int = 0) -> list[Tema]:
+    """Breves de la sección local (`breves:` en el YAML). Si falla, la gaceta sale sin ellas."""
+    conf = cfg["breves"]
+    regiones = conf.get("regiones", [])
+    locales = [a for a in articulos if a.region in regiones]
+    if not locales:
+        log.info("Breves: no hay titulares de %s", ", ".join(regiones))
+        return []
+    n = conf.get("num", 3) + reserva
+    sistema = PROMPT_BREVES.format(
+        seccion=conf["seccion"], nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"),
+        regiones=", ".join(regiones), n=n,
+        portada="\n".join(f"- {t.titulo}" for t in portada) or "- (nada)")
+    try:
+        datos = backend.estructurado(sistema, _lista_titulares(locales), cfg["modelo_seleccion"],
+                                     SCHEMA_SELECCION, "registrar_seleccion")
+    except Exception as e:  # noqa: BLE001 — las breves son un extra
+        log.warning("Editor de breves no disponible (%s); sin sección %s", e, conf["seccion"])
+        return []
+    validos = {a.id for a in locales}  # validar: solo ids de medios de la región
+    breves = []
+    for t in (datos or {}).get("temas", []):
+        ids = [i for i in t.get("ids", []) if i in validos]
+        if ids:
+            breves.append(Tema(t["titulo"], conf["seccion"], t.get("importancia", 1), ids,
+                               breve=True))
+    breves.sort(key=lambda t: -t.importancia)
+    log.info("Breves (%s): %d seleccionadas de %d titulares", conf["seccion"], len(breves),
+             len(locales))
+    return breves[:n]
 
 
 def _bloque_seguimientos(temas: list[Tema]) -> str:
@@ -203,18 +294,37 @@ def _bloque_seguimientos(temas: list[Tema]) -> str:
 
 
 def elegir_articulos(temas: list[Tema], articulos: list[Articulo], por_tema: int) -> None:
-    """Para cada tema, quédate con artículos de fuentes DISTINTAS (más perspectivas)."""
+    """Para cada tema, hasta `por_tema` artículos de fuentes DISTINTAS (más perspectivas),
+    dando prioridad a regiones distintas: primero un medio por región; luego, si faltan,
+    otros medios de regiones ya cubiertas."""
     por_id = {a.id: a for a in articulos}
     for t in temas:
-        vistos, elegidos = set(), []
-        for i in t.ids:
-            a = por_id[i]
-            if a.fuente not in vistos:
-                vistos.add(a.fuente)
+        candidatos = [por_id[i] for i in t.ids]
+        fuentes, regiones, elegidos = set(), set(), []
+        for misma_region_vale in (False, True):
+            for a in candidatos:
+                if len(elegidos) == por_tema:
+                    break
+                if a.fuente in fuentes or (a.region in regiones and not misma_region_vale):
+                    continue
+                fuentes.add(a.fuente)
+                regiones.add(a.region)
                 elegidos.append(a)
-            if len(elegidos) == por_tema:
-                break
         t.articulos = elegidos
+
+
+def quedarse_con_legibles(temas: list[Tema], por_tema: int) -> None:
+    """Tras leer a los candidatos: por tema, primero los que dieron texto completo (sin muro de
+    pago ni bloqueo); si no llegan a `por_tema`, se completa con los que solo tienen resumen."""
+    sin_texto_apartados = 0
+    for t in temas:
+        # sorted es estable: dentro de cada grupo se respeta el orden de preferencia
+        nuevos = sorted(t.articulos, key=lambda a: not a.completo)[:por_tema]
+        sin_texto_apartados += sum(1 for a in t.articulos if a not in nuevos and not a.completo)
+        t.articulos = nuevos
+    log.info("Lector: %d de %d artículos con texto completo (%d sin texto, apartados)",
+             sum(a.completo for t in temas for a in t.articulos),
+             sum(len(t.articulos) for t in temas), sin_texto_apartados)
 
 
 def construir_dossier(temas: list[Tema]) -> str:
@@ -222,7 +332,9 @@ def construir_dossier(temas: list[Tema]) -> str:
     el analista de sesgo, el redactor y el verificador."""
     partes = []
     for n, t in enumerate(temas, 1):
-        partes.append(f"=== TEMA {n}: {t.titulo} | sección: {t.seccion} | importancia {t.importancia}")
+        breve = " | BREVE" if t.breve else ""
+        partes.append(f"=== TEMA {n}: {t.titulo} | sección: {t.seccion} | "
+                      f"importancia {t.importancia}{breve}")
         for a in t.articulos:
             # La fuente va en su propio campo: si va pegada a la región («BBC News (Reino Unido)»)
             # el analista de sesgo copia la cadena entera y sus alertas no casan con `a.fuente`.
@@ -364,6 +476,8 @@ anterior; lo ya contado va después, resumido en una frase como contexto.
 - Cada noticia: titular en negrita y 4–6 frases: el hecho principal, el contexto necesario para \
 entenderlo y sus consecuencias o las discrepancias entre medios. Termina con los enlaces de las \
 fuentes usadas en el formato: *Fuentes: [Medio](url), [Medio](url)*
+- Los temas marcados «BREVE» en el dossier son noticias locales cortas: titular en negrita y \
+1–2 frases, sin contexto largo, con su línea de *Fuentes*. Van juntos en su sección.
 - Agrupa por sección con encabezados `## Sección`, en este orden: {secciones}. Omite \
 secciones vacías.
 - Devuelve únicamente la gaceta en Markdown, sin comentarios antes ni después.
@@ -390,11 +504,14 @@ def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
     palabras_max = cfg.get("palabras_max", 2000)
     # Un presupuesto por noticia es más fácil de cumplir para el modelo que un total abstracto
     # (se reservan ~60 palabras para el titular de la gaceta y el resumen «En tres frases»).
-    por_noticia = max(40, (palabras_max - 60) // max(1, len(temas)))
+    # Las breves tienen su propio cupo (~40 palabras cada una) y no cuentan en el reparto.
+    principales = [t for t in temas if not t.breve]
+    reservado = 60 + 40 * (len(temas) - len(principales))
+    por_noticia = max(40, (palabras_max - reservado) // max(1, len(principales)))
     sistema = PROMPT_REDACTOR.format(
         nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), fecha_larga=fecha_larga,
         secciones=", ".join(cfg["secciones"]), palabras_min=palabras_min,
-        palabras_max=palabras_max, n=len(temas), por_noticia=por_noticia,
+        palabras_max=palabras_max, n=len(principales), por_noticia=por_noticia,
     )
     mensaje = f"Textos de las fuentes:\n\n{dossier}"
     alertas = _bloque_alertas(temas)
@@ -497,3 +614,101 @@ def auditar_neutralidad(backend, final: str, cfg: dict) -> dict:
         for p in problemas:
             log.warning("  [%s] «%s» → %s", p.get("tipo"), p.get("frase"), p.get("sugerencia"))
     return {"neutral": datos["neutral"], "problemas": problemas}
+
+
+# ───────────────────────── Corrector de neutralidad ─────────────────────────
+# El guardarraíl sigue sin tocar el texto. El corrector es una etapa aparte con el patrón
+# «el LLM propone, el código aplica»: devuelve sustituciones {original → reemplazo} y Python solo
+# aplica las que pasan las comprobaciones. Así no puede reescribir ni inventar fuera de las
+# frases señaladas.
+
+PROMPT_CORRECTOR = """Eres el corrector de estilo neutral de un periódico. Recibes la edición \
+del día y una lista de problemas de neutralidad detectados por un auditor, cada uno con una \
+sugerencia. Para cada problema que merezca corregirse, propón UNA sustitución:
+- `original`: el fragmento EXACTO del texto, copiado carácter a carácter (una frase o parte de \
+ella). Debe aparecer tal cual en el texto.
+- `reemplazo`: la versión neutral. Atribuye las valoraciones a quien las hace («según X», «X \
+afirma que…») usando las fuentes que el propio texto ya menciona, quita adjetivos valorativos o \
+reformula el encuadre. Si la sugerencia es eliminar, deja `reemplazo` vacío.
+Reglas: no añadas datos, cifras, nombres ni fuentes que no estén ya en el texto; no toques \
+titulares de sección ni líneas de *Fuentes*; cambia lo mínimo. Si un problema no es real o no \
+se puede corregir sin inventar, no lo incluyas.
+Devuelve el resultado SOLO en el formato estructurado `registrar_correcciones`."""
+
+SCHEMA_CORRECCIONES = {
+    "type": "object",
+    "properties": {
+        "correcciones": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "original": {"type": "string", "description": "Fragmento literal del texto"},
+                    "reemplazo": {"type": "string"},
+                },
+                "required": ["original", "reemplazo"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["correcciones"],
+    "additionalProperties": False,
+}
+
+_NUMERO = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _motivo_rechazo(texto: str, original: str, reemplazo: str) -> str | None:
+    """Comprobaciones deterministas antes de aplicar una sustitución (None = se puede aplicar)."""
+    if len(original.strip()) < 10:
+        return "fragmento demasiado corto"
+    if texto.count(original) != 1:
+        return f"el fragmento aparece {texto.count(original)} veces (debe ser 1)"
+    parrafo = next(p for p in texto.split("\n") if original in p)
+    if parrafo.lstrip().startswith(("*Fuentes", "#", ">")):
+        return "no se tocan fuentes, encabezados ni el resumen"
+    if "](" in reemplazo or "http" in reemplazo:
+        return "el reemplazo añade enlaces"
+    if len(reemplazo) > 2 * len(original) + 120:
+        return "el reemplazo es demasiado largo"
+    nuevos = set(_NUMERO.findall(reemplazo)) - set(_NUMERO.findall(parrafo))
+    if nuevos:
+        return f"el reemplazo introduce cifras que no estaban en el párrafo ({sorted(nuevos)})"
+    return None
+
+
+def corregir_neutralidad(backend, texto: str, problemas: list[dict],
+                         cfg: dict) -> tuple[str, list[dict]]:
+    """Aplica las correcciones validadas. Devuelve (texto, registro de correcciones). Si falla,
+    devuelve el texto tal cual: la gaceta nunca se queda sin enviar por esto."""
+    if not problemas:
+        return texto, []
+    lista = "\n".join(f"- [{p.get('tipo')}] «{p.get('frase')}» → sugerencia: {p.get('sugerencia')}"
+                      for p in problemas)
+    try:
+        datos = backend.estructurado(
+            PROMPT_CORRECTOR, f"<texto>\n{texto}\n</texto>\n\n<problemas>\n{lista}\n</problemas>",
+            cfg["modelo_sesgo"], SCHEMA_CORRECCIONES, "registrar_correcciones")
+    except Exception as e:  # noqa: BLE001
+        log.warning("Corrector de neutralidad no disponible (%s); se publica sin corregir", e)
+        return texto, []
+    registro = []
+    for c in (datos or {}).get("correcciones", []):
+        original, reemplazo = str(c.get("original", "")), str(c.get("reemplazo", "")).strip()
+        motivo = _motivo_rechazo(texto, original, reemplazo)
+        if motivo:
+            log.info("  corrección descartada: %s («%s»)", motivo, original[:80])
+            registro.append({"original": original, "reemplazo": reemplazo, "aplicada": False,
+                             "motivo": motivo})
+            continue
+        if not reemplazo:  # al eliminar una frase, se va también un espacio contiguo
+            if (original + " ") in texto:
+                original += " "
+            elif (" " + original) in texto:
+                original = " " + original
+        texto = texto.replace(original, reemplazo)
+        log.info("  corregido: «%s» → «%s»", original[:80], reemplazo[:80])
+        registro.append({"original": original, "reemplazo": reemplazo, "aplicada": True})
+    log.info("Corrector de neutralidad: %d de %d correcciones aplicadas",
+             sum(r["aplicada"] for r in registro), len(registro))
+    return texto, registro

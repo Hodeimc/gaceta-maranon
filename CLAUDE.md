@@ -24,8 +24,9 @@ python -m gaceta --franja 7-10            # solo actúa entre 7 y 10 h de Madrid
 
 ## Arquitectura (pipeline secuencial de agentes)
 ```
-recolector → dedup → editor jefe (LLM) → archivista (LLM) → elegir_articulos → extractor → analista de sesgo (LLM)
-  → redactor (LLM) → verificador (LLM) → guardarraíl de neutralidad (LLM) → entrega
+recolector → dedup → editor jefe (LLM) → archivista (LLM) → breves Euskadi (LLM, + archivista) → elegir_articulos (5 candidatos) → extractor
+  → quedarse_con_legibles (3) → analista de sesgo (LLM) → redactor (LLM) → verificador (LLM)
+  → guardarraíl de neutralidad (LLM) → corrector de neutralidad (LLM) → entrega → juez (LLM)
 ```
 Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `claude -p`, o `api` = SDK).
 
@@ -36,9 +37,10 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 | `gaceta/modelos.py` | Dataclasses `Articulo`, `Tema` y `AlertaSesgo` — el contrato de datos entre etapas | No |
 | `gaceta/recolector.py` | Descarga RSS en paralelo (con reintentos y backoff), fuente `tipo: guardian_api` (API oficial con texto completo), filtra por `ventana_horas`, limpia HTML | No |
 | `gaceta/dedup.py` | Quita URLs repetidas y titulares casi iguales (Jaccard ≥ 0,8); renumera ids 0..n | No |
-| `gaceta/agentes.py` | `seleccionar_temas`, `filtrar_repetidos` (archivista), `elegir_articulos`, `construir_dossier`, `analizar_sesgo`, `redactar`, `verificar`, `auditar_neutralidad` + prompts y schemas | Sí |
+| `gaceta/agentes.py` | `seleccionar_temas`, `filtrar_repetidos` (archivista), `elegir_articulos`, `quedarse_con_legibles`, `construir_dossier`, `analizar_sesgo`, `redactar`, `verificar`, `auditar_neutralidad`, `corregir_neutralidad` + prompts y schemas | Sí |
 | `gaceta/extractor.py` | Texto completo con trafilatura, recortado a `palabras_por_articulo`; fallback al resumen RSS; se salta artículos que ya traen `texto` | No |
-| `gaceta/entrega.py` | Markdown→HTML con CSS de periódico, guardar en `archivo/` (+ `.sesgo.json`), email SMTP_SSL, Telegram troceado | No |
+| `gaceta/juez.py` | Evaluador: métricas deterministas + valoración del LLM (1–5 en claridad, contexto, neutralidad, variedad) | Sí |
+| `gaceta/entrega.py` | Markdown→HTML con CSS de periódico, guardar en `archivo/` (+ `.sesgo.json`, `.juez.json`, `metricas.jsonl`), ediciones y titulares previos para el archivista, email SMTP_SSL, Telegram troceado | No |
 | `config.yaml` | Fuentes, secciones, modelos, tamaños, canales de entrega | — |
 | `.github/workflows/gaceta.yml` | Cron diario + commit de la edición | — |
 | `tests/test_offline.py` | E2E con `requests.get` y `BackendFalso`; test de `claude -p` con `subprocess.run` simulado | — |
@@ -54,6 +56,22 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 - **Agente vs guardarraíl**: el analista de sesgo es un agente (sus alertas cambian lo que hace el
   redactor). El guardarraíl de neutralidad solo audita el texto final: **nunca reescribe ni
   bloquea**, solo avisa. Si cualquiera de los dos falla, la gaceta sigue adelante.
+- **Corrector de neutralidad: «el LLM propone, el código aplica»** (25/11/2026). Etapa aparte del
+  guardarraíl (que sigue sin reescribir). Devuelve sustituciones `{original, reemplazo}` y
+  `_motivo_rechazo()` solo aplica las que pasan: el fragmento aparece una vez, no toca fuentes,
+  encabezados ni el resumen, no añade enlaces ni cifras que no estuvieran en el párrafo y no
+  se dispara de longitud. Lo aplicado y lo rechazado queda en `.sesgo.json` → `correcciones`.
+  Nunca le pidas que devuelva el texto entero reescrito.
+- **Breves locales con su propio editor** (`breves:`). Una noticia vasca nunca gana en importancia a
+  las del mundo, así que un subeditor ve solo las fuentes de `regiones`, evita lo que ya va en
+  portada y elige `num` breves (1–2 frases, ~40 palabras, fuera del reparto de las principales).
+  Su sección está en `secciones:` para el orden, pero el editor jefe no la usa.
+- **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.
+  Métricas deterministas + puntuaciones 1–5 validadas. `metricas.jsonl` tiene una línea por día
+  (regenerar con --forzar la sustituye). Úsalo para comparar antes/después de cada cambio.
+- **El lector lee de más y elige** (`candidatos_por_tema: 5` → `articulos_por_tema: 3`):
+  regiones distintas primero y, tras leer, se prefieren los que dan texto completo
+  (`completo`, ≥ `palabras_minimas_texto`); los de muro de pago o bloqueados quedan de reserva.
 - **Las alertas de sesgo son internas** (log + `archivo/AAAA-MM-DD.sesgo.json`); no aparecen en la gaceta.
 - **`claude -p` se ejecuta en un cwd temporal, sin herramientas y con el mensaje por stdin**
   (no carga este CLAUDE.md; no puede leer webs; evita el límite de ~32k caracteres de Windows).
@@ -71,7 +89,7 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 - **Archivista = agente aparte, no una regla más del editor jefe** (memoria entre días, 25/11/2026).
   El editor ya maneja ~1000 titulares y la instrucción «compara con ayer» se perdía (repitió
   Huang/Nvidia y la COP31). El editor elige `num_temas + temas_reserva`; el archivista lee la
-  última edición de `archivo/` (≤ `memoria_dias`) y marca cada candidato como nuevo,
+  última edición de `archivo/` entera y los titulares de los días previos (≤ `memoria_dias`) y marca cada candidato como nuevo,
   actualización o repetido. Los repetidos salen y entran los de reserva; las actualizaciones
   llegan al redactor en `<seguimientos>` para titular por la novedad. Reacciones, análisis o
   bolsa sobre un hecho ya contado = repetido; en caso de duda, repetido. Si falla o no hay
@@ -80,6 +98,12 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   mezclan a propósito líneas editoriales (izquierda–derecha) y países, con el País Vasco incluido.
   **Sin medios con sede en Oriente Medio** (decisión de Hodei: no reintroducir Al Jazeera, etc.).
 - **Reintentos con backoff en la descarga de feeds** (`reintentos_feed`): hay servidores intermitentes.
+- **Reintentos en el LLM con un decorador** (`llm.ConReintentos`, envuelve cualquier backend):
+  20 s y 40 s (`reintentos_llm`, `espera_llm_segundos`). Solo para lo pasajero: credenciales,
+  plan agotado, timeouts y errores 4xx del SDK no se reintentan (`ErrorLLM.reintentable`).
+- **El editor jefe tiene plan B**: es el único agente sin el que no hay gaceta. Si falla, se
+  reintenta con `editor_rescate_por_fuente` titulares por fuente (conserva los ids originales).
+  `max_items_por_fuente: 15` (con 25 llegaba a ~200k tokens, cerca del límite de contexto).
 - **The Guardian solo por su API oficial** (`GUARDIAN_API_KEY`). La clave nunca debe aparecer en los logs:
   `descargar_feed` la tapa en los mensajes de error.
 - **Modelos**: Haiku para tareas mecánicas (selección, archivista, verificación), Sonnet para el sesgo
@@ -92,7 +116,8 @@ GitHub Actions solo entiende UTC. El workflow dispara a 05:25 y 06:25 UTC (+ res
 porque GitHub no garantiza los `schedule`: el 25/11/2026 no saltó ninguno); `--franja 7-10` y la
 comprobación de "ya existe `archivo/HOY.md`" hacen que solo una ejecución trabaje, tanto en horario
 de verano como de invierno (llega ~07:30 Madrid). Si tocas esto, revisa ambos casos (UTC+1 y UTC+2).
-El disparo manual (`workflow_dispatch`) usa `--forzar`.
+El disparo manual (`workflow_dispatch`) usa `--forzar`. El cron de **rescate** (09:15 UTC) corre sin
+`--franja`: si no hay edición a media mañana la genera; si ya existe, no hace nada.
 
 ## Convenciones
 - Nombres de funciones, variables, logs y mensajes en **español** (`recolectar`, `articulos`,
@@ -125,9 +150,6 @@ El disparo manual (`workflow_dispatch`) usa `--forzar`.
 
 ## Ideas pendientes (roadmap)
 - Herramienta `buscar_mas(tema)` para el redactor cuando un tema tenga una sola fuente.
-- Agente juez que puntúe cada edición (cobertura, neutralidad, errores) y guarde métricas
-  (puede partir de los `archivo/*.sesgo.json`).
-- Reintentos con backoff también en las llamadas al LLM (los feeds ya los tienen).
 - Canal de entrega: de momento solo `archivo/` en el repo (email/Telegram listos si se añaden los secrets).
 - **Gaceta en audio (MP3) por Telegram** — siguiente tarea acordada con Hodei (24/11/2026), para
   escucharla en el móvil:

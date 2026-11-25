@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 import yaml
 from dotenv import load_dotenv
 
-from . import agentes, entrega, llm
+from . import agentes, entrega, juez, llm
 from .dedup import deduplicar
 from .extractor import leer_articulos
 from .recolector import descargar_feed, parsear, recolectar
@@ -102,15 +102,34 @@ def main() -> int:
     # 2. Editor jefe → 2b. Archivista → 3. Lector → 3b. Analista de sesgo → 4. Redactor → 5. Verificador
     #    → 5b. Guardarraíl de neutralidad
     # 2b. Archivista: el editor elige unos cuantos de reserva y el archivista quita los temas
-    #     ya publicados en la edición anterior sin novedad (y marca los seguimientos)
+    #     ya publicados en los últimos días sin novedad (y marca los seguimientos)
     memoria = cfg.get("memoria", False)
     temas = agentes.seleccionar_temas(backend, articulos, cfg, hoy,
                                       reserva=cfg.get("temas_reserva", 4) if memoria else 0)
+    descartados: list[str] = []
+    anterior, previos = None, []
     if memoria:
-        anterior = entrega.edicion_anterior(carpeta, fecha_iso, cfg.get("memoria_dias", 3))
-        temas = agentes.filtrar_repetidos(backend, temas, articulos, anterior, cfg)
-    agentes.elegir_articulos(temas, articulos, cfg["articulos_por_tema"])
+        dias = cfg.get("memoria_dias", 3)
+        anterior = entrega.edicion_anterior(carpeta, fecha_iso, dias)
+        previos = entrega.titulares_previos(carpeta, fecha_iso, dias,
+                                            excluir=anterior[0] if anterior else None)
+        temas, descartados = agentes.filtrar_repetidos(backend, temas, articulos, anterior,
+                                                       cfg, previos)
+    # 2c. Breves locales (Euskadi): su propio editor y también pasan por el archivista
+    conf_breves = cfg.get("breves") or {}
+    if conf_breves.get("activar"):
+        reserva = 2 if memoria else 0
+        breves = agentes.seleccionar_breves(backend, articulos, temas, cfg, hoy, reserva)
+        if memoria and breves:
+            breves, desc_breves = agentes.filtrar_repetidos(
+                backend, breves, articulos, anterior, cfg, previos, limite=conf_breves.get("num", 3))
+            descartados += desc_breves
+        temas += breves[:conf_breves.get("num", 3)]
+    # 3. Lector: se leen más candidatos de los necesarios y se quedan los que dan texto completo
+    agentes.elegir_articulos(temas, articulos, cfg.get("candidatos_por_tema",
+                                                       cfg["articulos_por_tema"]))
     leer_articulos([a for t in temas for a in t.articulos], cfg)
+    agentes.quedarse_con_legibles(temas, cfg["articulos_por_tema"])
     dossier = agentes.construir_dossier(temas)
     if cfg.get("analizar_sesgo", False):
         agentes.analizar_sesgo(backend, temas, dossier, cfg)
@@ -119,6 +138,10 @@ def main() -> int:
     auditoria = {"neutral": None, "problemas": []}
     if cfg.get("guardarrail_neutralidad", False):
         auditoria = agentes.auditar_neutralidad(backend, final, cfg)
+        # 5c. Corrector: aplica (validadas) las sugerencias del guardarraíl, que no reescribe
+        if cfg.get("corregir_neutralidad", False) and auditoria["problemas"]:
+            final, auditoria["correcciones"] = agentes.corregir_neutralidad(
+                backend, final, auditoria["problemas"], cfg)
     if errores:
         final += "\n\n---\n*Fuentes no disponibles hoy: " + ", ".join(errores) + ".*"
 
@@ -137,6 +160,15 @@ def main() -> int:
             entrega.enviar_email(titulo, final, html)
         if e.get("telegram") and os.environ.get("TELEGRAM_BOT_TOKEN"):
             entrega.enviar_telegram(final)
+
+    # 7. Juez: mide la edición DESPUÉS de enviarla (no la cambia ni retrasa la entrega)
+    if cfg.get("juez", False):
+        informe = {"fecha": fecha_iso,
+                   "metricas": juez.metricas(temas, final, titulares=len(articulos),
+                                             errores=errores, descartados=descartados,
+                                             auditoria=auditoria),
+                   "evaluacion": juez.evaluar(backend, final, cfg)}
+        log.info("Informe del juez en %s", entrega.guardar_evaluacion(informe, carpeta, fecha_iso))
     return 0
 
 

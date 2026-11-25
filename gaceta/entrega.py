@@ -68,7 +68,7 @@ body{background:#15130f;color:#e9e4da}.hoja{background:#1d1a15;border-color:#2c2
 
 # Un color fijo por sección (según su posición en `secciones:` del YAML), para que
 # «Economía» tenga el mismo color todos los días aunque falte otra sección.
-COLORES_SECCION = ["#8a1c1c", "#1d4e89", "#a4561c", "#5b3f8c", "#1f6f6b", "#2e6b3a"]
+COLORES_SECCION = ["#8a1c1c", "#1d4e89", "#a4561c", "#5b3f8c", "#1f6f6b", "#2e6b3a", "#7a3b63"]
 
 _TITULAR = re.compile(r"^\*\*(.+?)\*\*\.?\s*(.*)$", re.S)
 _ENLACE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
@@ -173,6 +173,28 @@ def edicion_anterior(carpeta: Path, fecha_iso: str, max_dias: int) -> tuple[str,
     return None
 
 
+_TITULAR_MD = re.compile(r"^\*\*(.+?)\*\*", re.M)
+
+
+def titulares_previos(carpeta: Path, fecha_iso: str, max_dias: int,
+                      excluir: str | None = None) -> list[tuple[str, list[str]]]:
+    """Titulares de las ediciones de los últimos `max_dias` días (sin la de hoy ni `excluir`,
+    que el archivista ya recibe entera). Más reciente primero."""
+    hoy = date.fromisoformat(fecha_iso)
+    salida = []
+    for ruta in sorted(carpeta.glob("????-??-??.md"), reverse=True):
+        try:
+            fecha = date.fromisoformat(ruta.stem)
+        except ValueError:
+            continue
+        if fecha >= hoy or ruta.stem == excluir:
+            continue
+        if (hoy - fecha).days > max_dias:
+            break
+        salida.append((ruta.stem, _TITULAR_MD.findall(ruta.read_text(encoding="utf-8"))))
+    return salida
+
+
 def guardar(md: str, html: str, carpeta: Path, fecha_iso: str) -> Path:
     carpeta.mkdir(parents=True, exist_ok=True)
     (carpeta / f"{fecha_iso}.md").write_text(md, encoding="utf-8")
@@ -196,6 +218,23 @@ def guardar_sesgo(temas, auditoria: dict, carpeta: Path, fecha_iso: str) -> Path
     carpeta.mkdir(parents=True, exist_ok=True)
     ruta = carpeta / f"{fecha_iso}.sesgo.json"
     ruta.write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8")
+    return ruta
+
+
+def guardar_evaluacion(informe: dict, carpeta: Path, fecha_iso: str) -> Path:
+    """Guarda el informe del juez en `AAAA-MM-DD.juez.json` y una línea por día en
+    `metricas.jsonl` (formato JSON Lines: fácil de abrir con pandas o una hoja de cálculo).
+    Si se regenera un día con --forzar, su línea se sustituye en vez de duplicarse."""
+    carpeta.mkdir(parents=True, exist_ok=True)
+    ruta = carpeta / f"{fecha_iso}.juez.json"
+    ruta.write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8")
+    historico = carpeta / "metricas.jsonl"
+    lineas = []
+    if historico.exists():
+        lineas = [l for l in historico.read_text(encoding="utf-8").splitlines()
+                  if l.strip() and json.loads(l).get("fecha") != fecha_iso]
+    lineas.append(json.dumps(informe, ensure_ascii=False))
+    historico.write_text("\n".join(lineas) + "\n", encoding="utf-8")
     return ruta
 
 

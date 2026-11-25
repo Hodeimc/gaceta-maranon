@@ -11,6 +11,10 @@ on:
     # 07:25 UTC = 08:25 en invierno · 09:25 en verano, aún dentro de la franja. Si ya hay
     # edición de hoy, la guarda de "ya existe archivo/HOY.md" hace que no se repita.
     - cron: "25 7 * * *"
+    # Rescate: si a media mañana aún no hay edición (fallaron o no saltaron los anteriores),
+    # se genera sin mirar la franja. 09:15 UTC = 10:15 en invierno · 11:15 en verano.
+    # Si ya existe archivo/HOY.md no hace nada. Si falla, GitHub avisa por email del fallo.
+    - cron: "15 9 * * *"
   workflow_dispatch: {}   # botón "Run workflow" para lanzarla a mano
 
 permissions:
@@ -49,6 +53,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python -m gaceta --forzar
+          elif [ "${{ github.event.schedule }}" = "15 9 * * *" ]; then
+            python -m gaceta            # rescate: sin franja; la guarda de «ya existe» evita repetir
           else
             python -m gaceta --franja 7-10
           fi

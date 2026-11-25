@@ -292,8 +292,15 @@ def test_archivista(tmp_path):
             ]}
 
     backend = BackendMemoria()
-    quedan = agentes.filtrar_repetidos(backend, temas, articulos, anterior, {**CFG, "num_temas": 3})
+    previos = entrega.titulares_previos(tmp_path, "2026-11-25", 5, excluir="2026-11-24")
+    assert previos == [("2026-11-20", [])], "días previos sin la de hoy ni la ya incluida entera"
+    previos = [("2026-11-23", ["La COP31 arranca en Antalya"])]
+    quedan, descartados = agentes.filtrar_repetidos(backend, temas, articulos, anterior,
+                                                    {**CFG, "num_temas": 3}, previos)
+    assert descartados == ["Huang y el Congreso"]
     assert "Huang vuelve a Nvidia" in backend.mensaje, "recibe la edición anterior"
+    assert '<titulares_edicion fecha="2026-11-23">' in backend.mensaje and \
+        "La COP31 arranca" in backend.mensaje, "y los titulares de días previos"
     assert "*Fuentes" not in backend.mensaje, "sin líneas de fuentes (ahorra tokens)"
     assert [t.titulo for t in quedan] == ["COP31 sin acuerdo", "Dron en Polonia", "Reserva"], \
         "descarta el repetido y entra el tema de reserva"
@@ -309,12 +316,228 @@ def test_archivista(tmp_path):
     assert "<seguimientos>" in eco.mensaje and "Un dron ruso entra en Polonia" in eco.mensaje
 
     # sin edición anterior o si el agente falla: no se filtra nada (la gaceta sigue)
-    assert len(agentes.filtrar_repetidos(backend, temas, articulos, None, {**CFG, "num_temas": 3})) == 3
+    assert len(agentes.filtrar_repetidos(backend, temas, articulos, None,
+                                         {**CFG, "num_temas": 3})[0]) == 3
 
     class BackendRoto:
         def estructurado(self, *a, **k):
             raise llm.ErrorLLM("límite agotado")
-    assert len(agentes.filtrar_repetidos(BackendRoto(), temas, articulos, anterior, CFG)) == 4
+    assert agentes.filtrar_repetidos(BackendRoto(), temas, articulos, anterior, CFG) == (temas, [])
+
+
+def test_breves_euskadi():
+    """El subeditor solo ve medios de la región, evita la portada y sus breves llevan su cupo."""
+    from gaceta.modelos import Articulo
+    articulos = [Articulo(0, "BBC", "Reino Unido", "UK news", "R", "https://0.test", None),
+                 Articulo(1, "Naiz", "País Vasco", "Huelga en Bizkaia", "R", "https://1.test", None),
+                 Articulo(2, "El Correo", "País Vasco", "Nuevo tranvía en Vitoria", "R",
+                          "https://2.test", None)]
+    cfg = {**CFG, "secciones": ["Internacional", "Euskadi"],
+           "breves": {"activar": True, "seccion": "Euskadi", "regiones": ["País Vasco"], "num": 3}}
+    portada = [Tema("Cumbre en Bruselas", "Internacional", 5, [0])]
+
+    class BackendBreves:
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            self.sistema, self.mensaje = sistema, mensaje
+            return {"temas": [
+                {"titulo": "Huelga del metal en Bizkaia", "seccion": "X", "importancia": 4, "ids": [1]},
+                {"titulo": "Colado", "seccion": "X", "importancia": 5, "ids": [0]},  # no es local
+            ]}
+
+    b = BackendBreves()
+    breves = agentes.seleccionar_breves(b, articulos, portada, cfg, datetime(2026, 11, 25))
+    assert "UK news" not in b.mensaje and "Huelga en Bizkaia" in b.mensaje, "solo medios locales"
+    assert "Cumbre en Bruselas" in b.sistema, "le pasa la portada para no repetirla"
+    assert [(t.titulo, t.seccion, t.breve) for t in breves] == \
+        [("Huelga del metal en Bizkaia", "Euskadi", True)], "descarta ids de fuera de la región"
+    assert "Euskadi" not in agentes._secciones_portada(cfg), "el editor jefe no usa esa sección"
+
+    # el redactor reparte las palabras solo entre las principales (las breves tienen su cupo)
+    class BackendEco:
+        def texto(self, sistema, mensaje, modelo, max_tokens):
+            self.sistema = sistema
+            return "texto", True
+    eco = BackendEco()
+    temas = [Tema(f"t{i}", "Internacional", 5, [0]) for i in range(4)] + breves
+    agentes.redactar(eco, temas, agentes.construir_dossier(temas),
+                     {**cfg, "palabras_max": 1000}, datetime(2026, 11, 25), "miércoles")
+    assert "Con 4 noticias son unas 225 palabras" in eco.sistema  # (1000 - 60 - 40) // 4
+    assert "| BREVE" in agentes.construir_dossier(breves)
+
+
+def test_juez(tmp_path):
+    """Métricas deterministas + valoración validada; el histórico no duplica días."""
+    from gaceta import juez
+    from gaceta.modelos import Articulo
+    a1 = Articulo(0, "BBC", "Reino Unido", "t", "r", "u", None, texto="x", completo=True)
+    a2 = Articulo(1, "Naiz", "País Vasco", "t", "r", "u", None, texto="r", completo=False)
+    temas = [Tema("A", "Internacional", 5, [0], articulos=[a1], seguimiento="novedad"),
+             Tema("B", "Euskadi", 3, [1], articulos=[a2], breve=True)]
+    m = juez.metricas(temas, "**A**. Una dos tres.\n*Fuentes: [BBC](u)*", titulares=700,
+                      errores={"Medio Caído": "timeout"}, descartados=["COP31"],
+                      auditoria={"problemas": [{}], "correcciones": [{"aplicada": True},
+                                                                     {"aplicada": False}]})
+    assert m["noticias"] == 1 and m["breves"] == 1 and m["texto_completo_pct"] == 50
+    assert m["regiones_usadas"] == 2 and m["seguimientos"] == 1
+    assert m["correcciones_aplicadas"] == 1 and m["fuentes_caidas"] == ["Medio Caído"]
+
+    class BackendJuez:
+        def __init__(self, puntos):
+            self.puntos = puntos
+
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            assert nombre == "registrar_evaluacion"
+            return {"puntuaciones": self.puntos, "mejoras": ["a", "b", "c", "d"]}
+
+    buenos = {"claridad": 4, "contexto": 3, "neutralidad": 4, "variedad": 2}
+    ev = juez.evaluar(BackendJuez(buenos), "texto", CFG)
+    assert ev["puntuaciones"] == buenos and len(ev["mejoras"]) == 3, "máximo 3 mejoras"
+    assert juez.evaluar(BackendJuez({**buenos, "variedad": 9}), "texto", CFG) is None, "fuera de 1–5"
+
+    class BackendRoto:
+        def estructurado(self, *a, **k):
+            raise llm.ErrorLLM("límite agotado")
+    assert juez.evaluar(BackendRoto(), "texto", CFG) is None
+
+    entrega.guardar_evaluacion({"fecha": "2026-11-24", "metricas": m}, tmp_path, "2026-11-24")
+    entrega.guardar_evaluacion({"fecha": "2026-11-25", "metricas": m}, tmp_path, "2026-11-25")
+    entrega.guardar_evaluacion({"fecha": "2026-11-25", "metricas": {}}, tmp_path, "2026-11-25")
+    lineas = [json.loads(l) for l in (tmp_path / "metricas.jsonl").read_text(encoding="utf-8")
+              .splitlines()]
+    assert [l["fecha"] for l in lineas] == ["2026-11-24", "2026-11-25"], "regenerar no duplica"
+    assert lineas[1]["metricas"] == {} and (tmp_path / "2026-11-25.juez.json").exists()
+
+
+def test_lector_prefiere_legibles():
+    """Se eligen candidatos de regiones distintas y se quedan los que dan texto completo."""
+    from gaceta.extractor import leer_articulos
+    from gaceta.modelos import Articulo
+    fuentes = [("Le Monde", "Francia"), ("France 24", "Francia"), ("BBC", "Reino Unido"),
+               ("El País", "España"), ("DW", "Alemania"), ("ABC", "España")]
+    articulos = [Articulo(i, f, r, f"Titular {i}", "Resumen corto", f"https://{i}.test/a", None)
+                 for i, (f, r) in enumerate(fuentes)]
+    tema = Tema("T", "Internacional", 5, [a.id for a in articulos])
+
+    agentes.elegir_articulos([tema], articulos, 5)
+    assert [a.fuente for a in tema.articulos] == ["Le Monde", "BBC", "El País", "DW", "France 24"], \
+        "primero un medio por región; luego se completa con regiones repetidas"
+
+    def get_con_muro(url, **_):
+        if url.startswith(("https://0.", "https://3.")):  # Le Monde y El País: muro de pago
+            raise requests_error
+        return SimpleNamespace(text="<html><body><article><p>" + "Texto del artículo. " * 60 +
+                                    "</p></article></body></html>", raise_for_status=lambda: None)
+
+    requests_error = ConnectionError("402 Payment Required")
+    with mock.patch("gaceta.extractor.requests.get", get_con_muro):
+        leer_articulos(tema.articulos, {**CFG, "palabras_por_articulo": 600})
+    agentes.quedarse_con_legibles([tema], 3)
+    assert [a.fuente for a in tema.articulos] == ["BBC", "DW", "France 24"], \
+        "los de muro de pago se apartan si hay alternativas con texto"
+    assert all(a.completo for a in tema.articulos)
+
+    # si no hay alternativas, se queda con el resumen (como antes): nunca un tema sin fuentes
+    solo = Tema("S", "Internacional", 5, [0])
+    agentes.elegir_articulos([solo], articulos, 5)
+    with mock.patch("gaceta.extractor.requests.get", get_con_muro):
+        leer_articulos(solo.articulos, CFG)
+    agentes.quedarse_con_legibles([solo], 3)
+    assert [a.fuente for a in solo.articulos] == ["Le Monde"] and solo.articulos[0].texto == "Resumen corto"
+
+
+def test_corrector_neutralidad():
+    """El LLM propone sustituciones; el código solo aplica las que pasan las comprobaciones."""
+    texto = ("## Internacional\n"
+             "**Washington estudia atacar a la cúpula iraní**. Lo hace para forzar el fin de la "
+             "guerra, según NBC News. Hubo 3 reuniones. El régimen respondió con dureza.\n"
+             "*Fuentes: [NBC](https://n.test/1)*")
+    problemas = [{"tipo": "encuadre", "frase": "para forzar el fin", "sugerencia": "atribuir"}]
+
+    class BackendCorrector:
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            assert nombre == "registrar_correcciones" and "<problemas>" in mensaje
+            return {"correcciones": [
+                {"original": "Lo hace para forzar el fin de la guerra, según NBC News.",
+                 "reemplazo": "Según NBC News, algunos funcionarios creen que así terminaría la guerra."},
+                {"original": "El régimen respondió con dureza.", "reemplazo": ""},  # eliminar
+                {"original": "Hubo 3 reuniones.", "reemplazo": "Hubo 5 reuniones."},  # cifra nueva
+                {"original": "frase que no existe en el texto", "reemplazo": "x"},
+                {"original": "*Fuentes: [NBC](https://n.test/1)*", "reemplazo": "nada"},
+            ]}
+
+    final, registro = agentes.corregir_neutralidad(BackendCorrector(), texto, problemas, CFG)
+    assert "algunos funcionarios creen que así terminaría la guerra" in final
+    assert "régimen" not in final and "reuniones. \n" not in final, "elimina la frase y su espacio"
+    assert "Hubo 3 reuniones." in final, "no deja meter cifras nuevas"
+    assert "*Fuentes: [NBC](https://n.test/1)*" in final, "no toca las fuentes"
+    assert [r["aplicada"] for r in registro] == [True, True, False, False, False]
+
+    # sin problemas no llama al LLM; si el LLM falla, el texto sale igual
+    class BackendRoto:
+        def estructurado(self, *a, **k):
+            raise llm.ErrorLLM("límite agotado")
+    assert agentes.corregir_neutralidad(BackendRoto(), texto, [], CFG) == (texto, [])
+    assert agentes.corregir_neutralidad(BackendRoto(), texto, problemas, CFG) == (texto, [])
+
+
+def test_reintentos_llm():
+    """ConReintentos: reintenta lo pasajero con backoff y no insiste en lo permanente."""
+    class BackendFallon:
+        def __init__(self, errores):
+            self.errores, self.llamadas = list(errores), 0
+
+        def texto(self, *a):
+            self.llamadas += 1
+            if self.errores:
+                raise self.errores.pop(0)
+            return "ok", True
+
+    esperas = []
+    falla_dos = BackendFallon([llm.ErrorLLM("overloaded"), llm.ErrorLLM("respuesta rota")])
+    r = llm.ConReintentos(falla_dos, reintentos=2, espera=20, dormir=esperas.append)
+    assert r.texto("s", "m", "modelo", 10) == ("ok", True)
+    assert falla_dos.llamadas == 3 and esperas == [20, 40], "backoff 20 s, 40 s"
+
+    for permanente in (llm.ErrorLLM("Invalid API key", reintentable=False),
+                       type("AuthenticationError", (Exception,), {})("clave mala")):
+        b = BackendFallon([permanente])
+        try:
+            llm.ConReintentos(b, reintentos=2, dormir=esperas.append).texto("s", "m", "x", 10)
+            raise AssertionError("debería haber fallado")
+        except Exception as e:  # noqa: BLE001
+            assert e is permanente and b.llamadas == 1, "lo permanente no se reintenta"
+
+    # se agotan los reintentos: el error sube
+    b = BackendFallon([llm.ErrorLLM("x")] * 3)
+    try:
+        llm.ConReintentos(b, reintentos=2, dormir=lambda s: None).texto("s", "m", "x", 10)
+        raise AssertionError("debería haber fallado")
+    except llm.ErrorLLM:
+        assert b.llamadas == 3
+
+
+def test_editor_plan_b():
+    """Si el editor falla con todos los titulares, reintenta con menos por fuente."""
+    from gaceta.modelos import Articulo
+    articulos = [Articulo(i, f"Medio {i % 2}", "X", f"Titular {i}", "R", f"https://a.test/{i}", None)
+                 for i in range(20)]
+
+    class BackendEditor:
+        def __init__(self):
+            self.mensajes = []
+
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            self.mensajes.append(mensaje)
+            if len(self.mensajes) == 1:
+                raise llm.ErrorLLM("prompt is too long", reintentable=False)
+            return {"temas": [{"titulo": "T", "seccion": "Internacional", "importancia": 5,
+                               "ids": [0, 2]}]}
+
+    b = BackendEditor()
+    temas = agentes.seleccionar_temas(b, articulos, {**CFG, "editor_rescate_por_fuente": 3},
+                                      datetime(2026, 11, 25))
+    assert len(b.mensajes) == 2 and b.mensajes[1].count("\n") + 1 == 6, "3 por fuente × 2 fuentes"
+    assert [t.ids for t in temas] == [[0, 2]], "los ids originales siguen valiendo"
 
 
 def test_backend_suscripcion():
@@ -355,6 +578,7 @@ def test_backend_suscripcion():
             raise AssertionError("debería haber fallado")
         except llm.ErrorLLM as e:
             assert "Not logged in" in str(e)
+            assert e.reintentable is False, "sin sesión no se arregla reintentando"
 
 
 if __name__ == "__main__":
@@ -366,5 +590,12 @@ if __name__ == "__main__":
     test_longitud_redactor()
     with tempfile.TemporaryDirectory() as d:
         test_archivista(Path(d))
+    test_breves_euskadi()
+    with tempfile.TemporaryDirectory() as d:
+        test_juez(Path(d))
+    test_lector_prefiere_legibles()
+    test_corrector_neutralidad()
+    test_reintentos_llm()
+    test_editor_plan_b()
     test_backend_suscripcion()
     print("OK")

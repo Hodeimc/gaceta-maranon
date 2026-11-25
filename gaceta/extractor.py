@@ -13,8 +13,9 @@ from .recolector import UA
 log = logging.getLogger(__name__)
 
 
-def _extraer(a: Articulo, max_palabras: int, timeout: int) -> None:
+def _extraer(a: Articulo, max_palabras: int, timeout: int, min_palabras: int = 80) -> None:
     if a.texto:  # ya viene con texto completo (p. ej. la API de The Guardian)
+        a.completo = True
         return
     try:
         r = requests.get(a.url, headers={"User-Agent": UA}, timeout=timeout)
@@ -25,11 +26,14 @@ def _extraer(a: Articulo, max_palabras: int, timeout: int) -> None:
         texto = ""
     palabras = texto.split()
     a.texto = " ".join(palabras[:max_palabras]) if palabras else a.resumen
+    # Un texto muy corto suele ser la entradilla de un muro de pago o un aviso de cookies
+    a.completo = len(palabras) >= min_palabras
 
 
 def leer_articulos(articulos: list[Articulo], cfg: dict) -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(
-            lambda a: _extraer(a, cfg["palabras_por_articulo"], cfg["timeout_segundos"]),
+            lambda a: _extraer(a, cfg["palabras_por_articulo"], cfg["timeout_segundos"],
+                               cfg.get("palabras_minimas_texto", 80)),
             articulos,
         ))
