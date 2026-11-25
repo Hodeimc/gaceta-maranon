@@ -361,6 +361,28 @@ def test_tope_por_zona():
     assert [x.titulo for x in elegidos] == ["OP0", "OP1", "Asia"]
 
 
+def test_equilibrio_secciones():
+    """Mínimos por sección (si hay candidatos), tope por sección y gaceta siempre completa."""
+    def t(titulo, seccion, imp):
+        return Tema(titulo, seccion, imp, [0])
+    candidatos = ([t(f"Int{i}", "Internacional", 5) for i in range(6)] +
+                  [t("Esp1", "España", 4), t("Esp2", "España", 4), t("Esp3", "España", 4),
+                   t("Clima", "Clima y medio ambiente", 2), t("Cultura", "Sociedad y cultura", 1)])
+    minimos = {"España": 2, "Clima y medio ambiente": 1, "Sociedad y cultura": 1,
+               "Ciencia y tecnología": 1}  # no hay candidatos de ciencia: no bloquea nada
+    elegidos = agentes.equilibrar_secciones(candidatos, 8, minimos, maximo=3)
+    titulos = [x.titulo for x in elegidos]
+    assert len(elegidos) == 8
+    assert {"Clima", "Cultura", "Esp1", "Esp2"} <= set(titulos), "mínimos aunque sean menos importantes"
+    assert sum(x.seccion == "Internacional" for x in elegidos) == 3, "tope por sección"
+    assert titulos == [x.titulo for x in candidatos if x.titulo in titulos], "orden de importancia"
+
+    # si no hay variedad suficiente, se completa saltándose el tope: nunca una gaceta corta
+    solo_int = [t(f"Int{i}", "Internacional", 5) for i in range(6)]
+    assert len(agentes.equilibrar_secciones(solo_int, 5, minimos, maximo=3)) == 5
+    assert "COHERENCIA INTERNA" in agentes.PROMPT_VERIFICADOR
+
+
 def test_breves_euskadi():
     """El subeditor solo ve medios de la región, evita la portada y sus breves llevan su cupo."""
     from gaceta.modelos import Articulo
@@ -627,6 +649,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as d:
         test_archivista(Path(d))
     test_tope_por_zona()
+    test_equilibrio_secciones()
     test_breves_euskadi()
     with tempfile.TemporaryDirectory() as d:
         test_juez(Path(d))

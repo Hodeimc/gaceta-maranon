@@ -70,6 +70,11 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   6 de 7 internacionales eran Ucrania/Rusia + Oriente Próximo). El editor etiqueta `zona` (lista
   `zonas:`; Rusia/Ucrania = Europa) y `limitar_por_zona()` hace cumplir el tope en código; la
   reserva (`temas_reserva: 6`) cubre los huecos. España no tiene tope (tiene su sección).
+- **Equilibrio de secciones** (`minimo_por_seccion`, `max_temas_por_seccion: 4`). El editor propone
+  `num_temas + temas_reserva` candidatos; tras el archivista, `equilibrar_secciones()` elige los
+  finales: primero los mínimos (si hay candidatos), luego por importancia sin pasar del tope y,
+  si faltan, sin tope (nunca una gaceta corta). Sección «Sociedad y cultura» para que no todo
+  sean conflictos. El verificador también vigila la coherencia del resumen con el cuerpo.
 - **Letra: Atkinson Hyperlegible Next** (una sola familia; reserva Verdana para Gmail). Elegida
   por legibilidad en lectura continua (~9 min); TikTok Sans se descartó: es para subtítulos cortos.
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.

@@ -105,7 +105,7 @@ def main() -> int:
     #     ya publicados en los últimos días sin novedad (y marca los seguimientos)
     memoria = cfg.get("memoria", False)
     temas = agentes.seleccionar_temas(backend, articulos, cfg, hoy,
-                                      reserva=cfg.get("temas_reserva", 4) if memoria else 0)
+                                      reserva=cfg.get("temas_reserva", 4))
     descartados: list[str] = []
     anterior, previos = None, []
     if memoria:
@@ -113,8 +113,13 @@ def main() -> int:
         anterior = entrega.edicion_anterior(carpeta, fecha_iso, dias)
         previos = entrega.titulares_previos(carpeta, fecha_iso, dias,
                                             excluir=anterior[0] if anterior else None)
+        # sin recortar aún: quien elige los num_temas finales es el equilibrio de secciones
         temas, descartados = agentes.filtrar_repetidos(backend, temas, articulos, anterior,
-                                                       cfg, previos)
+                                                       cfg, previos, limite=len(temas))
+    # 2d. Variedad: mínimos por sección y tope por sección, con los candidatos que quedan
+    temas = agentes.equilibrar_secciones(temas, cfg["num_temas"],
+                                         cfg.get("minimo_por_seccion", {}),
+                                         cfg.get("max_temas_por_seccion", cfg["num_temas"]))
     # 2c. Breves locales (Euskadi): su propio editor y también pasan por el archivista
     conf_breves = cfg.get("breves") or {}
     if conf_breves.get("activar"):

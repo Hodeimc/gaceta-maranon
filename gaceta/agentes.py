@@ -35,6 +35,9 @@ país va en la zona de ese país aunque la publique un medio extranjero (p. ej. 
 de EE. UU. que se muda a España: América del Norte). Rusia y Ucrania cuentan como Europa; \
 Irán, Israel, Gaza, Yemen y el Golfo, como Oriente Próximo. Busca variedad: como mucho {max_zona} \
 temas de la misma zona (salvo {sin_tope}).
+6. Variedad de secciones: entre los {n} temas incluye, si hay noticias que lo merezcan, al \
+menos estos por sección: {minimos}; y no más de {max_seccion} en una misma sección. No todo \
+tienen que ser guerras: ciencia, salud, clima, educación o cultura también son noticia.
 
 Devuelve el resultado SOLO en el formato estructurado `registrar_seleccion`."""
 
@@ -95,6 +98,37 @@ def limitar_por_zona(temas: list[Tema], maximo: int, sin_tope: list[str]) -> lis
     return quedan
 
 
+def equilibrar_secciones(temas: list[Tema], n: int, minimos: dict[str, int],
+                         maximo: int) -> list[Tema]:
+    """Elige `n` temas de los candidatos (ordenados por importancia) asegurando variedad:
+    1) el mínimo de cada sección de `minimos`, si hay candidatos;
+    2) el resto por importancia, sin pasar de `maximo` temas por sección;
+    3) si aun así faltan, se completa sin tope (mejor una sección cargada que una gaceta corta).
+    Devuelve los elegidos en su orden original de importancia."""
+    elegidos: list[Tema] = []
+    por_seccion: dict[str, int] = {}
+
+    def tomar(t: Tema) -> None:
+        elegidos.append(t)
+        por_seccion[t.seccion] = por_seccion.get(t.seccion, 0) + 1
+
+    for seccion, minimo in minimos.items():
+        for t in [t for t in temas if t.seccion == seccion][:minimo]:
+            if len(elegidos) < n:
+                tomar(t)
+    for t in temas:
+        if len(elegidos) < n and t not in elegidos and por_seccion.get(t.seccion, 0) < maximo:
+            tomar(t)
+    for t in temas:
+        if len(elegidos) < n and t not in elegidos:
+            tomar(t)
+    fuera = [t.titulo for t in temas if t not in elegidos]
+    if fuera:
+        log.info("Equilibrio de secciones: fuera %s", "; ".join(fuera))
+    log.info("Secciones: %s", ", ".join(f"{s} {c}" for s, c in por_seccion.items()))
+    return [t for t in temas if t in elegidos]
+
+
 def _secciones_portada(cfg: dict) -> list[str]:
     """Secciones para los temas principales: todas menos la de breves, que tiene su editor."""
     breves = cfg.get("breves") or {}
@@ -124,6 +158,9 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
         zonas=", ".join(cfg.get("zonas", ZONAS_POR_DEFECTO)),
         max_zona=cfg.get("max_temas_por_zona", 3),
         sin_tope=", ".join(cfg.get("zonas_sin_tope", ["España"])) or "ninguna",
+        minimos=", ".join(f"{s}: {m}" for s, m in cfg.get("minimo_por_seccion", {}).items())
+        or "ninguno",
+        max_seccion=cfg.get("max_temas_por_seccion", cfg["num_temas"]),
     )
 
     def pedir(lista: list[Articulo]) -> dict | None:
@@ -576,6 +613,10 @@ lugar, qué es una organización, un término o un antecedente histórico). Mant
 y de conocimiento general. Si es erróneo, corrígelo; si es dudoso o puede haber cambiado hace \
 poco (quién ocupa un cargo, cifras actuales), elimínalo.
 - Si una cifra no coincide, usa la de la fuente y atribúyela.
+- COHERENCIA INTERNA: el resumen «En tres frases» y los titulares no pueden contradecir el \
+cuerpo de las noticias (fechas, días de la semana, cifras, orden de los hechos, quién hizo \
+qué). Si lo hacen, corrige el resumen o el titular para que coincidan con el cuerpo, que es lo \
+contrastado con las fuentes.
 - No cambies el estilo, la estructura ni los enlaces si son correctos.
 Devuelve ÚNICAMENTE el borrador corregido en Markdown, sin comentarios."""
 

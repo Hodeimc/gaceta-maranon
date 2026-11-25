@@ -70,7 +70,7 @@ body{background:#15130f;color:#e9e4da}.hoja{background:#1d1a15;border-color:#2c2
 
 # Un color fijo por sección (según su posición en `secciones:` del YAML), para que
 # «Economía» tenga el mismo color todos los días aunque falte otra sección.
-COLORES_SECCION = ["#8a1c1c", "#1d4e89", "#a4561c", "#5b3f8c", "#1f6f6b", "#2e6b3a", "#7a3b63"]
+COLORES_SECCION = ["#8a1c1c", "#1d4e89", "#a4561c", "#5b3f8c", "#1f6f6b", "#2e6b3a", "#7a3b63", "#6b6b1f"]
 
 _TITULAR = re.compile(r"^\*\*(.+?)\*\*\.?\s*(.*)$", re.S)
 _ENLACE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")

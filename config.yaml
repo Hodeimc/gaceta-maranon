@@ -37,8 +37,9 @@ corregir_neutralidad: true     # corrector: aplica sus sugerencias como sustituc
 memoria: true
 modelo_memoria: "claude-haiku-5-5"  # comparar dos listas cortas: tarea mecánica
 memoria_dias: 3                # usa la última edición si tiene ≤ 3 días (por si un día falló)
-temas_reserva: 6               # el editor elige num_temas + 6 para cubrir los descartes del
-                               # tope por zona y del archivista
+temas_reserva: 8               # el editor elige num_temas + 8 candidatos: cubren los descartes
+                               # del tope por zona y del archivista, y dan donde elegir para
+                               # cumplir los mínimos por sección
                                # (memoria_dias también marca hasta dónde mira: edición anterior
                                # entera + titulares de los días previos)
 
@@ -79,6 +80,18 @@ secciones:
   - "Economía"
   - "Ciencia y tecnología"
   - "Clima y medio ambiente"
+  - "Sociedad y cultura"   # salud, educación, cultura, consumo: no todo son conflictos
+
+# Variedad de secciones: el editor propone candidatos y el código elige los num_temas finales
+# garantizando estos mínimos (si hay candidatos) y sin pasar del tope por sección.
+minimo_por_seccion:
+  "España": 2
+  "Europa": 1
+  "Economía": 1
+  "Ciencia y tecnología": 1
+  "Clima y medio ambiente": 1
+  "Sociedad y cultura": 1
+max_temas_por_seccion: 4
 
 # Fuentes gratuitas y de referencia. Mezcla DELIBERADA de países y de líneas editoriales
 # (izquierda, centro y derecha) para que el analista de sesgo pueda comparar cómo cuenta cada medio
