@@ -237,8 +237,15 @@ nuevo, un giro, nuevas víctimas o detenciones, una respuesta oficial que cambia
 hechos, el desenlace de algo que estaba abierto.
 - repetido: ya apareció y hoy no ha cambiado nada sustancial. Cuentan como repetido las \
 reacciones, análisis, opiniones, polémicas o movimientos de bolsa sobre un hecho ya contado, y \
-el mismo hecho contado con otras palabras.
-En caso de duda entre actualizacion y repetido, elige repetido.
+el mismo hecho contado con otras palabras. También son repetido: investigaciones o pesquisas \
+que se abren o se comentan, declaraciones, comparecencias, preguntas de periodistas o \
+legisladores, advertencias, nuevas cifras de un balance que sigue igual, y cualquier detalle \
+nuevo que no cambie lo esencial.
+Solo es actualizacion si hay una DECISIÓN o un DESENLACE formal: una imputación o acusación \
+formal, una sentencia, una votación, una dimisión o un cese, un acuerdo firmado, una ley \
+aprobada o en vigor, el fin o el inicio de una operación militar, o un cambio de magnitud que \
+sería noticia de portada por sí solo.
+En caso de duda entre actualizacion y repetido, elige SIEMPRE repetido.
 
 Para actualizacion: `novedad` es una frase con lo que ha cambiado respecto a la edición \
 publicada, y `titular_previo` el titular que llevó la última vez que salió. Para los demás, deja ambos vacíos.
@@ -610,6 +617,11 @@ lo obvio (dónde está Francia, qué es la UE).
 - Si recibes <alertas_de_sesgo>, son sesgos detectados en las fuentes: no reproduzcas ese \
 lenguaje ni ese encuadre; usa términos neutros y atribuye las valoraciones a quien las hace. No \
 menciones las alertas en el texto.
+- Si recibes <ya_publicado>, son los resúmenes y titulares de los últimos días. Está \
+ESTRICTAMENTE PROHIBIDO repetirlos: el resumen «En tres frases» no puede volver a contar \
+nada de lo que ya contó un resumen anterior, y ningún titular puede parecerse a uno ya \
+publicado. Un tema ya publicado solo puede entrar en el resumen si hoy se cuenta algo \
+totalmente distinto, y entonces solo la novedad. Si no, elige para el resumen otras noticias.
 - Si recibes <seguimientos>, esos temas ya se publicaron en la edición anterior. Su titular y \
 su primera frase deben centrarse en la NOVEDAD de hoy, con palabras distintas del titular \
 anterior; lo ya contado va después, resumido en una frase como contexto.
@@ -644,8 +656,16 @@ def contar_palabras(markdown: str) -> int:
                if not linea.lstrip().startswith("*Fuentes"))
 
 
+def _bloque_publicado(publicado: list[tuple[str, str, list[str]]]) -> str:
+    partes = []
+    for fecha, resumen, titulares in publicado:
+        partes.append(f"[{fecha}] En tres frases: {resumen}\n" +
+                      "\n".join(f"  - {t}" for t in titulares))
+    return "\n".join(partes)
+
+
 def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
-             fecha_larga: str) -> str:
+             fecha_larga: str, publicado: list[tuple[str, str, list[str]]] = ()) -> str:
     palabras_min = cfg.get("palabras_min", 1500)
     palabras_max = cfg.get("palabras_max", 2000)
     # Un presupuesto por noticia es más fácil de cumplir para el modelo que un total abstracto
@@ -673,6 +693,8 @@ def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
     seguimientos = _bloque_seguimientos(temas)
     if seguimientos:
         mensaje += f"\n\n<seguimientos>\n{seguimientos}\n</seguimientos>"
+    if publicado:
+        mensaje += f"\n\n<ya_publicado>\n{_bloque_publicado(publicado)}\n</ya_publicado>"
     # 16000: Opus 5.5 siempre razona y ese razonamiento cuenta como salida
     texto, _ = backend.texto(sistema, mensaje, cfg["modelo_redaccion"], 16000)
     palabras = contar_palabras(texto)

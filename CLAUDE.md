@@ -20,6 +20,8 @@ python -m gaceta --solo-recoger           # descarga y cuenta titulares, SIN lla
 python -m gaceta --sin-envio --forzar     # genera archivo/HOY.{md,html,sesgo.json} sin enviar (gasta LLM)
 python -m gaceta                          # edición completa + envío
 python -m gaceta --franja 7-10            # solo actúa entre 7 y 10 h de Madrid (lo usa el workflow)
+python -m gaceta --sin-envio --forzar --fecha MAÑANA  # prueba realista de la memoria: compara
+                                          # con la edición REAL de hoy (mueve luego archivo/MAÑANA.*)
 ```
 
 ## Arquitectura (pipeline secuencial de agentes)
@@ -85,6 +87,12 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   breves (`_seleccionar_extra`).
 - **Contexto siempre**: toda noticia, breves incluidas (2–3 frases, `breves.palabras`), lleva al
   menos una aclaración de contexto.
+- **Resumen y titulares: repetir está ESTRICTAMENTE prohibido** (regla de Hodei, 25/11/2026).
+  El redactor recibe `<ya_publicado>` (resúmenes y titulares de los últimos días) y, al final
+  del pipeline, `gaceta/repeticiones.py` lo hace cumplir: detecta (solapamiento de palabras
+  ≥ 0,6, sin LLM), pide reparaciones validadas y, si una frase del resumen sigue repetida, la
+  quita. El archivista es estricto: investigaciones, declaraciones o reacciones = repetido;
+  solo cuenta como actualización una decisión o un desenlace formal.
 - **Letra: Atkinson Hyperlegible Next** (una sola familia; reserva Verdana para Gmail). Elegida
   por legibilidad en lectura continua (~9 min); TikTok Sans se descartó: es para subtítulos cortos.
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.

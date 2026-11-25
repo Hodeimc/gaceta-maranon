@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 import yaml
 from dotenv import load_dotenv
 
-from . import agentes, entrega, juez, llm
+from . import agentes, entrega, juez, llm, repeticiones
 from .dedup import deduplicar
 from .extractor import leer_articulos
 from .recolector import descargar_feed, parsear, recolectar
@@ -63,6 +63,9 @@ def main() -> int:
     p.add_argument("--solo-recoger", action="store_true")
     p.add_argument("--franja", help="p. ej. 7-10: solo ejecuta en esa franja horaria local")
     p.add_argument("--forzar", action="store_true", help="regenera aunque ya exista la de hoy")
+    p.add_argument("--fecha", help="AAAA-MM-DD: genera la edición como si fuera ese día (para "
+                                   "probar la memoria contra la edición real de hoy, p. ej. "
+                                   "con la fecha de mañana). Las noticias son las de ahora.")
     args = p.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
@@ -74,6 +77,9 @@ def main() -> int:
         return check_feeds(cfg)
 
     hoy = datetime.now(ZoneInfo(cfg["zona_horaria"]))
+    if args.fecha:  # solo para pruebas: cambia el día, no la hora (la franja sigue siendo la real)
+        d = datetime.strptime(args.fecha, "%Y-%m-%d")
+        hoy = hoy.replace(year=d.year, month=d.month, day=d.day)
     fecha_iso = hoy.strftime("%Y-%m-%d")
     carpeta = RAIZ / "archivo"
 
@@ -107,9 +113,10 @@ def main() -> int:
     temas = agentes.seleccionar_temas(backend, articulos, cfg, hoy,
                                       reserva=cfg.get("temas_reserva", 4))
     descartados: list[str] = []
-    anterior, previos = None, []
+    anterior, previos, publicado = None, [], []
     if memoria:
         dias = cfg.get("memoria_dias", 3)
+        publicado = entrega.ya_publicado(carpeta, fecha_iso, dias)  # resúmenes y titulares
         anterior = entrega.edicion_anterior(carpeta, fecha_iso, dias)
         previos = entrega.titulares_previos(carpeta, fecha_iso, dias,
                                             excluir=anterior[0] if anterior else None)
@@ -150,7 +157,7 @@ def main() -> int:
     dossier = agentes.construir_dossier(temas)
     if cfg.get("analizar_sesgo", False):
         agentes.analizar_sesgo(backend, temas, dossier, cfg)
-    borrador = agentes.redactar(backend, temas, dossier, cfg, hoy, fecha_larga(hoy))
+    borrador = agentes.redactar(backend, temas, dossier, cfg, hoy, fecha_larga(hoy), publicado)
     final = agentes.verificar(backend, borrador, dossier, cfg) if cfg.get("verificar") else borrador
     auditoria = {"neutral": None, "problemas": []}
     if cfg.get("guardarrail_neutralidad", False):
@@ -159,6 +166,11 @@ def main() -> int:
         if cfg.get("corregir_neutralidad", False) and auditoria["problemas"]:
             final, auditoria["correcciones"] = agentes.corregir_neutralidad(
                 backend, final, auditoria["problemas"], cfg)
+    # 5d. Anti-repetición: el resumen y los titulares no pueden repetir lo ya publicado
+    #     (va al final para que ninguna etapa posterior lo reintroduzca)
+    if publicado:
+        final, auditoria["repeticiones"] = repeticiones.evitar_repeticiones(
+            backend, final, publicado, cfg)
     if errores:
         final += "\n\n---\n*Fuentes no disponibles hoy: " + ", ".join(errores) + ".*"
 

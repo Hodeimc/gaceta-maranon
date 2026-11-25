@@ -327,6 +327,68 @@ def test_archivista(tmp_path):
     assert agentes.filtrar_repetidos(BackendRoto(), temas, articulos, anterior, CFG) == (temas, [])
 
 
+def test_anti_repeticion(tmp_path):
+    """Resumen y titulares: detectar (sin LLM), reparar (LLM validado) y quitar (sin LLM)."""
+    from gaceta import repeticiones
+    (tmp_path / "2026-11-24.md").write_text(
+        "# Gaceta\n> **En tres frases:** Jensen Huang regresa a Nvidia tras la intervención de "
+        "Donald Trump. La COP31 termina sin acuerdo en Antalya.\n\n## Economía\n"
+        "**Jensen Huang regresa a Nvidia tras la intervención de Trump**. Texto.\n"
+        "*Fuentes: [A](https://a.test)*", encoding="utf-8")
+    publicado = entrega.ya_publicado(tmp_path, "2026-11-25", 3)
+    assert publicado[0][0] == "2026-11-24" and publicado[0][1].startswith("Jensen Huang regresa")
+    assert repeticiones.frases("EE. UU. pide salir de Irán. Llueve en Bilbao.") == \
+        ["EE. UU. pide salir de Irán.", "Llueve en Bilbao."], "«EE. UU.» no corta la frase"
+
+    hoy = ("# Gaceta\n> **En tres frases:** Nvidia restituyó a Jensen Huang tras la intervención "
+           "de Donald Trump. El Hierro recibe 2.100 migrantes en un día. Bilbao estrena tranvía.\n\n"
+           "## Economía\n**Jensen Huang vuelve a Nvidia tras la intervención de Trump**. Texto.\n"
+           "*Fuentes: [A](https://a.test)*\n\n## España\n**Récord de llegadas a El Hierro**. 2.100.\n"
+           "*Fuentes: [B](https://b.test)*")
+    rep = repeticiones.detectar(hoy, publicado)
+    assert [(r["tipo"], r["fragmento"][:20]) for r in rep] == \
+        [("resumen", "Nvidia restituyó a J"), ("titular", "Jensen Huang vuelve ")]
+
+    class BackendReparador:
+        def __init__(self, correcciones):
+            self.correcciones = correcciones
+
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            assert "<repetidas>" in mensaje
+            return {"correcciones": self.correcciones}
+
+    # el titular se reformula; la frase del resumen se intenta cambiar por otra repetida → nivel 3
+    bueno = BackendReparador([
+        {"original": "Jensen Huang vuelve a Nvidia tras la intervención de Trump",
+         "reemplazo": "El fiscal general imputa a la cúpula de Nvidia"},
+        {"original": "Nvidia restituyó a Jensen Huang tras la intervención de Donald Trump.",
+         "reemplazo": "Jensen Huang regresa a Nvidia tras la intervención de Donald Trump."},
+    ])
+    final, registro = repeticiones.evitar_repeticiones(bueno, hoy, publicado, CFG)
+    assert "**El fiscal general imputa a la cúpula de Nvidia**" in final
+    assert "> **En tres frases:** El Hierro recibe 2.100 migrantes en un día. Bilbao estrena " \
+           "tranvía." in final, "la frase repetida sale del resumen aunque el reparador falle"
+    assert not repeticiones.detectar(final, publicado)
+    assert [r["tipo"] for r in registro] == ["titular", "resumen"]
+
+    # sin LLM (falla): igualmente el resumen queda limpio
+    class BackendRoto:
+        def estructurado(self, *a, **k):
+            raise llm.ErrorLLM("límite agotado")
+    final, _ = repeticiones.evitar_repeticiones(BackendRoto(), hoy, publicado, CFG)
+    assert "Nvidia restituyó" not in final and "El Hierro recibe" in final
+
+    # el redactor recibe lo ya publicado
+    class BackendEco:
+        def texto(self, sistema, mensaje, modelo, max_tokens):
+            self.mensaje = mensaje
+            return "texto", True
+    eco = BackendEco()
+    agentes.redactar(eco, [Tema("t", "Internacional", 5, [0])], "dossier", CFG,
+                     datetime(2026, 11, 25), "miércoles", publicado)
+    assert "<ya_publicado>" in eco.mensaje and "[2026-11-24] En tres frases" in eco.mensaje
+
+
 def test_tope_por_zona():
     """El editor etiqueta la zona; el código deja como mucho 3 por zona (salvo España)."""
     def t(titulo, zona, imp):
@@ -684,6 +746,8 @@ if __name__ == "__main__":
     test_longitud_redactor()
     with tempfile.TemporaryDirectory() as d:
         test_archivista(Path(d))
+    with tempfile.TemporaryDirectory() as d:
+        test_anti_repeticion(Path(d))
     test_tope_por_zona()
     test_equilibrio_secciones()
     test_breves_euskadi()

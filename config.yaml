@@ -37,7 +37,7 @@ corregir_neutralidad: true     # corrector: aplica sus sugerencias como sustituc
 memoria: true
 modelo_memoria: "claude-haiku-5-5"  # comparar dos listas cortas: tarea mecánica
 memoria_dias: 3                # usa la última edición si tiene ≤ 3 días (por si un día falló)
-temas_reserva: 8               # el editor elige num_temas + 8 candidatos: cubren los descartes
+temas_reserva: 10              # el editor elige num_temas + 10 candidatos: cubren los descartes
                                # del tope por zona y del archivista, y dan donde elegir para
                                # cumplir los mínimos por sección
                                # (memoria_dias también marca hasta dónde mira: edición anterior

@@ -197,6 +197,30 @@ def titulares_previos(carpeta: Path, fecha_iso: str, max_dias: int,
     return salida
 
 
+_RESUMEN_MD = re.compile(r"^>\s*\*\*En tres frases:?\*\*:?\s*(.+)$", re.M)
+
+
+def ya_publicado(carpeta: Path, fecha_iso: str, max_dias: int) -> list[tuple[str, str, list[str]]]:
+    """Lo que ya leyó el lector en los últimos `max_dias` días: (fecha, resumen «En tres
+    frases», titulares) de cada edición anterior a hoy, más reciente primero."""
+    hoy = date.fromisoformat(fecha_iso)
+    salida = []
+    for ruta in sorted(carpeta.glob("????-??-??.md"), reverse=True):
+        try:
+            fecha = date.fromisoformat(ruta.stem)
+        except ValueError:
+            continue
+        if fecha >= hoy:
+            continue
+        if (hoy - fecha).days > max_dias:
+            break
+        md = ruta.read_text(encoding="utf-8")
+        resumen = _RESUMEN_MD.search(md)
+        salida.append((ruta.stem, resumen.group(1).strip() if resumen else "",
+                       _TITULAR_MD.findall(md)))
+    return salida
+
+
 def guardar(md: str, html: str, carpeta: Path, fecha_iso: str) -> Path:
     carpeta.mkdir(parents=True, exist_ok=True)
     (carpeta / f"{fecha_iso}.md").write_text(md, encoding="utf-8")
