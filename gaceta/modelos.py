@@ -15,6 +15,7 @@ class Articulo:
     fecha: datetime | None
     texto: str = ""  # texto completo extraído (solo para los artículos seleccionados)
     completo: bool = False  # True si `texto` es el artículo real y no el resumen RSS de reserva
+    imagen: str = ""  # foto principal del medio (RSS u og:image); se enlaza, no se descarga
 
 
 @dataclass

@@ -61,6 +61,13 @@ buenas_noticias:
   num: 2                       # al menos dos
   palabras: 110                # por noticia, con contexto
 
+# Fotos: cada noticia lleva la foto principal de una de sus fuentes (la del RSS o la og:image
+# de la página), con crédito «Foto: Medio» y enlace al artículo. Se enlaza desde el medio: no se
+# guarda en archivo/ ni gasta LLM. Si ninguna fuente trae foto, la noticia va sin ella.
+imagenes:
+  activar: true
+  secciones_sin_foto: ["Euskadi"]   # las breves son cortas: la foto pesaría más que el texto
+
 # Juez: mide cada edición (métricas + valoración del LLM) DESPUÉS de enviarla, sin cambiarla.
 # Guarda archivo/AAAA-MM-DD.juez.json y una línea por día en archivo/metricas.jsonl
 juez: true

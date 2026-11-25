@@ -8,7 +8,7 @@ import requests
 import trafilatura
 
 from .modelos import Articulo
-from .recolector import UA
+from .recolector import UA, imagen_valida
 
 log = logging.getLogger(__name__)
 
@@ -21,6 +21,9 @@ def _extraer(a: Articulo, max_palabras: int, timeout: int, min_palabras: int = 8
         r = requests.get(a.url, headers={"User-Agent": UA}, timeout=timeout)
         r.raise_for_status()
         texto = trafilatura.extract(r.text, include_comments=False, include_tables=False) or ""
+        if not a.imagen:  # el RSS no traía foto: la principal de la página (og:image)
+            meta = trafilatura.extract_metadata(r.text)
+            a.imagen = imagen_valida(meta.image if meta else "")
     except Exception as e:  # noqa: BLE001
         log.info("Sin texto completo para %s (%s); uso el resumen RSS", a.url, e)
         texto = ""

@@ -176,8 +176,15 @@ def main() -> int:
 
     # 6. Guardar y enviar
     titulo = f"{cfg['nombre']} — {fecha_larga(hoy)}"
+    # Fotos: la del medio enlazado en *Fuentes* (la trae el RSS o la página); sin LLM
+    img = cfg.get("imagenes") or {}
+    fotos = ({a.url: (a.imagen, a.fuente) for t in temas for a in t.articulos if a.imagen}
+             if img.get("activar") else None)
     html = entrega.a_html(final, titulo, cfg["secciones"],
-                          medios=len(cfg["fuentes"]) - len(errores))
+                          medios=len(cfg["fuentes"]) - len(errores), fotos=fotos,
+                          sin_foto=set(img.get("secciones_sin_foto", [])))
+    if fotos is not None:
+        log.info("Fotos: %d noticias con foto", html.count('class="foto"'))
     ruta = entrega.guardar(final, html, carpeta, fecha_iso)
     log.info("Edición guardada en %s", ruta)
     if cfg.get("analizar_sesgo") or cfg.get("guardarrail_neutralidad"):

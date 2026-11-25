@@ -42,13 +42,34 @@ GUARDIAN_API = "https://content.guardianapis.com/search"
 _CLAVE_EN_URL = re.compile(r"api-key=[^&\s]+")
 
 
+def imagen_valida(url: str) -> str:
+    """La URL si parece una foto utilizable; "" si no. Solo https (en el email, http se bloquea
+    o avisa) y nada que huela a logotipo o imagen por defecto del medio."""
+    url = (url or "").strip()
+    if not url.startswith("https://"):
+        return ""
+    if re.search(r"logo|placeholder|default|favicon|avatar|sprite|\.svg(\?|$)", url, re.I):
+        return ""
+    return url
+
+
+def _imagen_rss(e) -> str:
+    """Foto que trae la entrada del RSS: media:content, media:thumbnail o un enclosure de imagen."""
+    candidatos = [m.get("url", "") for m in e.get("media_content", [])
+                  if m.get("medium", "image") == "image" or "image" in m.get("type", "")]
+    candidatos += [m.get("url", "") for m in e.get("media_thumbnail", [])]
+    candidatos += [l.get("href", "") for l in e.get("links", [])
+                   if l.get("rel") == "enclosure" and l.get("type", "").startswith("image")]
+    return next((u for u in map(imagen_valida, candidatos) if u), "")
+
+
 def _pedir(fuente: dict, timeout: int) -> bytes:
     if fuente.get("tipo") == "guardian_api":
         # The Guardian bloquea su RSS a clientes automáticos, pero ofrece una API oficial
         # gratuita (uso no comercial) que además devuelve el texto completo.
         r = requests.get(GUARDIAN_API, headers={"User-Agent": UA}, timeout=timeout, params={
             "section": fuente.get("seccion", "world"), "page-size": 50,
-            "order-by": "newest", "show-fields": "trailText,bodyText",
+            "order-by": "newest", "show-fields": "trailText,bodyText,thumbnail",
             "api-key": os.environ["GUARDIAN_API_KEY"],
         })
     else:
@@ -93,6 +114,7 @@ def _parsear_guardian(fuente: dict, contenido: bytes, desde: datetime, max_items
             "fecha": fecha,
             # texto completo ya incluido: el extractor no tendrá que descargar la página
             "texto": " ".join(campos.get("bodyText", "").split()[:max_palabras]),
+            "imagen": imagen_valida(campos.get("thumbnail", "")),
         })
     return items
 
@@ -118,6 +140,7 @@ def parsear(fuente: dict, contenido: bytes, desde: datetime, max_items: int,
             "resumen": limpiar(e.get("summary", "") or e.get("description", "")),
             "url": url,
             "fecha": fecha,
+            "imagen": _imagen_rss(e),
         })
     return items
 

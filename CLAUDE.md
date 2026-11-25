@@ -101,6 +101,14 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   solo cuenta como actualización una decisión o un desenlace formal.
 - **Letra: Atkinson Hyperlegible Next** (una sola familia; reserva Verdana para Gmail). Elegida
   por legibilidad en lectura continua (~9 min); TikTok Sans se descartó: es para subtítulos cortos.
+- **Fotos: la del propio medio, enlazada** (`imagenes:`, 25/11/2026). El recolector toma la foto
+  del RSS (media:content, media:thumbnail, enclosure; The Guardian, `thumbnail` de la API) y, si
+  no hay, el extractor usa la `og:image` de la página. `entrega` pone bajo el titular la foto del
+  primer enlace de *Fuentes* que tenga una, con «Foto: Medio» y enlace al artículo. Sin LLM, no se
+  descarga ni se guarda en `archivo/` (el repo no engorda); solo https y sin logotipos
+  (`recolector.imagen_valida`). Sin foto → la noticia va sin ella. Las breves (Euskadi) no
+  llevan. Fotos de prensa: aceptable para uso personal; si la gaceta se difunde, replantearlo.
+  Nada de imágenes generadas por IA (en noticias pueden pasar por reales).
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.
   Métricas deterministas + puntuaciones 1–5 validadas. `metricas.jsonl` tiene una línea por día
   (regenerar con --forzar la sustituye). Úsalo para comparar antes/después de cada cambio.

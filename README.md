@@ -34,7 +34,7 @@ enlaces a las fuentes.
 | Editor de buenas noticias | `gaceta/agentes.py` | Busca entre todos los titulares al menos 2 hechos positivos y verificables (ciencia, naturaleza, logros sociales). Van al final como **extensión**: no quitan palabras a las demás noticias. |
 | Corrector de neutralidad | `gaceta/agentes.py` | Convierte los avisos del guardarraíl en sustituciones frase a frase. El código solo aplica las seguras: no puede añadir cifras, enlaces ni tocar las fuentes. |
 | Juez | `gaceta/juez.py` | **Evaluador.** Tras enviar, mide la edición: métricas (fuentes, regiones, % de texto completo, repetidos, sesgo…) y nota de 1 a 5 en claridad, contexto, neutralidad y variedad. Histórico en `archivo/metricas.jsonl`. |
-| Repartidor | `gaceta/entrega.py` | Guarda `archivo/AAAA-MM-DD.md/.html` y lo envía por email (HTML con estilo de periódico) o Telegram. Guarda también el informe interno `AAAA-MM-DD.sesgo.json`. |
+| Repartidor | `gaceta/entrega.py` | Guarda `archivo/AAAA-MM-DD.md/.html` y lo envía por email (HTML con estilo de periódico) o Telegram. Cada noticia lleva la foto principal de una de sus fuentes (del RSS o la `og:image` de la página), con crédito y enlace al artículo; se enlaza, no se guarda (`imagenes:` en `config.yaml`). Guarda también el informe interno `AAAA-MM-DD.sesgo.json`. |
 
 ### ¿Agente o guardarraíl?
 - Un **agente** razona y produce información nueva que cambia lo que hace la etapa siguiente. El

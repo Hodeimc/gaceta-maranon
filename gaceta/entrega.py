@@ -50,6 +50,9 @@ font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:#fff;paddin
 .noticia:last-child{border-bottom:0}
 .noticia h3{font-family:%LETRA%;font-size:22px;line-height:1.3;font-weight:700;margin:0 0 8px}
 .noticia p{margin:0 0 10px}
+.foto{margin:2px 0 12px}
+.foto img{display:block;width:100%;height:auto;border-radius:3px;background:#e9e2d3}
+.foto .credito{font-family:%LETRA%;font-size:11px;color:#6b645a;margin:4px 0 0;text-align:right}
 .fuentes{font-family:%LETRA%;font-size:12px;color:#6b645a;margin:0}
 .fuentes .rotulo{letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
 .fuentes a{display:inline-block;color:#1c1a17;text-decoration:none;background:#f1ebde;
@@ -64,7 +67,7 @@ font-family:%LETRA%;font-size:12px;color:#6b645a;line-height:1.5}
 body{background:#15130f;color:#e9e4da}.hoja{background:#1d1a15;border-color:#2c2821}
 .cabecera,.pie{border-color:#e9e4da}.franja{border-color:#e9e4da;color:#a79f92}
 .franja b{color:#e9e4da}.entradilla{background:#2a251d}.seccion{border-color:#e9e4da}
-.noticia{border-color:#3a342b}.fuentes{color:#a79f92}
+.noticia{border-color:#3a342b}.fuentes,.foto .credito{color:#a79f92}
 .fuentes a{background:#2a251d;border-color:#3a342b;color:#e9e4da}a{color:#e58a7a}}
 """.replace("%LETRA%", LETRA)
 
@@ -88,8 +91,23 @@ def _fuentes(linea: str) -> str:
     return f'<p class="fuentes"><span class="rotulo">Fuentes</span> {enlaces}</p>'
 
 
-def _noticia(bloque: str) -> str | None:
-    """`**Titular**. Texto…\\n*Fuentes: …*` → artículo maquetado. None si no tiene esa forma."""
+def _foto(fuentes: list[str], fotos: dict[str, tuple[str, str]]) -> str:
+    """La foto del primer enlace de *Fuentes* que tenga una, con su crédito. Se enlaza desde el
+    medio (no se guarda en archivo/) y lleva al artículo; "" si ninguna fuente trae foto."""
+    for linea in fuentes:
+        for _, url in _ENLACE.findall(linea):
+            if url in fotos:
+                imagen, medio = fotos[url]
+                return (f'<div class="foto"><a href="{html.escape(url, quote=True)}">'
+                        f'<img src="{html.escape(imagen, quote=True)}" alt="" width="616" '
+                        f'style="display:block;width:100%;max-width:616px;height:auto"></a>'
+                        f'<p class="credito">Foto: {html.escape(medio)}</p></div>')
+    return ""
+
+
+def _noticia(bloque: str, fotos: dict[str, tuple[str, str]] | None = None) -> str | None:
+    """`**Titular**. Texto…\\n*Fuentes: …*` → artículo maquetado. None si no tiene esa forma.
+    Con `fotos` ({url del artículo: (url de la imagen, medio)}), añade la foto bajo el titular."""
     lineas = bloque.splitlines()
     fuentes = [l for l in lineas if l.lstrip().startswith("*Fuentes")]
     texto = "\n".join(l for l in lineas if l not in fuentes).strip()
@@ -97,12 +115,14 @@ def _noticia(bloque: str) -> str | None:
     if not m:
         return None
     cuerpo = f"<p>{_md(m.group(2))}</p>" if m.group(2).strip() else ""
-    return (f'<div class="noticia"><h3>{_md(m.group(1))}</h3>{cuerpo}'
+    foto = _foto(fuentes, fotos) if fotos else ""
+    return (f'<div class="noticia"><h3>{_md(m.group(1))}</h3>{foto}{cuerpo}'
             f'{"".join(_fuentes(f) for f in fuentes)}</div>')
 
 
 def a_html(md: str, titulo: str, secciones: list[str] | None = None,
-           medios: int | None = None) -> str:
+           medios: int | None = None, fotos: dict[str, tuple[str, str]] | None = None,
+           sin_foto: set[str] | frozenset[str] = frozenset()) -> str:
     """Maqueta la gaceta leyendo su estructura (la fija PROMPT_REDACTOR): cabecera, «En tres
     frases», secciones y noticias. Cualquier bloque que no encaje se pinta como Markdown normal,
     así que un desvío del redactor afea un trozo pero nunca rompe la edición."""
@@ -113,6 +133,7 @@ def a_html(md: str, titulo: str, secciones: list[str] | None = None,
     n_noticias, n_seccion = 0, 0
     cuerpo: list[str] = []
     cabecera = ""
+    seccion_actual = ""
     # los encabezados (# y ##) siempre van en su propio bloque, aunque el redactor no deje
     # línea en blanco antes de la primera noticia
     principal = re.sub(r"^(#{1,2} .+)$", r"\n\1\n", principal, flags=re.M)
@@ -129,13 +150,13 @@ def a_html(md: str, titulo: str, secciones: list[str] | None = None,
             cuerpo.append('<div class="entradilla"><span class="etiqueta">En tres frases</span>'
                           f"<p>{_md(texto)}</p></div>")
         elif b.startswith("## "):
-            nombre = b[3:].strip()
+            nombre = seccion_actual = b[3:].strip()
             i = secciones.index(nombre) if nombre in secciones else len(secciones) + n_seccion
             color = COLORES_SECCION[i % len(COLORES_SECCION)]
             n_seccion += 1
             cuerpo.append(f'<div class="seccion" style="border-color:{color}">'
                           f'<span style="background:{color}">{html.escape(nombre)}</span></div>')
-        elif (n := _noticia(b)) is not None:
+        elif (n := _noticia(b, None if seccion_actual in sin_foto else fotos)) is not None:
             n_noticias += 1
             cuerpo.append(n)
         else:

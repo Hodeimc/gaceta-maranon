@@ -742,6 +742,45 @@ def test_backend_suscripcion():
             assert e.reintentable is False, "sin sesión no se arregla reintentando"
 
 
+def test_fotos():
+    from gaceta import extractor, recolector
+    from gaceta.modelos import Articulo
+    # RSS: media:content y enclosure de imagen; se descartan http y logotipos
+    rss = b"""<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+    <channel><title>t</title>
+    <item><title>Con foto</title><link>https://m.es/1</link>
+      <media:content url="https://m.es/foto1.jpg" medium="image"/></item>
+    <item><title>Con enclosure</title><link>https://m.es/2</link>
+      <enclosure url="https://m.es/foto2.jpg" type="image/jpeg" length="1"/></item>
+    <item><title>Logo</title><link>https://m.es/3</link>
+      <media:content url="https://m.es/logo.png" medium="image"/></item>
+    <item><title>Http</title><link>https://m.es/4</link>
+      <media:thumbnail url="http://m.es/foto4.jpg"/></item>
+    </channel></rss>"""
+    desde = datetime(2000, 1, 1, tzinfo=timezone.utc)
+    items = recolector.parsear({"nombre": "M"}, rss, desde, 10)
+    assert [i["imagen"] for i in items] == ["https://m.es/foto1.jpg", "https://m.es/foto2.jpg", "", ""]
+
+    # extractor: si el RSS no traía foto, usa la og:image de la página
+    pagina = ('<html><head><meta property="og:image" content="https://m.es/og.jpg"></head>'
+              '<body><p>' + "palabra " * 200 + '</p></body></html>')
+    a = Articulo(0, "M", "", "t", "r", "https://m.es/1", None)
+    with mock.patch("gaceta.extractor.requests.get",
+                    return_value=SimpleNamespace(text=pagina, raise_for_status=lambda: None)):
+        extractor._extraer(a, 600, 5)
+    assert a.imagen == "https://m.es/og.jpg"
+
+    # maqueta: foto bajo el titular, con crédito; nada en las secciones sin foto ni sin imagen
+    md = ("# G — hoy\n\n## Europa\n\n**Uno**. Texto.\n*Fuentes: [M](https://m.es/1)*\n\n"
+          "**Dos**. Texto.\n*Fuentes: [N](https://n.es/9)*\n\n"
+          "## Euskadi\n\n**Tres**. Texto.\n*Fuentes: [M](https://m.es/1)*")
+    fotos = {"https://m.es/1": ("https://m.es/og.jpg", "M")}
+    pagina = entrega.a_html(md, "G", ["Europa", "Euskadi"], fotos=fotos, sin_foto={"Euskadi"})
+    assert pagina.count('class="foto"') == 1 and 'src="https://m.es/og.jpg"' in pagina
+    assert "Foto: M" in pagina
+    assert 'class="foto"' not in entrega.a_html(md, "G", ["Europa", "Euskadi"])
+
+
 if __name__ == "__main__":
     import tempfile
     with tempfile.TemporaryDirectory() as d:
@@ -763,4 +802,5 @@ if __name__ == "__main__":
     test_reintentos_llm()
     test_editor_plan_b()
     test_backend_suscripcion()
+    test_fotos()
     print("OK")
