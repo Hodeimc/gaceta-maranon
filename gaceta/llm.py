@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import shutil
 import subprocess
 import tempfile
@@ -51,10 +52,14 @@ class BackendSuscripcion:
             args += ["--json-schema", json.dumps(schema, ensure_ascii=False)]
         # cwd temporal y vacío: así Claude Code no carga el CLAUDE.md ni los ajustes del repo.
         # El mensaje va por stdin porque en Windows la línea de comandos no pasa de ~32k caracteres.
+        # Sin ANTHROPIC_API_KEY: si `claude -p` la ve, la usa EN LUGAR del plan Pro (y se paga por
+        # token, o falla si no es válida). Este backend debe ir siempre por la suscripción.
+        entorno = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
         with tempfile.TemporaryDirectory() as vacio:
             try:
                 proc = subprocess.run(args, input=mensaje, capture_output=True, text=True,
-                                      encoding="utf-8", cwd=vacio, timeout=self.timeout)
+                                      encoding="utf-8", cwd=vacio, timeout=self.timeout,
+                                      env=entorno)
             except FileNotFoundError as e:
                 raise ErrorLLM("No encuentro `claude`. Instala Claude Code o usa backend: api") from e
             except subprocess.TimeoutExpired as e:

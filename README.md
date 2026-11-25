@@ -1,28 +1,29 @@
 # 🗞️ Gaceta Marañón
 
 Agente de IA que cada mañana lee unos 60 medios gratuitos y fiables de distintos países y te
-envía un resumen en español de lo que pasa en el mundo (entre 5 y 7 minutos de lectura), con
+envía un resumen en español de lo que pasa en el mundo (unos 9 minutos de lectura), con
 enlaces a las fuentes.
 
 ## Cómo funciona (pipeline multiagente)
 
 ```
- Recolector ─► Dedup ─► Editor jefe ─► Lector ─► Analista de sesgo ─► Redactor ─► Verificador ─► Guardarraíl ─► Repartidor
-  (RSS)       (sin      (Haiku: elige   (texto    (Sonnet: detecta     (Opus:      (Haiku:        (Sonnet:       (email /
-  ~1000 tit.   LLM)      12 temas,       completo  lenguaje cargado,    escribe     contrasta      audita la      Telegram /
-                         JSON)           de 3      encuadre, omisiones  evitando    cada dato)     neutralidad    archivo)
-                                         medios)   → alertas)           el sesgo)                  del final)
+ Recolector ─► Dedup ─► Editor jefe ─► Archivista ─► Lector ─► Analista de sesgo ─► Redactor ─► Verificador ─► Guardarraíl ─► Repartidor
+  (RSS)       (sin      (Haiku: elige   (Haiku: quita  (texto    (Sonnet: detecta     (Opus:      (Haiku:        (Sonnet:       (email /
+  ~1000 tit.   LLM)      12+4 temas,     lo ya          completo  lenguaje cargado,    escribe     contrasta      audita la      Telegram /
+                         JSON)           publicado)     de 3      encuadre, omisiones  evitando    cada dato)     neutralidad    archivo)
+                                                        medios)   → alertas)           el sesgo)                  del final)
 ```
 
 | Agente | Archivo | Qué hace |
 |---|---|---|
 | Recolector | `gaceta/recolector.py` | Descarga los feeds en paralelo y filtra las últimas 26 h. Si una fuente cae, sigue con el resto. |
 | Deduplicador | `gaceta/dedup.py` | Quita URLs repetidas y titulares casi idénticos (Jaccard) para no gastar tokens. |
-| Editor jefe | `gaceta/agentes.py` | Agrupa titulares del mismo hecho y elige los 12 temas más relevantes. Devuelve JSON validado contra un schema. |
+| Editor jefe | `gaceta/agentes.py` | Agrupa titulares del mismo hecho y elige los 12 temas más relevantes. Devuelve JSON validado contra un schema. Elige 4 de reserva por si el archivista descarta alguno. |
+| Archivista | `gaceta/agentes.py` | **Agente.** Lee la edición anterior (`archivo/`) y descarta los temas ya publicados sin novedad. Si hay una actualización real (decisión, desenlace, giro), el tema pasa como *seguimiento* y el redactor lo titula por la novedad. |
 | Lector | `gaceta/extractor.py` | Para cada tema, descarga el texto completo de hasta 3 artículos **de medios distintos**. |
 | Analista de sesgo | `gaceta/agentes.py` | **Agente.** Compara cómo cuenta cada medio el mismo hecho y detecta lenguaje cargado, encuadre, omisiones, atribución asimétrica y opinión presentada como hecho. Sus alertas pasan al redactor. |
-| Redactor | `gaceta/agentes.py` | Escribe la gaceta usando solo el dossier: tono neutro, discrepancias señaladas, fuentes enlazadas. Evita reproducir el sesgo señalado por el analista. |
-| Verificador | `gaceta/agentes.py` | Contrasta cifras, nombres y fechas con las fuentes y corrige lo que no esté respaldado. |
+| Redactor | `gaceta/agentes.py` | Escribe la gaceta con los hechos del dossier y aclara el contexto que un lector general puede no conocer (dónde está un lugar, qué es un grupo): tono neutro, discrepancias señaladas, fuentes enlazadas. Evita reproducir el sesgo señalado por el analista. |
+| Verificador | `gaceta/agentes.py` | Contrasta cifras, nombres y fechas con las fuentes y corrige lo que no esté respaldado. Conserva el contexto de fondo si es correcto y quita el dudoso o que pueda haber cambiado. |
 | Guardarraíl de neutralidad | `gaceta/agentes.py` | **Guardarraíl.** Audita el texto final. No reescribe ni bloquea: si ve problemas, avisa en el log. |
 | Repartidor | `gaceta/entrega.py` | Guarda `archivo/AAAA-MM-DD.md/.html` y lo envía por email (HTML con estilo de periódico) o Telegram. Guarda también el informe interno `AAAA-MM-DD.sesgo.json`. |
 

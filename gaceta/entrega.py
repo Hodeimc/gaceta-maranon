@@ -1,10 +1,13 @@
 """Agente 6 — Repartidor: guarda la edición y la envía por email y/o Telegram."""
 from __future__ import annotations
 
+import html
 import json
 import logging
 import os
+import re
 import smtplib
+from datetime import date
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -14,22 +17,160 @@ import requests
 
 log = logging.getLogger(__name__)
 
+# ─────────────── Maquetación HTML (archivo/ y email) ───────────────
+# CSS pensado para clientes de correo: sin grid/flex, solo selectores de clase (Gmail descarta
+# el <style> entero si encuentra algo que no entiende). La letra es Literata (Google Fonts),
+# diseñada para leer en pantalla: la cargan Apple Mail y los navegadores; Gmail no carga fuentes
+# web y cae a Georgia. El modo oscuro lo respetan Apple Mail y los navegadores; Gmail lo ignora.
+FUENTE_WEB = ("https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@"
+              "0,7..72,400;0,7..72,700;1,7..72,400&display=swap")
+SERIF = "Literata,Georgia,'Times New Roman',serif"
 CSS = """
-body{font-family:Georgia,'Times New Roman',serif;max-width:680px;margin:24px auto;
-padding:0 16px;color:#1a1a1a;line-height:1.55;font-size:17px}
-h1{font-size:28px;border-bottom:3px double #1a1a1a;padding-bottom:8px}
-h2{font-family:Helvetica,Arial,sans-serif;font-size:14px;letter-spacing:.08em;
-text-transform:uppercase;color:#8a1c1c;margin-top:32px;border-top:1px solid #ddd;padding-top:12px}
-blockquote{margin:0;padding:12px 16px;background:#f5f1e8;border-left:4px solid #8a1c1c}
-a{color:#8a1c1c} em{color:#555;font-size:14px}
-"""
+body{margin:0;padding:0;background:#efe9dc;color:#14120f;
+font-family:%SERIF%;font-size:18px;line-height:1.7}
+.hoja{max-width:680px;margin:0 auto;background:#fffdf8;padding:28px 32px 36px;
+border-left:1px solid #e2dccd;border-right:1px solid #e2dccd}
+.cabecera{text-align:center;border-bottom:4px double #1c1a17;padding-bottom:10px}
+.lema{font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.25em;
+text-transform:uppercase;color:#8a1c1c;margin:0 0 6px}
+.cabecera h1{font-size:46px;line-height:1.05;margin:0;font-weight:normal;letter-spacing:-.01em}
+.franja{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#6b645a;
+border-top:1px solid #1c1a17;margin-top:12px;padding-top:7px;letter-spacing:.04em}
+.franja b{color:#1c1a17;text-transform:capitalize}
+.entradilla{margin:22px 0 8px;padding:16px 20px;background:#f4eddf;border-left:4px solid #8a1c1c}
+.entradilla .etiqueta{display:block;font-family:Helvetica,Arial,sans-serif;font-size:11px;
+font-weight:bold;letter-spacing:.18em;text-transform:uppercase;color:#8a1c1c;margin-bottom:6px}
+.entradilla p{margin:0;font-size:19px;line-height:1.6;font-style:italic}
+.seccion{margin:34px 0 4px;border-top:2px solid #1c1a17;padding-top:0}
+.seccion span{display:inline-block;font-family:Helvetica,Arial,sans-serif;font-size:12px;
+font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:#fff;padding:5px 10px}
+.noticia{padding:16px 0 18px;border-bottom:1px dotted #c9c1b1}
+.noticia:last-child{border-bottom:0}
+.noticia h3{font-family:%SERIF%;font-size:22px;line-height:1.3;font-weight:700;margin:0 0 8px}
+.noticia p{margin:0 0 10px}
+.fuentes{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#6b645a;margin:0}
+.fuentes .rotulo{letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
+.fuentes a{display:inline-block;color:#1c1a17;text-decoration:none;background:#f1ebde;
+border:1px solid #e0d8c7;border-radius:10px;padding:1px 8px;margin:2px 2px 2px 0}
+a{color:#8a1c1c}
+.pie{margin-top:30px;border-top:4px double #1c1a17;padding-top:10px;text-align:center;
+font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#6b645a;line-height:1.5}
+.pie p{margin:4px 0}
+@media (max-width:600px){.hoja{padding:20px 18px 28px}.cabecera h1{font-size:34px}
+.noticia h3{font-size:20px}}
+@media (prefers-color-scheme:dark){
+body{background:#15130f;color:#e9e4da}.hoja{background:#1d1a15;border-color:#2c2821}
+.cabecera,.pie{border-color:#e9e4da}.franja{border-color:#e9e4da;color:#a79f92}
+.franja b{color:#e9e4da}.entradilla{background:#2a251d}.seccion{border-color:#e9e4da}
+.noticia{border-color:#3a342b}.fuentes{color:#a79f92}
+.fuentes a{background:#2a251d;border-color:#3a342b;color:#e9e4da}a{color:#e58a7a}}
+""".replace("%SERIF%", SERIF)
+
+# Un color fijo por sección (según su posición en `secciones:` del YAML), para que
+# «Economía» tenga el mismo color todos los días aunque falte otra sección.
+COLORES_SECCION = ["#8a1c1c", "#1d4e89", "#a4561c", "#5b3f8c", "#1f6f6b", "#2e6b3a"]
+
+_TITULAR = re.compile(r"^\*\*(.+?)\*\*\.?\s*(.*)$", re.S)
+_ENLACE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
-def a_html(md: str, titulo: str) -> str:
-    cuerpo = markdown.markdown(md, extensions=["extra"])
+def _md(texto: str) -> str:
+    """Markdown → HTML de un fragmento, sin el <p> envolvente."""
+    h = markdown.markdown(texto, extensions=["extra"]).strip()
+    return h[3:-4] if h.startswith("<p>") and h.endswith("</p>") and h.count("<p>") == 1 else h
+
+
+def _fuentes(linea: str) -> str:
+    enlaces = "".join(f'<a href="{html.escape(u, quote=True)}">{html.escape(m)}</a>'
+                      for m, u in _ENLACE.findall(linea))
+    return f'<p class="fuentes"><span class="rotulo">Fuentes</span> {enlaces}</p>'
+
+
+def _noticia(bloque: str) -> str | None:
+    """`**Titular**. Texto…\\n*Fuentes: …*` → artículo maquetado. None si no tiene esa forma."""
+    lineas = bloque.splitlines()
+    fuentes = [l for l in lineas if l.lstrip().startswith("*Fuentes")]
+    texto = "\n".join(l for l in lineas if l not in fuentes).strip()
+    m = _TITULAR.match(texto)
+    if not m:
+        return None
+    cuerpo = f"<p>{_md(m.group(2))}</p>" if m.group(2).strip() else ""
+    return (f'<div class="noticia"><h3>{_md(m.group(1))}</h3>{cuerpo}'
+            f'{"".join(_fuentes(f) for f in fuentes)}</div>')
+
+
+def a_html(md: str, titulo: str, secciones: list[str] | None = None,
+           medios: int | None = None) -> str:
+    """Maqueta la gaceta leyendo su estructura (la fija PROMPT_REDACTOR): cabecera, «En tres
+    frases», secciones y noticias. Cualquier bloque que no encaje se pinta como Markdown normal,
+    así que un desvío del redactor afea un trozo pero nunca rompe la edición."""
+    from .agentes import contar_palabras  # import local: entrega no depende de agentes al cargar
+
+    principal, _, pie = md.partition("\n---\n")
+    secciones = secciones or []
+    n_noticias, n_seccion = 0, 0
+    cuerpo: list[str] = []
+    cabecera = ""
+    # los encabezados (# y ##) siempre van en su propio bloque, aunque el redactor no deje
+    # línea en blanco antes de la primera noticia
+    principal = re.sub(r"^(#{1,2} .+)$", r"\n\1\n", principal, flags=re.M)
+    for bloque in re.split(r"\n\s*\n", principal.strip()):
+        b = bloque.strip()
+        if b.startswith("# "):
+            nombre, _, fecha = b[2:].partition(" — ")
+            cabecera = (f'<div class="cabecera"><p class="lema">Resumen diario de noticias</p>'
+                        f'<h1>{html.escape(nombre)}</h1><p class="franja">'
+                        f'<b>{html.escape(fecha)}</b>{{datos}}</p></div>')
+        elif b.startswith(">"):
+            texto = re.sub(r"^>\s?", "", b, flags=re.M)
+            texto = re.sub(r"^\*\*En tres frases:?\*\*:?\s*", "", texto)
+            cuerpo.append('<div class="entradilla"><span class="etiqueta">En tres frases</span>'
+                          f"<p>{_md(texto)}</p></div>")
+        elif b.startswith("## "):
+            nombre = b[3:].strip()
+            i = secciones.index(nombre) if nombre in secciones else len(secciones) + n_seccion
+            color = COLORES_SECCION[i % len(COLORES_SECCION)]
+            n_seccion += 1
+            cuerpo.append(f'<div class="seccion" style="border-color:{color}">'
+                          f'<span style="background:{color}">{html.escape(nombre)}</span></div>')
+        elif (n := _noticia(b)) is not None:
+            n_noticias += 1
+            cuerpo.append(n)
+        else:
+            cuerpo.append(markdown.markdown(b, extensions=["extra"]))
+
+    minutos = max(1, round(contar_palabras(principal) / 220))  # ~220 palabras/min leyendo
+    datos = f" · {n_noticias} noticias · {minutos} min de lectura"
+    if medios:
+        datos += f" · {medios} medios consultados"
+    cabecera = cabecera.replace("{datos}", datos) or f"<h1>{html.escape(titulo)}</h1>"
+    notas = "".join(f"<p>{_md(p)}</p>" for p in re.split(r"\n\s*\n", pie.strip()) if p.strip())
+    pie_html = (f'<div class="pie">{notas}<p>Elaborada cada mañana por agentes de IA a partir de '
+                f"medios públicos. Cada noticia enlaza a sus fuentes.</p></div>")
     return (f"<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'>"
             f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>{titulo}</title><style>{CSS}</style></head><body>{cuerpo}</body></html>")
+            f"<meta name='color-scheme' content='light dark'>"
+            f"<link rel='stylesheet' href='{FUENTE_WEB}'>"
+            f"<title>{html.escape(titulo)}</title><style>{CSS}</style></head><body>"
+            f"<div class='hoja'>{cabecera}{''.join(cuerpo)}{pie_html}</div></body></html>")
+
+
+def edicion_anterior(carpeta: Path, fecha_iso: str, max_dias: int) -> tuple[str, str] | None:
+    """La edición más reciente ANTERIOR a hoy, si tiene como mucho `max_dias` de antigüedad.
+    Devuelve (fecha_iso, markdown). No exige que sea de ayer: si un día falló el cron, sirve la
+    de anteayer. Las fechas ISO se ordenan bien como texto."""
+    hoy = date.fromisoformat(fecha_iso)
+    for ruta in sorted(carpeta.glob("????-??-??.md"), reverse=True):
+        try:
+            fecha = date.fromisoformat(ruta.stem)
+        except ValueError:
+            continue
+        if fecha >= hoy:
+            continue  # la de hoy (si se regenera con --forzar) no cuenta como «anterior»
+        if (hoy - fecha).days > max_dias:
+            return None
+        return ruta.stem, ruta.read_text(encoding="utf-8")
+    return None
 
 
 def guardar(md: str, html: str, carpeta: Path, fecha_iso: str) -> Path:

@@ -99,9 +99,16 @@ def main() -> int:
 
     backend = llm.crear_backend(cfg)  # "suscripcion" (claude -p) o "api" (SDK)
 
-    # 2. Editor jefe → 3. Lector → 3b. Analista de sesgo → 4. Redactor → 5. Verificador
+    # 2. Editor jefe → 2b. Archivista → 3. Lector → 3b. Analista de sesgo → 4. Redactor → 5. Verificador
     #    → 5b. Guardarraíl de neutralidad
-    temas = agentes.seleccionar_temas(backend, articulos, cfg, hoy)
+    # 2b. Archivista: el editor elige unos cuantos de reserva y el archivista quita los temas
+    #     ya publicados en la edición anterior sin novedad (y marca los seguimientos)
+    memoria = cfg.get("memoria", False)
+    temas = agentes.seleccionar_temas(backend, articulos, cfg, hoy,
+                                      reserva=cfg.get("temas_reserva", 4) if memoria else 0)
+    if memoria:
+        anterior = entrega.edicion_anterior(carpeta, fecha_iso, cfg.get("memoria_dias", 3))
+        temas = agentes.filtrar_repetidos(backend, temas, articulos, anterior, cfg)
     agentes.elegir_articulos(temas, articulos, cfg["articulos_por_tema"])
     leer_articulos([a for t in temas for a in t.articulos], cfg)
     dossier = agentes.construir_dossier(temas)
@@ -117,7 +124,8 @@ def main() -> int:
 
     # 6. Guardar y enviar
     titulo = f"{cfg['nombre']} — {fecha_larga(hoy)}"
-    html = entrega.a_html(final, titulo)
+    html = entrega.a_html(final, titulo, cfg["secciones"],
+                          medios=len(cfg["fuentes"]) - len(errores))
     ruta = entrega.guardar(final, html, carpeta, fecha_iso)
     log.info("Edición guardada en %s", ruta)
     if cfg.get("analizar_sesgo") or cfg.get("guardarrail_neutralidad"):

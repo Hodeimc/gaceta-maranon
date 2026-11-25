@@ -1,4 +1,4 @@
-"""Agentes LLM: editor jefe, analista de sesgo, redactor, verificador y guardarraíl.
+"""Agentes LLM: editor jefe, archivista, analista de sesgo, redactor, verificador y guardarraíl.
 
 Todos hablan con el modelo a través de un `backend` (ver gaceta/llm.py), nunca directamente.
 """
@@ -67,9 +67,13 @@ def _lista_titulares(articulos: list[Articulo]) -> str:
     )
 
 
-def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: datetime) -> list[Tema]:
+def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: datetime,
+                      reserva: int = 0) -> list[Tema]:
+    """Elige `num_temas` + `reserva` temas, ordenados por importancia. La reserva cubre los
+    huecos que deja el archivista al descartar temas ya publicados."""
+    n = cfg["num_temas"] + reserva
     sistema = PROMPT_EDITOR.format(
-        nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), n=cfg["num_temas"],
+        nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), n=n,
         secciones=", ".join(cfg["secciones"]),
     )
     datos = backend.estructurado(sistema, _lista_titulares(articulos), cfg["modelo_seleccion"],
@@ -85,7 +89,117 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
         temas.append(Tema(t["titulo"], t["seccion"], t["importancia"], ids))
     temas.sort(key=lambda t: -t.importancia)
     log.info("Editor jefe: %d temas seleccionados", len(temas))
-    return temas[: cfg["num_temas"]]
+    return temas[:n]
+
+
+# ───────────────────────── Agente 2b: archivista (memoria entre días) ─────────────────────────
+# Es un AGENTE: su veredicto cambia qué temas entran y cómo los cuenta el redactor.
+# Va aparte del editor jefe a propósito: el editor ya maneja ~1000 titulares y una instrucción
+# más («compara con ayer») se pierde; el archivista solo hace eso, con una entrada pequeña.
+
+ESTADOS_MEMORIA = ["nuevo", "actualizacion", "repetido"]
+
+PROMPT_ARCHIVISTA = """Eres el archivista de «{nombre}». Tu único trabajo es evitar que la \
+gaceta de hoy repita lo que ya contó la edición anterior ({fecha_previa}).
+
+Recibes la edición anterior y los temas candidatos de hoy, cada uno con sus titulares. Para \
+cada tema candidato decide su estado:
+- nuevo: no apareció en la edición anterior.
+- actualizacion: ya apareció, pero hoy ha cambiado la situación: una decisión o un resultado \
+nuevo, un giro, nuevas víctimas o detenciones, una respuesta oficial que cambia el curso de los \
+hechos, el desenlace de algo que estaba abierto.
+- repetido: ya apareció y hoy no ha cambiado nada sustancial. Cuentan como repetido las \
+reacciones, análisis, opiniones, polémicas o movimientos de bolsa sobre un hecho ya contado, y \
+el mismo hecho contado con otras palabras.
+En caso de duda entre actualizacion y repetido, elige repetido.
+
+Para actualizacion: `novedad` es una frase con lo que ha cambiado respecto a la edición \
+anterior, y `titular_previo` el titular que llevó entonces. Para los demás, deja ambos vacíos.
+`tema` es el número del candidato. Devuelve un veredicto por cada candidato.
+Devuelve el resultado SOLO en el formato estructurado `registrar_memoria`."""
+
+SCHEMA_MEMORIA = {
+    "type": "object",
+    "properties": {
+        "veredictos": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "tema": {"type": "integer", "description": "Nº de tema candidato"},
+                    "estado": {"type": "string", "enum": ESTADOS_MEMORIA},
+                    "novedad": {"type": "string"},
+                    "titular_previo": {"type": "string"},
+                },
+                "required": ["tema", "estado", "novedad", "titular_previo"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["veredictos"],
+    "additionalProperties": False,
+}
+
+
+def _candidatos(temas: list[Tema], articulos: list[Articulo], por_tema: int = 5) -> str:
+    por_id = {a.id: a for a in articulos}
+    partes = []
+    for n, t in enumerate(temas, 1):
+        titulares = "\n".join(f"  - ({por_id[i].fuente}) {por_id[i].titulo} — "
+                              f"{por_id[i].resumen[:200]}" for i in t.ids[:por_tema])
+        partes.append(f"CANDIDATO {n}: {t.titulo}\n{titulares}")
+    return "\n\n".join(partes)
+
+
+def filtrar_repetidos(backend, temas: list[Tema], articulos: list[Articulo],
+                      anterior: tuple[str, str] | None, cfg: dict) -> list[Tema]:
+    """Quita los temas ya publicados sin novedad y marca los seguimientos. Devuelve como mucho
+    `num_temas`. Si no hay edición anterior o el agente falla, la gaceta sigue sin filtrar."""
+    limite = cfg["num_temas"]
+    if not anterior:
+        log.info("Archivista: no hay edición anterior reciente; no se filtra nada")
+        return temas[:limite]
+    fecha_previa, md_previo = anterior
+    # Las líneas de *Fuentes* son solo enlaces: fuera, para ahorrar tokens
+    md_previo = "\n".join(l for l in md_previo.splitlines()
+                          if not l.lstrip().startswith("*Fuentes"))
+    mensaje = (f"<edicion_anterior fecha=\"{fecha_previa}\">\n{md_previo}\n</edicion_anterior>\n\n"
+               f"<candidatos_de_hoy>\n{_candidatos(temas, articulos)}\n</candidatos_de_hoy>")
+    try:
+        datos = backend.estructurado(
+            PROMPT_ARCHIVISTA.format(nombre=cfg["nombre"], fecha_previa=fecha_previa), mensaje,
+            cfg.get("modelo_memoria", cfg["modelo_seleccion"]), SCHEMA_MEMORIA, "registrar_memoria")
+    except Exception as e:  # la memoria es un extra: si falla, se sigue como antes
+        log.warning("Archivista no disponible (%s); no se filtran repetidos", e)
+        return temas[:limite]
+
+    # Validar la salida del LLM: número de tema válido y estado conocido. Un candidato sin
+    # veredicto válido se trata como nuevo (mejor repetir algo que perder una noticia).
+    veredictos = {}
+    for v in (datos or {}).get("veredictos", []):
+        n = v.get("tema")
+        if isinstance(n, int) and 1 <= n <= len(temas) and v.get("estado") in ESTADOS_MEMORIA:
+            veredictos[n] = v
+    quedan = []
+    for n, t in enumerate(temas, 1):
+        v = veredictos.get(n, {"estado": "nuevo"})
+        if v["estado"] == "repetido":
+            log.info("  Archivista descarta (ya publicado): %s", t.titulo)
+            continue
+        if v["estado"] == "actualizacion":
+            t.seguimiento = v.get("novedad", "").strip()
+            t.titular_previo = v.get("titular_previo", "").strip()
+            log.info("  Archivista: seguimiento de «%s» → %s", t.titular_previo or t.titulo,
+                     t.seguimiento)
+        quedan.append(t)
+    log.info("Archivista: %d candidatos, %d repetidos descartados, %d seguimientos",
+             len(temas), len(temas) - len(quedan), sum(1 for t in quedan if t.seguimiento))
+    return quedan[:limite]
+
+
+def _bloque_seguimientos(temas: list[Tema]) -> str:
+    return "\n".join(f"- TEMA {n}: ya se publicó como «{t.titular_previo}». Novedad de hoy: "
+                     f"{t.seguimiento}" for n, t in enumerate(temas, 1) if t.seguimiento)
 
 
 def elegir_articulos(temas: list[Tema], articulos: list[Articulo], por_tema: int) -> None:
@@ -215,26 +329,41 @@ def _bloque_alertas(temas: list[Tema]) -> str:
 # ───────────────────────── Agente 4: redactor ─────────────────────────
 
 PROMPT_REDACTOR = """Eres el redactor de «{nombre}». Escribe la edición del {fecha} en español \
-de España, en Markdown, para leer en entre 5 y 7 minutos.
+de España, en Markdown, para leer en unos 9 minutos. Escribes para un lector general que no \
+tiene por qué conocer los antecedentes de cada noticia: cada una debe entenderse sola.
 
 Longitud (límite estricto): entre {palabras_min} y {palabras_max} palabras de texto, sin contar \
-las líneas de *Fuentes*. Con {n} noticias son unas {por_noticia} palabras por noticia como \
-máximo, más el resumen inicial. Ese máximo es margen, no obligación: alarga una noticia solo si \
-las fuentes aportan información nueva y relevante (contexto, cifras, consecuencias o \
-discrepancias entre medios). Si no la hay, sé breve; nunca rellenes ni repitas. Si no cabe todo, \
-acorta las noticias de menor importancia a 1–2 frases; nunca te pases del máximo.
+las líneas de *Fuentes*. Con {n} noticias son unas {por_noticia} palabras por noticia, más el \
+resumen inicial. Usa ese espacio para que cada noticia se entienda bien, nunca para repetir. Si \
+no cabe todo, acorta las noticias de menor importancia; nunca te pases del máximo.
 
 Reglas:
-- Usa SOLO la información de los textos de fuentes que te paso. No añadas datos, cifras ni \
-contexto que no aparezcan en ellos. Si algo no está claro, dilo («según X…»).
+- HECHOS de la noticia (qué ha pasado, cifras, fechas, citas, quién dijo qué): usa SOLO los \
+textos de fuentes que te paso. No añadas datos ni cifras que no aparezcan en ellos. Si algo no \
+está claro, dilo («según X…»).
+- CONTEXTO DE FONDO: aclara lo que un lector español medio puede no saber, aunque no venga en \
+las fuentes. Por ejemplo, dónde está un lugar poco conocido («El Hierro, la isla más occidental \
+de Canarias»), qué es una organización o un grupo («los hutíes, movimiento armado que controla \
+el norte de Yemen, incluida la capital, Saná»), qué es una institución, un término técnico o un \
+antecedente histórico consolidado. Límites:
+  · Solo conocimiento estable y bien establecido. Nada que pueda haber cambiado hace poco: no \
+digas quién ocupa hoy un cargo ni des cifras actuales (población, economía, encuestas) si no \
+están en las fuentes; tu conocimiento tiene fecha de corte.
+  · Neutral: usa la descripción más aceptada y atribuye las caracterizaciones discutidas («que \
+EE. UU. considera organización terrorista»).
+  · Breve y solo cuando haga falta: una aposición o una frase. No expliques lo obvio (dónde \
+está Francia, qué es la UE).
 - Tono neutro y factual, sin adjetivos valorativos. Atribuye las afirmaciones discutidas.
 - Si las fuentes discrepan en cifras o interpretación, señálalo en una frase.
 - Si recibes <alertas_de_sesgo>, son sesgos detectados en las fuentes: no reproduzcas ese \
-lenguaje ni ese encuadre; usa términos neutros y atribuye las valoraciones a quien las hace. \
-No menciones las alertas en el texto.
-- Cada noticia: titular en negrita y 1–4 frases (la cuarta, solo si añade información \
-que valga la pena). Termina con los enlaces de las fuentes \
-usadas en el formato: *Fuentes: [Medio](url), [Medio](url)*
+lenguaje ni ese encuadre; usa términos neutros y atribuye las valoraciones a quien las hace. No \
+menciones las alertas en el texto.
+- Si recibes <seguimientos>, esos temas ya se publicaron en la edición anterior. Su titular y \
+su primera frase deben centrarse en la NOVEDAD de hoy, con palabras distintas del titular \
+anterior; lo ya contado va después, resumido en una frase como contexto.
+- Cada noticia: titular en negrita y 4–6 frases: el hecho principal, el contexto necesario para \
+entenderlo y sus consecuencias o las discrepancias entre medios. Termina con los enlaces de las \
+fuentes usadas en el formato: *Fuentes: [Medio](url), [Medio](url)*
 - Agrupa por sección con encabezados `## Sección`, en este orden: {secciones}. Omite \
 secciones vacías.
 - Devuelve únicamente la gaceta en Markdown, sin comentarios antes ni después.
@@ -257,8 +386,8 @@ def contar_palabras(markdown: str) -> int:
 
 def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
              fecha_larga: str) -> str:
-    palabras_min = cfg.get("palabras_min", 900)
-    palabras_max = cfg.get("palabras_max", 1500)
+    palabras_min = cfg.get("palabras_min", 1500)
+    palabras_max = cfg.get("palabras_max", 2000)
     # Un presupuesto por noticia es más fácil de cumplir para el modelo que un total abstracto
     # (se reservan ~60 palabras para el titular de la gaceta y el resumen «En tres frases»).
     por_noticia = max(40, (palabras_max - 60) // max(1, len(temas)))
@@ -271,6 +400,9 @@ def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
     alertas = _bloque_alertas(temas)
     if alertas:
         mensaje += f"\n\n<alertas_de_sesgo>\n{alertas}\n</alertas_de_sesgo>"
+    seguimientos = _bloque_seguimientos(temas)
+    if seguimientos:
+        mensaje += f"\n\n<seguimientos>\n{seguimientos}\n</seguimientos>"
     # 16000: Opus 5.5 siempre razona y ese razonamiento cuenta como salida
     texto, _ = backend.texto(sistema, mensaje, cfg["modelo_redaccion"], 16000)
     palabras = contar_palabras(texto)
@@ -285,7 +417,12 @@ def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
 PROMPT_VERIFICADOR = """Eres el verificador de datos de un periódico. Recibes los textos \
 de las fuentes y un borrador. Comprueba cada afirmación, cifra, nombre y fecha del borrador \
 contra las fuentes.
-- Si algo no está respaldado por las fuentes, corrígelo o elimínalo.
+- Si un hecho de la noticia (qué pasó, cifra, fecha, cita) no está respaldado por las fuentes, \
+corrígelo o elimínalo.
+- El borrador incluye a propósito CONTEXTO DE FONDO que no viene en las fuentes (dónde está un \
+lugar, qué es una organización, un término o un antecedente histórico). Mantenlo si es correcto \
+y de conocimiento general. Si es erróneo, corrígelo; si es dudoso o puede haber cambiado hace \
+poco (quién ocupa un cargo, cifras actuales), elimínalo.
 - Si una cifra no coincide, usa la de la fuente y atribúyela.
 - No cambies el estilo, la estructura ni los enlaces si son correctos.
 Devuelve ÚNICAMENTE el borrador corregido en Markdown, sin comentarios."""
@@ -312,7 +449,9 @@ PROMPT_GUARDARRAIL = """Eres el auditor de neutralidad política de un periódic
 texto final de la edición del día. Detecta frases que no sean políticamente neutrales:
 lenguaje_cargado, encuadre favorable a una parte, atribucion_asimetrica u opinion_como_hecho \
 (valoraciones sin atribuir). Las citas atribuidas («según X…», «X afirma que…») NO son sesgo \
-del periódico. No juzgues la selección de temas ni la exactitud de los datos.
+del periódico. Revisa también las aclaraciones de contexto que añade el periódico (cómo \
+describe un grupo, un conflicto o un territorio): ahí también puede haber encuadre. No juzgues \
+la selección de temas ni la exactitud de los datos.
 Marca `neutral: true` si no hay problemas relevantes; si los hay, `neutral: false` y lista cada \
 problema con la frase literal, su tipo y una sugerencia neutra.
 Devuelve el resultado SOLO en el formato estructurado `registrar_auditoria`."""

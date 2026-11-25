@@ -4,7 +4,7 @@ Contexto para Claude Code. Léelo antes de tocar nada.
 
 ## Qué es
 Agente de IA en Python que cada mañana lee ~60 medios gratuitos (RSS), elige los temas más
-importantes del día, detecta el sesgo político de las fuentes y envía un resumen en español (~5–7 min de lectura, 900–1500 palabras; cada noticia se alarga solo si las fuentes aportan información nueva) por
+importantes del día, detecta el sesgo político de las fuentes y envía un resumen en español (~9 min de lectura, 1500–2000 palabras; cada noticia explica el contexto que un lector general puede no conocer) por
 email/Telegram. Se ejecuta a diario en GitHub Actions y guarda cada edición en `archivo/`.
 
 **El autor (Hodei) está aprendiendo a construir agentes.** Cuando hagas cambios, explica
@@ -24,7 +24,7 @@ python -m gaceta --franja 7-10            # solo actúa entre 7 y 10 h de Madrid
 
 ## Arquitectura (pipeline secuencial de agentes)
 ```
-recolector → dedup → editor jefe (LLM) → elegir_articulos → extractor → analista de sesgo (LLM)
+recolector → dedup → editor jefe (LLM) → archivista (LLM) → elegir_articulos → extractor → analista de sesgo (LLM)
   → redactor (LLM) → verificador (LLM) → guardarraíl de neutralidad (LLM) → entrega
 ```
 Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `claude -p`, o `api` = SDK).
@@ -36,7 +36,7 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 | `gaceta/modelos.py` | Dataclasses `Articulo`, `Tema` y `AlertaSesgo` — el contrato de datos entre etapas | No |
 | `gaceta/recolector.py` | Descarga RSS en paralelo (con reintentos y backoff), fuente `tipo: guardian_api` (API oficial con texto completo), filtra por `ventana_horas`, limpia HTML | No |
 | `gaceta/dedup.py` | Quita URLs repetidas y titulares casi iguales (Jaccard ≥ 0,8); renumera ids 0..n | No |
-| `gaceta/agentes.py` | `seleccionar_temas`, `elegir_articulos`, `construir_dossier`, `analizar_sesgo`, `redactar`, `verificar`, `auditar_neutralidad` + prompts y schemas | Sí |
+| `gaceta/agentes.py` | `seleccionar_temas`, `filtrar_repetidos` (archivista), `elegir_articulos`, `construir_dossier`, `analizar_sesgo`, `redactar`, `verificar`, `auditar_neutralidad` + prompts y schemas | Sí |
 | `gaceta/extractor.py` | Texto completo con trafilatura, recortado a `palabras_por_articulo`; fallback al resumen RSS; se salta artículos que ya traen `texto` | No |
 | `gaceta/entrega.py` | Markdown→HTML con CSS de periódico, guardar en `archivo/` (+ `.sesgo.json`), email SMTP_SSL, Telegram troceado | No |
 | `config.yaml` | Fuentes, secciones, modelos, tamaños, canales de entrega | — |
@@ -61,14 +61,28 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   la respuesta viene incompleta o devuelve < 60 % de la longitud del borrador.
 - **Una fuente caída nunca tumba la gaceta**: las descargas devuelven el error en vez de lanzarlo y
   al final se añade una nota con las fuentes no disponibles.
-- **El redactor solo usa el dossier** (anti-alucinación). Mantén esa regla en `PROMPT_REDACTOR`.
+- **Hechos solo del dossier; contexto de fondo, sí** (anti-alucinación, acordado con Hodei el 25/11/2026).
+  Los *hechos* de la noticia (qué pasó, cifras, fechas, citas) salen SOLO del dossier. El *contexto
+  de fondo* (dónde está un lugar, qué es un grupo u organización, un término, un antecedente
+  histórico consolidado) puede venir del conocimiento del modelo, con tres límites: nada que haya
+  podido cambiar hace poco (cargos actuales, cifras del día), descripción neutral y atribuida, y
+  breve. El verificador conserva ese contexto si es correcto y el guardarraíl también lo audita.
+  Mantén la distinción en `PROMPT_REDACTOR` y `PROMPT_VERIFICADOR` (el test lo comprueba).
+- **Archivista = agente aparte, no una regla más del editor jefe** (memoria entre días, 25/11/2026).
+  El editor ya maneja ~1000 titulares y la instrucción «compara con ayer» se perdía (repitió
+  Huang/Nvidia y la COP31). El editor elige `num_temas + temas_reserva`; el archivista lee la
+  última edición de `archivo/` (≤ `memoria_dias`) y marca cada candidato como nuevo,
+  actualización o repetido. Los repetidos salen y entran los de reserva; las actualizaciones
+  llegan al redactor en `<seguimientos>` para titular por la novedad. Reacciones, análisis o
+  bolsa sobre un hecho ya contado = repetido; en caso de duda, repetido. Si falla o no hay
+  edición anterior, la gaceta sigue sin filtrar. `entrega.edicion_anterior()` busca el archivo.
 - **Diversidad de fuentes**: `elegir_articulos` toma artículos de medios distintos por tema. Las fuentes
   mezclan a propósito líneas editoriales (izquierda–derecha) y países, con el País Vasco incluido.
   **Sin medios con sede en Oriente Medio** (decisión de Hodei: no reintroducir Al Jazeera, etc.).
 - **Reintentos con backoff en la descarga de feeds** (`reintentos_feed`): hay servidores intermitentes.
 - **The Guardian solo por su API oficial** (`GUARDIAN_API_KEY`). La clave nunca debe aparecer en los logs:
   `descargar_feed` la tapa en los mensajes de error.
-- **Modelos**: Haiku para tareas mecánicas (selección, verificación), Sonnet para el sesgo
+- **Modelos**: Haiku para tareas mecánicas (selección, archivista, verificación), Sonnet para el sesgo
   (analista y guardarraíl), Opus para redactar.
   IDs válidos: `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`.
 - **`fecha_larga()` es manual** (listas de días/meses) a propósito: no depender del locale del servidor.
@@ -92,7 +106,7 @@ El disparo manual (`workflow_dispatch`) usa `--forzar`.
 ## Tests y coste
 - **Ejecuta `python tests/test_offline.py` después de cualquier cambio en `gaceta/`.**
 - Los tests **nunca** llaman a internet ni a la API real; usa `mock.patch` y `BackendFalso`.
-  Si añades una etapa o una llamada al LLM, amplía el test (p. ej. el assert de nº de llamadas, hoy 5).
+  Si añades una etapa o una llamada al LLM, amplía el test (p. ej. el assert de nº de llamadas del flujo completo, hoy 5; el archivista tiene su propio test, `test_archivista`).
 - Cada ejecución real gasta ~130k tokens: con `backend: suscripcion` consume límites del plan Pro de
   Hodei; con `api`, dinero. Para probar recolección usa `--solo-recoger`;
   no lances ejecuciones completas en bucle sin avisar a Hodei.
@@ -110,8 +124,6 @@ El disparo manual (`workflow_dispatch`) usa `--forzar`.
 - `requirements.txt` si añades dependencias (evita dependencias pesadas sin necesidad).
 
 ## Ideas pendientes (roadmap)
-- Memoria entre días: pasar al editor los titulares de ayer (`archivo/`) para priorizar novedades
-  y marcar «seguimiento».
 - Herramienta `buscar_mas(tema)` para el redactor cuando un tema tenga una sola fuente.
 - Agente juez que puntúe cada edición (cobertura, neutralidad, errores) y guarde métricas
   (puede partir de los `archivo/*.sesgo.json`).
@@ -128,7 +140,7 @@ El disparo manual (`workflow_dispatch`) usa `--forzar`.
      (~3 MB/día ≈ 1 GB/año en git).
   4. Parámetros en `config.yaml` (activar, voz, velocidad), `requirements.txt`, test offline
      con mocks y README.
-  - Referencia: la edición de hasta ~1.450 palabras da ~9–10 min de audio.
+  - Referencia: la edición de ~2.000 palabras da ~13–14 min de audio.
   - WhatsApp descartado: solo es automatizable con la API oficial de Meta (cuenta de desarrollador,
     plantillas aprobadas); las librerías no oficiales arriesgan el bloqueo del número. Hodei puede
     reenviar el audio de Telegram a WhatsApp a mano.

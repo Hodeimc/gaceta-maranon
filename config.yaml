@@ -25,12 +25,17 @@ modelo_sesgo: "claude-sonnet-5-5"       # analista de sesgo y guardarraíl de ne
 verificar: true
 analizar_sesgo: true           # agente: detecta sesgo de las fuentes y avisa al redactor
 guardarrail_neutralidad: true  # guardarraíl: audita el texto final (solo avisa, no reescribe)
+# Archivista (memoria entre días): lee la edición anterior de archivo/ y descarta los temas ya
+# publicados sin novedad; los que tienen una actualización real pasan como «seguimiento».
+memoria: true
+modelo_memoria: "claude-haiku-5-5"  # comparar dos listas cortas: tarea mecánica
+memoria_dias: 3                # usa la última edición si tiene ≤ 3 días (por si un día falló)
+temas_reserva: 4               # el editor elige num_temas + 4 para cubrir los descartes
 
-num_temas: 12                  # temas que entran en la gaceta (~5–7 min de lectura)
-palabras_min: 900              # longitud mínima del texto (sin contar las líneas de fuentes).
-                               # No subirlo: obligaría al redactor a rellenar.
-palabras_max: 1500             # techo que el redactor reparte entre los temas (~120 palabras por
-                               # noticia). Solo lo usa si las fuentes aportan información nueva.
+num_temas: 12                  # temas que entran en la gaceta (~9 min de lectura)
+palabras_min: 1500             # longitud mínima del texto (sin contar las líneas de fuentes)
+palabras_max: 2000             # techo que el redactor reparte entre los temas (~160 palabras por
+                               # noticia): hecho + contexto de fondo para el lector general
 articulos_por_tema: 3          # cuántas fuentes distintas se leen a fondo por tema
 palabras_por_articulo: 600     # recorte del texto completo de cada artículo
 

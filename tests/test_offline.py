@@ -146,9 +146,22 @@ def test_flujo_completo(tmp_path):
         assert auditoria["neutral"] is False and len(auditoria["problemas"]) == 1
         assert len(backend.llamadas) == 5, "editor, analista, redactor, verificador, guardarraíl"
 
-        html = entrega.a_html(final, "t")
+        html = entrega.a_html(final + "\n\n---\n*Fuentes no disponibles hoy: Medio Caído.*", "t",
+                              CFG.get("secciones"), medios=3)
         ruta = entrega.guardar(final, html, tmp_path, "2026-11-23")
-        assert ruta.exists() and "<h2>Internacional</h2>" in ruta.read_text(encoding="utf-8")
+        pagina = ruta.read_text(encoding="utf-8")
+        assert ruta.exists() and ">Internacional</span>" in pagina, "sección maquetada"
+        assert "<h3>Terremoto en Japón</h3>" in pagina, "titular de la noticia"
+        assert '<a href="https://a.test/2">Medio A</a>' in pagina, "fuentes como enlaces"
+        assert "1 noticias" in pagina and "3 medios consultados" in pagina, "datos de cabecera"
+        assert 'class="pie"><p><em>Fuentes no disponibles' in pagina, "nota de fuentes al pie"
+        assert "fonts.googleapis.com/css2?family=Literata" in pagina, "carga la letra de lectura"
+        assert "Literata,Georgia" in pagina, "con Georgia de reserva (Gmail no carga fuentes web)"
+        # el contexto de fondo está permitido en el redactor y protegido en el verificador
+        assert "CONTEXTO DE FONDO" in agentes.PROMPT_REDACTOR
+        assert "CONTEXTO DE FONDO" in agentes.PROMPT_VERIFICADOR
+        # un bloque que no sigue el formato se pinta como Markdown normal, sin romper nada
+        assert "<p>Párrafo suelto</p>" in entrega.a_html("Párrafo suelto", "t")
         informe = json.loads(entrega.guardar_sesgo(temas, auditoria, tmp_path, "2026-11-23")
                              .read_text(encoding="utf-8"))
         assert informe["alertas"][0]["titulo_tema"] == "Terremoto en Japón"
@@ -242,6 +255,68 @@ def test_longitud_redactor():
     assert "unas 70 palabras por noticia" in backend.sistema  # (760 - 60) // 10
 
 
+def test_archivista(tmp_path):
+    """Memoria entre días: busca la edición anterior, descarta repetidos, marca seguimientos y
+    rellena con los temas de reserva hasta num_temas."""
+    from gaceta.modelos import Articulo
+
+    # 1) edicion_anterior: la más reciente ANTES de hoy y no más vieja que max_dias
+    (tmp_path / "2026-11-20.md").write_text("vieja", encoding="utf-8")
+    (tmp_path / "2026-11-24.md").write_text("# Ayer\n**Huang vuelve a Nvidia**. Texto.\n"
+                                            "*Fuentes: [A](https://a.test/x)*", encoding="utf-8")
+    (tmp_path / "2026-11-25.md").write_text("hoy", encoding="utf-8")
+    assert entrega.edicion_anterior(tmp_path, "2026-11-25", 3)[0] == "2026-11-24"
+    assert entrega.edicion_anterior(tmp_path, "2026-11-28", 3)[0] == "2026-11-25", "3 días: vale"
+    assert entrega.edicion_anterior(tmp_path, "2026-11-29", 3) is None, "4 días: demasiado antigua"
+    anterior = entrega.edicion_anterior(tmp_path, "2026-11-25", 3)
+
+    # 2) filtrar_repetidos con un LLM simulado
+    articulos = [Articulo(i, "Medio A", "X", f"Titular {i}", "Resumen", f"https://a.test/{i}", None)
+                 for i in range(4)]
+    temas = [Tema("Huang y el Congreso", "Economía", 5, [0]),
+             Tema("COP31 sin acuerdo", "Clima y medio ambiente", 4, [1]),
+             Tema("Dron en Polonia", "Internacional", 4, [2]),
+             Tema("Reserva", "Internacional", 2, [3])]
+
+    class BackendMemoria:
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            assert nombre == "registrar_memoria" and schema is agentes.SCHEMA_MEMORIA
+            self.mensaje = mensaje
+            vacio = {"novedad": "", "titular_previo": ""}
+            return {"veredictos": [
+                {"tema": 1, "estado": "repetido", **vacio},
+                {"tema": 2, "estado": "inventado", **vacio},        # estado inválido → nuevo
+                {"tema": 3, "estado": "actualizacion", "novedad": "Polonia protesta ante Moscú",
+                 "titular_previo": "Un dron ruso entra en Polonia"},
+                {"tema": 99, "estado": "repetido", **vacio},        # tema inexistente → ignorado
+            ]}
+
+    backend = BackendMemoria()
+    quedan = agentes.filtrar_repetidos(backend, temas, articulos, anterior, {**CFG, "num_temas": 3})
+    assert "Huang vuelve a Nvidia" in backend.mensaje, "recibe la edición anterior"
+    assert "*Fuentes" not in backend.mensaje, "sin líneas de fuentes (ahorra tokens)"
+    assert [t.titulo for t in quedan] == ["COP31 sin acuerdo", "Dron en Polonia", "Reserva"], \
+        "descarta el repetido y entra el tema de reserva"
+    assert quedan[1].seguimiento == "Polonia protesta ante Moscú"
+
+    # el redactor recibe los seguimientos con el titular anterior
+    class BackendEco:
+        def texto(self, sistema, mensaje, modelo, max_tokens):
+            self.mensaje = mensaje
+            return "texto", True
+    eco = BackendEco()
+    agentes.redactar(eco, quedan, "dossier", CFG, datetime(2026, 11, 25), "miércoles")
+    assert "<seguimientos>" in eco.mensaje and "Un dron ruso entra en Polonia" in eco.mensaje
+
+    # sin edición anterior o si el agente falla: no se filtra nada (la gaceta sigue)
+    assert len(agentes.filtrar_repetidos(backend, temas, articulos, None, {**CFG, "num_temas": 3})) == 3
+
+    class BackendRoto:
+        def estructurado(self, *a, **k):
+            raise llm.ErrorLLM("límite agotado")
+    assert len(agentes.filtrar_repetidos(BackendRoto(), temas, articulos, anterior, CFG)) == 4
+
+
 def test_backend_suscripcion():
     """Comprueba cómo se invoca `claude -p` sin ejecutarlo de verdad."""
     capturado = {}
@@ -253,7 +328,8 @@ def test_backend_suscripcion():
         return SimpleNamespace(stdout=json.dumps(salida), stderr="", returncode=0)
 
     backend = llm.BackendSuscripcion(timeout=5)
-    with mock.patch("gaceta.llm.subprocess.run", falso_run):
+    with mock.patch("gaceta.llm.subprocess.run", falso_run), \
+         mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "sk-falsa"}):
         datos = backend.estructurado("sistema", "DOSSIER LARGO", "claude-sonnet-5-5",
                                      agentes.SCHEMA_AUDITORIA, "registrar_auditoria")
     assert datos == {"neutral": True, "problemas": []}
@@ -262,6 +338,7 @@ def test_backend_suscripcion():
     assert "DOSSIER LARGO" not in args
     assert args[args.index("--model") + 1] == "claude-sonnet-5-5"
     assert args[args.index("--tools") + 1] == "", "sin herramientas"
+    assert "ANTHROPIC_API_KEY" not in capturado["env"], "siempre por el plan Pro, nunca por la API"
     assert json.loads(args[args.index("--json-schema") + 1]) == agentes.SCHEMA_AUDITORIA
     assert Path(capturado["cwd"]).resolve() != Path(__file__).resolve().parent.parent, \
         "cwd temporal: así no se carga el CLAUDE.md del repo"
@@ -287,5 +364,7 @@ if __name__ == "__main__":
     test_guardian_reintentos_y_cabeceras()
     test_fallos_no_tumban_la_gaceta()
     test_longitud_redactor()
+    with tempfile.TemporaryDirectory() as d:
+        test_archivista(Path(d))
     test_backend_suscripcion()
     print("OK")

@@ -34,3 +34,6 @@ class Tema:
     ids: list[int]
     articulos: list[Articulo] = field(default_factory=list)
     alertas: list[AlertaSesgo] = field(default_factory=list)
+    # Lo rellena el archivista si el tema ya salió en la edición anterior y hoy hay novedad
+    seguimiento: str = ""   # qué ha cambiado respecto a lo publicado
+    titular_previo: str = ""  # titular de la edición anterior (para no repetirlo)
