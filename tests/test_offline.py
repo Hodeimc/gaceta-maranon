@@ -162,6 +162,11 @@ def test_flujo_completo(tmp_path):
         # el contexto de fondo está permitido en el redactor y protegido en el verificador
         assert "CONTEXTO DE FONDO" in agentes.PROMPT_REDACTOR
         assert "CONTEXTO DE FONDO" in agentes.PROMPT_VERIFICADOR
+        # una noticia por asunto y discrepancias menores resueltas, no enumeradas al lector
+        assert "UN TEMA = UN ASUNTO" in agentes.PROMPT_EDITOR
+        assert "UNA NOTICIA = UN ASUNTO" in agentes.PROMPT_REDACTOR
+        assert "DISCREPANCIAS MENORES" in agentes.PROMPT_REDACTOR
+        assert "detalle menor" in agentes.PROMPT_VERIFICADOR
         # un bloque que no sigue el formato se pinta como Markdown normal, sin romper nada
         assert "<p>Párrafo suelto</p>" in entrega.a_html("Párrafo suelto", "t")
         informe = json.loads(entrega.guardar_sesgo(temas, auditoria, tmp_path, "2026-11-23")

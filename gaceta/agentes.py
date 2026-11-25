@@ -22,7 +22,9 @@ para un lector español informado. Hoy es {fecha}.
 
 Recibes una lista de titulares de las últimas horas, de medios de varios países. \
 Tu trabajo:
-1. Agrupa los titulares que tratan el MISMO acontecimiento.
+1. Agrupa los titulares que tratan el MISMO acontecimiento. UN TEMA = UN ASUNTO: no juntes \
+hechos distintos aunque estén relacionados (p. ej. un ataque y un debate político en otro país \
+sobre ese conflicto son dos temas; elige el más importante o ponlos por separado).
 2. Elige los {n} temas más relevantes según: impacto real en mucha gente, novedad \
 (hechos nuevos, no seguimientos sin cambios), relevancia para Europa/España \
 (incluido el País Vasco) y \
@@ -613,7 +615,18 @@ aclaración de contexto (quién es quién, qué es una empresa, un grupo o una i
 dónde viene el asunto o por qué importa). Sé conciso: una aposición o una frase. No expliques \
 lo obvio (dónde está Francia, qué es la UE).
 - Tono neutro y factual, sin adjetivos valorativos. Atribuye las afirmaciones discutidas.
-- Si las fuentes discrepan en cifras o interpretación, señálalo en una frase.
+- UNA NOTICIA = UN ASUNTO. Si los textos de un tema mezclan hechos distintos, cuenta solo el \
+principal; los demás, como mucho, en una frase de contexto. Nunca encadenes dos o tres noticias \
+en una.
+- DISCREPANCIAS MENORES entre fuentes (una fecha, una hora, una cifra parecida, un nombre mal \
+escrito): NO las enseñes al lector ni enumeres qué medio dice qué. Da el dato más fiable: el de \
+la fuente oficial o primaria citada, el que repite la mayoría de fuentes independientes o el \
+más reciente y detallado. Si no hay forma de decidir, usa una fórmula prudente («en enero», \
+«más de 300») que sea cierta para todas. Nunca escribas «las fuentes difieren», «18 o 19» ni \
+«las fuentes informan»: atribuye a quien lo dice o da el dato sin más.
+- DISCREPANCIAS IMPORTANTES (cambian la lectura de la noticia: cifras de víctimas muy \
+distintas, versiones opuestas de quién hizo qué): menciónalas en una sola frase, atribuidas a \
+las partes o a las fuentes oficiales, no a una lista de medios.
 - Si recibes <alertas_de_sesgo>, son sesgos detectados en las fuentes: no reproduzcas ese \
 lenguaje ni ese encuadre; usa términos neutros y atribuye las valoraciones a quien las hace. No \
 menciones las alertas en el texto.
@@ -626,7 +639,7 @@ totalmente distinto, y entonces solo la novedad. Si no, elige para el resumen ot
 su primera frase deben centrarse en la NOVEDAD de hoy, con palabras distintas del titular \
 anterior; lo ya contado va después, resumido en una frase como contexto.
 - Cada noticia: titular en negrita y 4–6 frases: el hecho principal, el contexto necesario para \
-entenderlo y sus consecuencias o las discrepancias entre medios. Termina con los enlaces de las \
+entenderlo y sus consecuencias. Termina con los enlaces de las \
 fuentes usadas en el formato: *Fuentes: [Medio](url), [Medio](url)*
 - Los temas marcados «BREVE» en el dossier son noticias locales cortas: titular en negrita y \
 2–3 frases (unas {palabras_breve} palabras), una de ellas de contexto (quién es la persona, qué \
@@ -716,6 +729,11 @@ lugar, qué es una organización, un término o un antecedente histórico). Mant
 y de conocimiento general. Si es erróneo, corrígelo; si es dudoso o puede haber cambiado hace \
 poco (quién ocupa un cargo, cifras actuales), elimínalo.
 - Si una cifra no coincide, usa la de la fuente y atribúyela.
+- Si el borrador enumera qué medio dice qué sobre un detalle menor (una fecha, una cifra \
+parecida), sustitúyelo por el dato más fiable de las fuentes (oficial o primaria, o el que da \
+la mayoría) o por una fórmula prudente cierta para todas (si el día de una fecha pasada no es \
+seguro, deja solo el mes). Quita coletillas como «las fuentes difieren». Las discrepancias \
+importantes se quedan.
 - COHERENCIA INTERNA: el resumen «En tres frases» y los titulares no pueden contradecir el \
 cuerpo de las noticias (fechas, días de la semana, cifras, orden de los hechos, quién hizo \
 qué). Si lo hacen, corrige el resumen o el titular para que coincidan con el cuerpo, que es lo \

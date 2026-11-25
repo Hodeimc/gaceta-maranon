@@ -85,6 +85,12 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   los titulares (solo el titular, sin resumen, para no pagar ~70k tokens) y archivista. Sus
   palabras van FUERA de `palabras_max`: no quitan sitio a las demás. Comparte mecánica con las
   breves (`_seleccionar_extra`).
+- **Una noticia = un asunto; discrepancias menores resueltas** (25/11/2026, a raíz del juez).
+  El editor no junta hechos distintos en un tema y el redactor no encadena varias noticias en
+  una. Si las fuentes discrepan en un detalle menor (fecha, cifra parecida), se da el dato más
+  fiable (oficial/primaria, mayoría, más reciente) o una fórmula prudente, sin enumerar medios;
+  solo las discrepancias que cambian la lectura se mencionan, en una frase. El verificador lo
+  vigila también.
 - **Contexto siempre**: toda noticia, breves incluidas (2–3 frases, `breves.palabras`), lleva al
   menos una aclaración de contexto.
 - **Resumen y titulares: repetir está ESTRICTAMENTE prohibido** (regla de Hodei, 25/11/2026).
