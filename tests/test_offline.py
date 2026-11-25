@@ -155,8 +155,10 @@ def test_flujo_completo(tmp_path):
         assert '<a href="https://a.test/2">Medio A</a>' in pagina, "fuentes como enlaces"
         assert "1 noticias" in pagina and "3 medios consultados" in pagina, "datos de cabecera"
         assert 'class="pie"><p><em>Fuentes no disponibles' in pagina, "nota de fuentes al pie"
-        assert "fonts.googleapis.com/css2?family=Literata" in pagina, "carga la letra de lectura"
-        assert "Literata,Georgia" in pagina, "con Georgia de reserva (Gmail no carga fuentes web)"
+        assert "family=Atkinson+Hyperlegible+Next" in pagina, "carga la letra de lectura"
+        assert "'Atkinson Hyperlegible Next',Verdana" in pagina, \
+            "con Verdana de reserva (Gmail no carga fuentes web)"
+        assert "Helvetica" not in pagina and "Georgia" not in pagina, "una sola familia"
         # el contexto de fondo está permitido en el redactor y protegido en el verificador
         assert "CONTEXTO DE FONDO" in agentes.PROMPT_REDACTOR
         assert "CONTEXTO DE FONDO" in agentes.PROMPT_VERIFICADOR
@@ -323,6 +325,40 @@ def test_archivista(tmp_path):
         def estructurado(self, *a, **k):
             raise llm.ErrorLLM("límite agotado")
     assert agentes.filtrar_repetidos(BackendRoto(), temas, articulos, anterior, CFG) == (temas, [])
+
+
+def test_tope_por_zona():
+    """El editor etiqueta la zona; el código deja como mucho 3 por zona (salvo España)."""
+    def t(titulo, zona, imp):
+        return Tema(titulo, "Internacional", imp, [0], zona=zona)
+    temas = [t("Irán 1", "Oriente Próximo", 5), t("Ucrania 1", "Europa", 5),
+             t("Gaza", "Oriente Próximo", 5), t("Yemen", "Oriente Próximo", 4),
+             t("Líbano", "Oriente Próximo", 4),                      # 4.º de la zona: fuera
+             t("Elecciones", "España", 4), t("Permisos", "España", 4),
+             t("Hierro", "España", 3), t("Autónomos", "España", 3),  # España sin tope
+             t("Sin zona", "", 3), t("Kenia", "África", 2)]
+    quedan = agentes.limitar_por_zona(temas, 3, ["España"])
+    assert "Líbano" not in [x.titulo for x in quedan]
+    assert [x.titulo for x in quedan if x.zona == "España"] == ["Elecciones", "Permisos", "Hierro",
+                                                                 "Autónomos"]
+    assert "Sin zona" in [x.titulo for x in quedan] and "Kenia" in [x.titulo for x in quedan]
+
+    # integrado en el editor jefe: la reserva entra en lugar del tema que se pasa del tope
+    from gaceta.modelos import Articulo
+    articulos = [Articulo(i, "M", "X", f"T{i}", "R", f"https://{i}.test", None) for i in range(5)]
+
+    class BackendEditor:
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            assert "Oriente Próximo" in sistema and "como mucho 2" in sistema
+            z = "Oriente Próximo"
+            return {"temas": [{"titulo": f"OP{i}", "seccion": "Internacional", "zona": z,
+                               "importancia": 5, "ids": [i]} for i in range(3)] +
+                    [{"titulo": "Asia", "seccion": "Internacional", "zona": "Asia y Pacífico",
+                      "importancia": 2, "ids": [4]}]}
+
+    cfg = {**CFG, "num_temas": 3, "max_temas_por_zona": 2}
+    elegidos = agentes.seleccionar_temas(BackendEditor(), articulos, cfg, datetime(2026, 11, 25))
+    assert [x.titulo for x in elegidos] == ["OP0", "OP1", "Asia"]
 
 
 def test_breves_euskadi():
@@ -590,6 +626,7 @@ if __name__ == "__main__":
     test_longitud_redactor()
     with tempfile.TemporaryDirectory() as d:
         test_archivista(Path(d))
+    test_tope_por_zona()
     test_breves_euskadi()
     with tempfile.TemporaryDirectory() as d:
         test_juez(Path(d))

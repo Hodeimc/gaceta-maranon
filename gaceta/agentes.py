@@ -30,6 +30,11 @@ diversidad geográfica y temática. Descarta deportes, famosos, sucesos aislados
 opinión y contenido promocional salvo que sean de enorme trascendencia.
 3. Prefiere temas cubiertos por varias fuentes distintas.
 4. Asigna cada tema a una de estas secciones: {secciones}.
+5. Asigna a cada tema la zona geográfica del hecho, una de: {zonas}. Una noticia sobre un \
+país va en la zona de ese país aunque la publique un medio extranjero (p. ej. un ciudadano \
+de EE. UU. que se muda a España: América del Norte). Rusia y Ucrania cuentan como Europa; \
+Irán, Israel, Gaza, Yemen y el Golfo, como Oriente Próximo. Busca variedad: como mucho {max_zona} \
+temas de la misma zona (salvo {sin_tope}).
 
 Devuelve el resultado SOLO en el formato estructurado `registrar_seleccion`."""
 
@@ -45,13 +50,15 @@ SCHEMA_SELECCION = {
                 "properties": {
                     "titulo": {"type": "string", "description": "Titular neutro en español"},
                     "seccion": {"type": "string"},
+                    "zona": {"type": "string",
+                             "description": "Zona geográfica del hecho (de la lista del prompt)"},
                     "importancia": {"type": "integer", "minimum": 1, "maximum": 5},
                     "ids": {
                         "type": "array", "items": {"type": "integer"},
                         "description": "ids de TODOS los titulares sobre este tema",
                     },
                 },
-                "required": ["titulo", "seccion", "importancia", "ids"],
+                "required": ["titulo", "seccion", "zona", "importancia", "ids"],
                 "additionalProperties": False,
             },
         }
@@ -65,6 +72,27 @@ def _lista_titulares(articulos: list[Articulo]) -> str:
     return "\n".join(
         f"[{a.id}] ({a.fuente}) {a.titulo} — {a.resumen[:200]}" for a in articulos
     )
+
+
+ZONAS_POR_DEFECTO = ["España", "Europa", "Oriente Próximo", "América del Norte",
+                     "América Latina", "África", "Asia y Pacífico", "Global"]
+
+
+def limitar_por_zona(temas: list[Tema], maximo: int, sin_tope: list[str]) -> list[Tema]:
+    """Como mucho `maximo` temas por zona geográfica, quedándose con los más importantes
+    (`temas` ya viene ordenado). El editor etiqueta la zona; el código hace cumplir el tope,
+    porque una regla dentro de un prompt con ~700 titulares no siempre se respeta.
+    Los temas sin zona no cuentan (mejor dejar pasar uno que perderlo)."""
+    cuenta: dict[str, int] = {}
+    quedan = []
+    for t in temas:
+        if t.zona and t.zona not in sin_tope:
+            if cuenta.get(t.zona, 0) >= maximo:
+                log.info("  Tope por zona (%s, máx. %d): fuera «%s»", t.zona, maximo, t.titulo)
+                continue
+            cuenta[t.zona] = cuenta.get(t.zona, 0) + 1
+        quedan.append(t)
+    return quedan
 
 
 def _secciones_portada(cfg: dict) -> list[str]:
@@ -93,7 +121,11 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
     sistema = PROMPT_EDITOR.format(
         nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), n=n,
         secciones=", ".join(_secciones_portada(cfg)),
+        zonas=", ".join(cfg.get("zonas", ZONAS_POR_DEFECTO)),
+        max_zona=cfg.get("max_temas_por_zona", 3),
+        sin_tope=", ".join(cfg.get("zonas_sin_tope", ["España"])) or "ninguna",
     )
+
     def pedir(lista: list[Articulo]) -> dict | None:
         return backend.estructurado(sistema, _lista_titulares(lista), cfg["modelo_seleccion"],
                                     SCHEMA_SELECCION, "registrar_seleccion")
@@ -118,9 +150,12 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
         ids = [i for i in t["ids"] if i in por_id]  # validar: fuera ids inventados
         if not ids:
             continue
-        temas.append(Tema(t["titulo"], t["seccion"], t["importancia"], ids))
+        temas.append(Tema(t["titulo"], t["seccion"], t["importancia"], ids,
+                          zona=str(t.get("zona", "")).strip()))
     temas.sort(key=lambda t: -t.importancia)
     log.info("Editor jefe: %d temas seleccionados", len(temas))
+    temas = limitar_por_zona(temas, cfg.get("max_temas_por_zona", 3),
+                             cfg.get("zonas_sin_tope", ["España"]))
     return temas[:n]
 
 
@@ -251,7 +286,7 @@ infraestructuras, medio ambiente. Descarta deportes, sucesos menores, agenda cul
 necrológicas, opinión y noticias nacionales o internacionales que no tengan un ángulo local.
 Agrupa los titulares que tratan el mismo hecho. No elijas nada de lo que ya va en portada:
 {portada}
-Usa la sección «{seccion}» en todos. Devuelve el resultado SOLO en el formato estructurado \
+Usa la sección «{seccion}» y la zona «España» en todos. Devuelve el resultado SOLO en el formato estructurado \
 `registrar_seleccion`."""
 
 

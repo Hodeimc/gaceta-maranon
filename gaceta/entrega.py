@@ -19,42 +19,44 @@ log = logging.getLogger(__name__)
 
 # ─────────────── Maquetación HTML (archivo/ y email) ───────────────
 # CSS pensado para clientes de correo: sin grid/flex, solo selectores de clase (Gmail descarta
-# el <style> entero si encuentra algo que no entiende). La letra es Literata (Google Fonts),
-# diseñada para leer en pantalla: la cargan Apple Mail y los navegadores; Gmail no carga fuentes
-# web y cae a Georgia. El modo oscuro lo respetan Apple Mail y los navegadores; Gmail lo ignora.
-FUENTE_WEB = ("https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@"
-              "0,7..72,400;0,7..72,700;1,7..72,400&display=swap")
-SERIF = "Literata,Georgia,'Times New Roman',serif"
+# el <style> entero si encuentra algo que no entiende).
+# Letra: Atkinson Hyperlegible Next (Braille Institute), diseñada para que cada letra se distinga
+# a la primera (l/I/1, O/0, rn/m), con formas abiertas y ojo grande: leer cansa menos. Una sola
+# familia para todo. La cargan Apple Mail y los navegadores; Gmail no carga fuentes web y usa
+# Verdana, también pensada para pantalla. El modo oscuro: Apple Mail y navegadores; Gmail lo ignora.
+FUENTE_WEB = ("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:"
+              "ital,wght@0,400;0,700;1,400&display=swap")
+LETRA = "'Atkinson Hyperlegible Next',Verdana,'Segoe UI',Arial,sans-serif"
 CSS = """
 body{margin:0;padding:0;background:#efe9dc;color:#14120f;
-font-family:%SERIF%;font-size:18px;line-height:1.7}
+font-family:%LETRA%;font-size:18px;line-height:1.65}
 .hoja{max-width:680px;margin:0 auto;background:#fffdf8;padding:28px 32px 36px;
 border-left:1px solid #e2dccd;border-right:1px solid #e2dccd}
 .cabecera{text-align:center;border-bottom:4px double #1c1a17;padding-bottom:10px}
-.lema{font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.25em;
+.lema{font-family:%LETRA%;font-size:11px;letter-spacing:.25em;
 text-transform:uppercase;color:#8a1c1c;margin:0 0 6px}
-.cabecera h1{font-size:46px;line-height:1.05;margin:0;font-weight:normal;letter-spacing:-.01em}
-.franja{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#6b645a;
+.cabecera h1{font-size:44px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+.franja{font-family:%LETRA%;font-size:12px;color:#6b645a;
 border-top:1px solid #1c1a17;margin-top:12px;padding-top:7px;letter-spacing:.04em}
 .franja b{color:#1c1a17;text-transform:capitalize}
 .entradilla{margin:22px 0 8px;padding:16px 20px;background:#f4eddf;border-left:4px solid #8a1c1c}
-.entradilla .etiqueta{display:block;font-family:Helvetica,Arial,sans-serif;font-size:11px;
+.entradilla .etiqueta{display:block;font-family:%LETRA%;font-size:11px;
 font-weight:bold;letter-spacing:.18em;text-transform:uppercase;color:#8a1c1c;margin-bottom:6px}
 .entradilla p{margin:0;font-size:19px;line-height:1.6;font-style:italic}
 .seccion{margin:34px 0 4px;border-top:2px solid #1c1a17;padding-top:0}
-.seccion span{display:inline-block;font-family:Helvetica,Arial,sans-serif;font-size:12px;
+.seccion span{display:inline-block;font-family:%LETRA%;font-size:12px;
 font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:#fff;padding:5px 10px}
 .noticia{padding:16px 0 18px;border-bottom:1px dotted #c9c1b1}
 .noticia:last-child{border-bottom:0}
-.noticia h3{font-family:%SERIF%;font-size:22px;line-height:1.3;font-weight:700;margin:0 0 8px}
+.noticia h3{font-family:%LETRA%;font-size:22px;line-height:1.3;font-weight:700;margin:0 0 8px}
 .noticia p{margin:0 0 10px}
-.fuentes{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#6b645a;margin:0}
+.fuentes{font-family:%LETRA%;font-size:12px;color:#6b645a;margin:0}
 .fuentes .rotulo{letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
 .fuentes a{display:inline-block;color:#1c1a17;text-decoration:none;background:#f1ebde;
 border:1px solid #e0d8c7;border-radius:10px;padding:1px 8px;margin:2px 2px 2px 0}
 a{color:#8a1c1c}
 .pie{margin-top:30px;border-top:4px double #1c1a17;padding-top:10px;text-align:center;
-font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#6b645a;line-height:1.5}
+font-family:%LETRA%;font-size:12px;color:#6b645a;line-height:1.5}
 .pie p{margin:4px 0}
 @media (max-width:600px){.hoja{padding:20px 18px 28px}.cabecera h1{font-size:34px}
 .noticia h3{font-size:20px}}
@@ -64,7 +66,7 @@ body{background:#15130f;color:#e9e4da}.hoja{background:#1d1a15;border-color:#2c2
 .franja b{color:#e9e4da}.entradilla{background:#2a251d}.seccion{border-color:#e9e4da}
 .noticia{border-color:#3a342b}.fuentes{color:#a79f92}
 .fuentes a{background:#2a251d;border-color:#3a342b;color:#e9e4da}a{color:#e58a7a}}
-""".replace("%SERIF%", SERIF)
+""".replace("%LETRA%", LETRA)
 
 # Un color fijo por sección (según su posición en `secciones:` del YAML), para que
 # «Economía» tenga el mismo color todos los días aunque falte otra sección.

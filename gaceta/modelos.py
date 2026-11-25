@@ -39,3 +39,4 @@ class Tema:
     seguimiento: str = ""   # qué ha cambiado respecto a lo publicado
     titular_previo: str = ""  # titular de la edición anterior (para no repetirlo)
     breve: bool = False       # noticia corta de la sección de breves (p. ej. Euskadi)
+    zona: str = ""            # zona geográfica del hecho (para el tope de temas por zona)

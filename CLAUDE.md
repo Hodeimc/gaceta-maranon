@@ -66,6 +66,12 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   las del mundo, así que un subeditor ve solo las fuentes de `regiones`, evita lo que ya va en
   portada y elige `num` breves (1–2 frases, ~40 palabras, fuera del reparto de las principales).
   Su sección está en `secciones:` para el orden, pero el editor jefe no la usa.
+- **Tope de temas por zona geográfica** (`max_temas_por_zona: 3`, 25/11/2026, a raíz del juez:
+  6 de 7 internacionales eran Ucrania/Rusia + Oriente Próximo). El editor etiqueta `zona` (lista
+  `zonas:`; Rusia/Ucrania = Europa) y `limitar_por_zona()` hace cumplir el tope en código; la
+  reserva (`temas_reserva: 6`) cubre los huecos. España no tiene tope (tiene su sección).
+- **Letra: Atkinson Hyperlegible Next** (una sola familia; reserva Verdana para Gmail). Elegida
+  por legibilidad en lectura continua (~9 min); TikTok Sans se descartó: es para subtítulos cortos.
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.
   Métricas deterministas + puntuaciones 1–5 validadas. `metricas.jsonl` tiene una línea por día
   (regenerar con --forzar la sustituye). Úsalo para comparar antes/después de cada cambio.

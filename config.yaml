@@ -37,7 +37,8 @@ corregir_neutralidad: true     # corrector: aplica sus sugerencias como sustituc
 memoria: true
 modelo_memoria: "claude-haiku-5-5"  # comparar dos listas cortas: tarea mecánica
 memoria_dias: 3                # usa la última edición si tiene ≤ 3 días (por si un día falló)
-temas_reserva: 4               # el editor elige num_temas + 4 para cubrir los descartes
+temas_reserva: 6               # el editor elige num_temas + 6 para cubrir los descartes del
+                               # tope por zona y del archivista
                                # (memoria_dias también marca hasta dónde mira: edición anterior
                                # entera + titulares de los días previos)
 
@@ -54,7 +55,13 @@ breves:
 juez: true
 modelo_juez: "claude-sonnet-5-5"
 
-num_temas: 12                  # temas que entran en la gaceta (~9 min de lectura)
+# Variedad geográfica: el editor etiqueta la zona de cada tema y el código deja como mucho
+# `max_temas_por_zona` por zona (los más importantes). España no tiene tope: tiene su sección.
+zonas: ["España", "Europa", "Oriente Próximo", "América del Norte",
+        "América Latina", "África", "Asia y Pacífico", "Global"]
+max_temas_por_zona: 3
+zonas_sin_tope: ["España"]
+num_temas: 12                 # temas que entran en la gaceta (~9 min de lectura)
 palabras_min: 1500             # longitud mínima del texto (sin contar las líneas de fuentes)
 palabras_max: 2000             # techo que el redactor reparte entre los temas (~160 palabras por
                                # noticia): hecho + contexto de fondo para el lector general
