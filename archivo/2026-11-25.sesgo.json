@@ -1,0 +1,94 @@
+{
+  "fecha": "2026-11-25",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Nvidia y el regreso de Jensen Huang: escrutinio político, investigaciones y reacción de los mercados",
+      "fuente": "BBC Mundo",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Xi habrá aprendido mucho de este escándalo, sobre todo cuáles son los puntos débiles de Trump.",
+      "explicacion": "Especulación sobre lo que piensa Xi presentada como hecho, sin atribución."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "Campaña del 29N: último paquete de medidas del Gobierno y debate sobre el voto exterior",
+      "fuente": "DW Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "el partido populista de derecha Vox",
+      "explicacion": "Etiqueta valorativa («populista») aplicada solo a Vox mientras el PP es «conservador»; lo neutro sería «partido de derecha»."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Colombia: toma de rehenes en un supermercado de Cartagena y atentado con coche bomba en Villavicencio",
+      "fuente": "The Guardian",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "known for his populist rhetoric and an “iron fist” approach to crime",
+      "explicacion": "Caracteriza al presidente con etiquetas valorativas sin atribuirlas; lo neutro sería citar sus políticas de seguridad concretas."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "La COP31 de Antalya termina sin acuerdo final sobre clima",
+      "fuente": "infoLibre",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "estas energías nefastas para el clima",
+      "explicacion": "Valoración del medio sobre los combustibles fósiles, presentada como hecho en el texto de entrada y no como opinión de la entrevistada."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "La COP31 de Antalya termina sin acuerdo final sobre clima",
+      "fuente": "infoLibre",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "el fiasco de las negociaciones climáticas en Antalya",
+      "explicacion": "Calificación valorativa en la pregunta del entrevistador; lo neutro sería «la ausencia de acuerdo»."
+    },
+    {
+      "tema": 9,
+      "titulo_tema": "Un jurado de EE.UU. declara culpable a Huawei de robo de secretos comerciales y fraude bancario",
+      "fuente": "DW Español",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "Huawei habría \"ayudado al régimen iraní\"",
+      "explicacion": "Aunque va en condicional, el titular reproduce el término «régimen» del Departamento de Justicia; lo neutro sería «gobierno iraní»."
+    },
+    {
+      "tema": 12,
+      "titulo_tema": "Récord de llegadas de migrantes a Canarias: 2.100 rescates en 24 horas en El Hierro",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "El Gobierno desoyó tres cartas de alerta de Canarias desde septiembre",
+      "explicacion": "Presenta la llegada de migrantes como fallo del Gobierno central en plena campaña, dando como hecho la desatención; la versión neutra atribuiría la acusación al Gobierno canario."
+    },
+    {
+      "tema": 12,
+      "titulo_tema": "Récord de llegadas de migrantes a Canarias: 2.100 rescates en 24 horas en El Hierro",
+      "fuente": "El Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El Hierro como Lampedusa y Lesbos",
+      "explicacion": "La comparación con crisis extremas dramatiza la situación y sugiere desbordamiento, sin que los datos aportados sean equivalentes."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Huawei, culpable de robo de secretos comerciales y fraude bancario en EE. UU.",
+        "tipo": "encuadre",
+        "sugerencia": "Un jurado de EE. UU. declara a Huawei culpable de robo de secretos comerciales y fraude bancario, según el veredicto; Huawei recurrirá."
+      },
+      {
+        "frase": "Huang fue restituido menos de dos semanas después de dimitir por relaciones extramatrimoniales, una de ellas con una presunta espía china vinculada a Megaspeed",
+        "tipo": "omision",
+        "sugerencia": "Atribuir la información a las fuentes (p. ej., «según la BBC») y aclarar que la acusación de espionaje no está verificada."
+      },
+      {
+        "frase": "Nvidia restituyó a Jensen Huang como consejero delegado tras la intervención de Donald Trump",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Nvidia restituyó a Jensen Huang; Trump afirmó que convenció al consejo."
+      },
+      {
+        "frase": "Pekín acusa a Washington de «reprimir» a las empresas chinas.",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Mantener la atribución y añadir la posición de la fiscalía estadounidense sobre el caso para equilibrar."
+      }
+    ]
+  }
+}
