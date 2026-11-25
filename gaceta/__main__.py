@@ -6,7 +6,7 @@ Uso:
   python -m gaceta --sin-envio       # genera y guarda, pero no envía
   python -m gaceta --solo-recoger    # solo descarga feeds y muestra estadísticas (sin coste de API)
   python -m gaceta check-feeds       # comprueba qué fuentes responden
-  python -m gaceta --franja 7-10     # solo ejecuta si en Madrid son entre las 7 y las 10 y aún
+  python -m gaceta --franja 7-24     # solo ejecuta si en Madrid son entre las 7 y las 24 y aún
                                      # no hay edición de hoy (pensado para GitHub Actions)
 """
 from __future__ import annotations

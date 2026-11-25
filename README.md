@@ -109,10 +109,12 @@ genera una y ponla en `SMTP_PASSWORD`.
    (y los de Telegram si los usas). `ANTHROPIC_API_KEY` solo hace falta con `backend: api`.
 4. Pestaña *Actions* → «Gaceta Marañón (diaria)» → **Run workflow** para probarla ya.
 
-El workflow se dispara a las 05:25 y 06:25 UTC. El flag `--franja 7-10` hace que solo trabaje
-la ejecución que cae entre las 7:00 y las 10:00 de Madrid, así funciona igual en horario de
-verano y de invierno y la gaceta llega hacia las 7:30. Cada edición se guarda en `archivo/`
-con un commit, y así tienes una hemeroteca. GitHub puede retrasar los cron unos minutos en horas punta.
+El workflow se dispara a las 05:25 y 06:25 UTC (más un respaldo a las 07:25 y un rescate a las
+09:15 UTC). El flag `--franja 7-24` hace que nunca trabaje antes de las 7:00 de Madrid y la guarda
+de «ya existe la edición de hoy» que solo trabaje una vez: funciona igual en horario de verano y
+de invierno y la gaceta llega hacia las 7:30. GitHub no garantiza la hora de los cron (a veces los
+retrasa horas); sin tope por arriba, un disparo tardío genera la edición en vez de perderse. Cada
+edición se guarda en `archivo/` con un commit, y así tienes una hemeroteca.
 
 *Alternativa en tu ordenador:* `crontab -e` → `25 7 * * * cd /ruta/gaceta-maranon && .venv/bin/python -m gaceta`
 

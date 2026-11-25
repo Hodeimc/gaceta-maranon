@@ -19,7 +19,7 @@ python -m gaceta check-feeds              # qué fuentes RSS responden
 python -m gaceta --solo-recoger           # descarga y cuenta titulares, SIN llamar al LLM
 python -m gaceta --sin-envio --forzar     # genera archivo/HOY.{md,html,sesgo.json} sin enviar (gasta LLM)
 python -m gaceta                          # edición completa + envío
-python -m gaceta --franja 7-10            # solo actúa entre 7 y 10 h de Madrid (lo usa el workflow)
+python -m gaceta --franja 7-24            # solo actúa desde las 7 h de Madrid (lo usa el workflow)
 python -m gaceta --sin-envio --forzar --fecha MAÑANA  # prueba realista de la memoria: compara
                                           # con la edición REAL de hoy (mueve luego archivo/MAÑANA.*)
 ```
@@ -159,12 +159,13 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 - **`fecha_larga()` es manual** (listas de días/meses) a propósito: no depender del locale del servidor.
 
 ## Horario (detalle delicado)
-GitHub Actions solo entiende UTC. El workflow dispara a 05:25 y 06:25 UTC (+ respaldo a 07:25 UTC,
-porque GitHub no garantiza los `schedule`: el 25/11/2026 no saltó ninguno); `--franja 7-10` y la
-comprobación de "ya existe `archivo/HOY.md`" hacen que solo una ejecución trabaje, tanto en horario
-de verano como de invierno (llega ~07:30 Madrid). Si tocas esto, revisa ambos casos (UTC+1 y UTC+2).
-El disparo manual (`workflow_dispatch`) usa `--forzar`. El cron de **rescate** (09:15 UTC) corre sin
-`--franja`: si no hay edición a media mañana la genera; si ya existe, no hace nada.
+GitHub Actions solo entiende UTC. El workflow dispara a 05:25 y 06:25 UTC (+ respaldo a 07:25 y
+rescate a 09:15 UTC), porque GitHub no garantiza los `schedule`: el 25/11/2026 no saltó ninguno a
+su hora y llegaron a las 16:51 y 18:28 de Madrid. Todos usan `--franja 7-24`: nunca antes de las
+7:00 de Madrid (en invierno el de 05:25 UTC cae a las 6:25 y no hace nada) y sin tope por arriba,
+para que un disparo retrasado genere la edición en vez de perderse. La comprobación de "ya existe
+`archivo/HOY.md`" hace que solo una ejecución trabaje. Si tocas esto, revisa ambos casos
+(UTC+1 y UTC+2). El disparo manual (`workflow_dispatch`) usa `--forzar`.
 
 ## Convenciones
 - Nombres de funciones, variables, logs y mensajes en **español** (`recolectar`, `articulos`,
