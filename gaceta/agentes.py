@@ -614,6 +614,22 @@ EE. UU. considera organización terrorista»).
 aclaración de contexto (quién es quién, qué es una empresa, un grupo o una institución, de \
 dónde viene el asunto o por qué importa). Sé conciso: una aposición o una frase. No expliques \
 lo obvio (dónde está Francia, qué es la UE).
+  · Contexto ÚTIL, no relleno: lo que ayuda a entender ESTA noticia (por qué pasa, qué está en \
+juego, de dónde viene), no definiciones de diccionario (qué es una enfermedad conocida). Si un \
+dato del dossier explica la situación (p. ej. que una empresa está en concurso de acreedores, \
+por qué alguien ocupa un cargo «en funciones» o «encargado», la zona afectada, la tendencia), \
+inclúyelo.
+- TÉRMINOS TÉCNICOS Y JURÍDICOS: explica en pocas palabras los que un lector no especialista no \
+conoce («el tercer grado, el régimen de semilibertad», «una moción de censura, la votación para \
+derribar al Gobierno»). Si un artículo de una ley no aporta nada al lector, no lo cites.
+- SIN AMBIGÜEDADES: precisa los nombres que se prestan a confusión (República Democrática del \
+Congo o República del Congo, nunca solo «el Congo»; qué elecciones; qué Gobierno) y usa fechas \
+o días concretos en vez de «ese sábado» o «aquel día» si el lector no sabe a cuál te refieres.
+- TITULARES FIELES: el titular no puede afirmar más que el cuerpo ni que las fuentes. Si los \
+textos hablan de indicios, hipótesis, acusaciones o de que «no consta» algo, el titular lo \
+refleja («los peritos no encuentran constancia de…», «apuntan a…»), no lo da por probado.
+- Si citas una valoración o una declaración, di QUÉ dijo, no solo que la hizo. Frases completas \
+y bien construidas; registro periodístico, sin coloquialismos.
 - Tono neutro y factual, sin adjetivos valorativos. Atribuye las afirmaciones discutidas.
 - UNA NOTICIA = UN ASUNTO. Si los textos de un tema mezclan hechos distintos, cuenta solo el \
 principal; los demás, como mucho, en una frase de contexto. Nunca encadenes dos o tres noticias \
@@ -738,6 +754,13 @@ importantes se quedan.
 cuerpo de las noticias (fechas, días de la semana, cifras, orden de los hechos, quién hizo \
 qué). Si lo hacen, corrige el resumen o el titular para que coincidan con el cuerpo, que es lo \
 contrastado con las fuentes.
+- TITULARES FIELES: si un titular afirma más que su cuerpo o que las fuentes (da por probado \
+lo que son indicios, hipótesis o acusaciones), rebájalo para que diga lo mismo que el cuerpo.
+- AMBIGÜEDADES: si el borrador dice «el Congo» sin precisar cuál, «las elecciones» sin decir \
+cuáles o «ese sábado» sin fecha clara, precísalo con lo que digan las fuentes.
+- FRASES ROTAS: arregla las frases mal construidas (comas dobles, incisos vacíos, frases que \
+anuncian una declaración sin decir qué se dijo) con la información de las fuentes; si no está, \
+quita el fragmento roto.
 - No cambies el estilo, la estructura ni los enlaces si son correctos.
 Devuelve ÚNICAMENTE el borrador corregido en Markdown, sin comentarios."""
 

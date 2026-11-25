@@ -91,6 +91,10 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   fiable (oficial/primaria, mayoría, más reciente) o una fórmula prudente, sin enumerar medios;
   solo las discrepancias que cambian la lectura se mencionan, en una frase. El verificador lo
   vigila también.
+- **Claridad** (25/11/2026, a raíz del juez): el redactor explica términos técnicos y jurídicos,
+  da contexto útil (no definiciones de relleno), quita ambigüedades («el Congo», «ese sábado») y
+  escribe titulares que no afirman más que el cuerpo. El verificador lo repasa y arregla frases
+  rotas. El test comprueba que esas reglas siguen en los prompts.
 - **Contexto siempre**: toda noticia, breves incluidas (2–3 frases, `breves.palabras`), lleva al
   menos una aclaración de contexto.
 - **Resumen y titulares: repetir está ESTRICTAMENTE prohibido** (regla de Hodei, 25/11/2026).

@@ -167,6 +167,11 @@ def test_flujo_completo(tmp_path):
         assert "UNA NOTICIA = UN ASUNTO" in agentes.PROMPT_REDACTOR
         assert "DISCREPANCIAS MENORES" in agentes.PROMPT_REDACTOR
         assert "detalle menor" in agentes.PROMPT_VERIFICADOR
+        # claridad: términos explicados, sin ambigüedades, titulares fieles, frases completas
+        for regla in ("TÉRMINOS TÉCNICOS", "SIN AMBIGÜEDADES", "TITULARES FIELES"):
+            assert regla in agentes.PROMPT_REDACTOR, regla
+        for regla in ("TITULARES FIELES", "AMBIGÜEDADES", "FRASES ROTAS"):
+            assert regla in agentes.PROMPT_VERIFICADOR, regla
         # un bloque que no sigue el formato se pinta como Markdown normal, sin romper nada
         assert "<p>Párrafo suelto</p>" in entrega.a_html("Párrafo suelto", "t")
         informe = json.loads(entrega.guardar_sesgo(temas, auditoria, tmp_path, "2026-11-23")
