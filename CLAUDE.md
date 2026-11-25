@@ -75,6 +75,16 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   finales: primero los mínimos (si hay candidatos), luego por importancia sin pasar del tope y,
   si faltan, sin tope (nunca una gaceta corta). Sección «Sociedad y cultura» para que no todo
   sean conflictos. El verificador también vigila la coherencia del resumen con el cuerpo.
+- **Tope de conflictos** (`max_temas_conflicto: 3`). El editor marca `conflicto` (guerras, ataques,
+  terrorismo y consecuencias directas, aunque se cuenten desde la salud o los derechos) y
+  `equilibrar_secciones()` lo hace cumplir; un tema de conflicto no cubre el mínimo de otra
+  sección. Clima sin mínimo: solo si ha pasado algo grave (`secciones_solo_si_grave`).
+- **Buenas noticias = extensión** (`buenas_noticias:`, al menos 2). Subeditor propio sobre todos
+  los titulares (solo el titular, sin resumen, para no pagar ~70k tokens) y archivista. Sus
+  palabras van FUERA de `palabras_max`: no quitan sitio a las demás. Comparte mecánica con las
+  breves (`_seleccionar_extra`).
+- **Contexto siempre**: toda noticia, breves incluidas (2–3 frases, `breves.palabras`), lleva al
+  menos una aclaración de contexto.
 - **Letra: Atkinson Hyperlegible Next** (una sola familia; reserva Verdana para Gmail). Elegida
   por legibilidad en lectura continua (~9 min); TikTok Sans se descartó: es para subtítulos cortos.
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.

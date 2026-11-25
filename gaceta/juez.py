@@ -49,8 +49,10 @@ def metricas(temas: list[Tema], final: str, *, titulares: int, errores: dict,
     correcciones = auditoria.get("correcciones", [])
     return {
         "palabras": contar_palabras(final),
-        "noticias": sum(1 for t in temas if not t.breve),
+        "noticias": sum(1 for t in temas if not t.breve and not t.buena),
         "breves": sum(1 for t in temas if t.breve),
+        "buenas_noticias": sum(1 for t in temas if t.buena),
+        "temas_conflicto": sum(1 for t in temas if t.conflicto),
         "titulares_recogidos": titulares,
         "fuentes_usadas": len({a.fuente for a in articulos}),
         "regiones_usadas": len({a.region for a in articulos}),

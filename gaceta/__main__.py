@@ -119,7 +119,8 @@ def main() -> int:
     # 2d. Variedad: mínimos por sección y tope por sección, con los candidatos que quedan
     temas = agentes.equilibrar_secciones(temas, cfg["num_temas"],
                                          cfg.get("minimo_por_seccion", {}),
-                                         cfg.get("max_temas_por_seccion", cfg["num_temas"]))
+                                         cfg.get("max_temas_por_seccion", cfg["num_temas"]),
+                                         cfg.get("max_temas_conflicto"))
     # 2c. Breves locales (Euskadi): su propio editor y también pasan por el archivista
     conf_breves = cfg.get("breves") or {}
     if conf_breves.get("activar"):
@@ -130,6 +131,17 @@ def main() -> int:
                 backend, breves, articulos, anterior, cfg, previos, limite=conf_breves.get("num", 3))
             descartados += desc_breves
         temas += breves[:conf_breves.get("num", 3)]
+    # 2e. Buenas noticias: extensión al final (su propio subeditor, también con archivista)
+    conf_buenas = cfg.get("buenas_noticias") or {}
+    if conf_buenas.get("activar"):
+        n_buenas = conf_buenas.get("num", 2)
+        buenas = agentes.seleccionar_buenas(backend, articulos, temas, cfg, hoy,
+                                            reserva=2 if memoria else 0)
+        if memoria and buenas:
+            buenas, desc_buenas = agentes.filtrar_repetidos(
+                backend, buenas, articulos, anterior, cfg, previos, limite=n_buenas)
+            descartados += desc_buenas
+        temas += buenas[:n_buenas]
     # 3. Lector: se leen más candidatos de los necesarios y se quedan los que dan texto completo
     agentes.elegir_articulos(temas, articulos, cfg.get("candidatos_por_tema",
                                                        cfg["articulos_por_tema"]))

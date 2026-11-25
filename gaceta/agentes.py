@@ -37,7 +37,12 @@ Irán, Israel, Gaza, Yemen y el Golfo, como Oriente Próximo. Busca variedad: co
 temas de la misma zona (salvo {sin_tope}).
 6. Variedad de secciones: entre los {n} temas incluye, si hay noticias que lo merezcan, al \
 menos estos por sección: {minimos}; y no más de {max_seccion} en una misma sección. No todo \
-tienen que ser guerras: ciencia, salud, clima, educación o cultura también son noticia.
+tienen que ser guerras: ciencia, salud, educación, economía doméstica o cultura también son \
+noticia. Estas secciones solo si ha pasado algo grave o de gran alcance: {solo_si_grave}.
+7. Marca `conflicto: true` si el tema trata de una guerra, conflicto armado, ataque, terrorismo \
+o una consecuencia directa de uno (víctimas, bajas, sanciones de guerra, ataques, negociaciones \
+de paz, crisis humanitaria por la guerra), aunque se cuente desde la salud o los derechos. Como \
+mucho {max_conflicto} temas de conflicto: prioriza los más importantes.
 
 Devuelve el resultado SOLO en el formato estructurado `registrar_seleccion`."""
 
@@ -55,13 +60,16 @@ SCHEMA_SELECCION = {
                     "seccion": {"type": "string"},
                     "zona": {"type": "string",
                              "description": "Zona geográfica del hecho (de la lista del prompt)"},
+                    "conflicto": {"type": "boolean",
+                                  "description": "Trata de una guerra, ataque, terrorismo o "
+                                                 "una consecuencia directa de uno"},
                     "importancia": {"type": "integer", "minimum": 1, "maximum": 5},
                     "ids": {
                         "type": "array", "items": {"type": "integer"},
                         "description": "ids de TODOS los titulares sobre este tema",
                     },
                 },
-                "required": ["titulo", "seccion", "zona", "importancia", "ids"],
+                "required": ["titulo", "seccion", "zona", "conflicto", "importancia", "ids"],
                 "additionalProperties": False,
             },
         }
@@ -99,25 +107,33 @@ def limitar_por_zona(temas: list[Tema], maximo: int, sin_tope: list[str]) -> lis
 
 
 def equilibrar_secciones(temas: list[Tema], n: int, minimos: dict[str, int],
-                         maximo: int) -> list[Tema]:
+                         maximo: int, max_conflicto: int | None = None) -> list[Tema]:
     """Elige `n` temas de los candidatos (ordenados por importancia) asegurando variedad:
-    1) el mínimo de cada sección de `minimos`, si hay candidatos;
-    2) el resto por importancia, sin pasar de `maximo` temas por sección;
-    3) si aun así faltan, se completa sin tope (mejor una sección cargada que una gaceta corta).
+    1) el mínimo de cada sección de `minimos`, si hay candidatos que no sean de conflicto
+       (una noticia de Gaza contada desde la salud no cubre «Sociedad»);
+    2) el resto por importancia, sin pasar de `maximo` por sección ni de `max_conflicto`
+       temas de conflicto en total;
+    3) si aun así faltan, se completa sin topes (mejor una sección cargada que una gaceta corta).
     Devuelve los elegidos en su orden original de importancia."""
     elegidos: list[Tema] = []
     por_seccion: dict[str, int] = {}
+    max_conflicto = n if max_conflicto is None else max_conflicto
+
+    def cabe(t: Tema) -> bool:
+        conflictos = sum(1 for e in elegidos if e.conflicto)
+        return (t not in elegidos and por_seccion.get(t.seccion, 0) < maximo
+                and not (t.conflicto and conflictos >= max_conflicto))
 
     def tomar(t: Tema) -> None:
         elegidos.append(t)
         por_seccion[t.seccion] = por_seccion.get(t.seccion, 0) + 1
 
     for seccion, minimo in minimos.items():
-        for t in [t for t in temas if t.seccion == seccion][:minimo]:
+        for t in [t for t in temas if t.seccion == seccion and not t.conflicto][:minimo]:
             if len(elegidos) < n:
                 tomar(t)
     for t in temas:
-        if len(elegidos) < n and t not in elegidos and por_seccion.get(t.seccion, 0) < maximo:
+        if len(elegidos) < n and cabe(t):
             tomar(t)
     for t in temas:
         if len(elegidos) < n and t not in elegidos:
@@ -125,14 +141,17 @@ def equilibrar_secciones(temas: list[Tema], n: int, minimos: dict[str, int],
     fuera = [t.titulo for t in temas if t not in elegidos]
     if fuera:
         log.info("Equilibrio de secciones: fuera %s", "; ".join(fuera))
-    log.info("Secciones: %s", ", ".join(f"{s} {c}" for s, c in por_seccion.items()))
+    log.info("Secciones: %s · %d de conflicto", ", ".join(f"{s} {c}" for s, c in por_seccion.items()),
+             sum(1 for e in elegidos if e.conflicto))
     return [t for t in temas if t in elegidos]
 
 
 def _secciones_portada(cfg: dict) -> list[str]:
-    """Secciones para los temas principales: todas menos la de breves, que tiene su editor."""
-    breves = cfg.get("breves") or {}
-    return [s for s in cfg["secciones"] if not (breves.get("activar") and s == breves.get("seccion"))]
+    """Secciones para los temas principales: todas menos las extra (breves y buenas noticias),
+    que tienen su propio subeditor."""
+    extra = {c.get("seccion") for c in (cfg.get("breves") or {}, cfg.get("buenas_noticias") or {})
+             if c.get("activar")}
+    return [s for s in cfg["secciones"] if s not in extra]
 
 
 def _recortar_por_fuente(articulos: list[Articulo], maximo: int) -> list[Articulo]:
@@ -161,6 +180,8 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
         minimos=", ".join(f"{s}: {m}" for s, m in cfg.get("minimo_por_seccion", {}).items())
         or "ninguno",
         max_seccion=cfg.get("max_temas_por_seccion", cfg["num_temas"]),
+        solo_si_grave=", ".join(cfg.get("secciones_solo_si_grave", [])) or "ninguna",
+        max_conflicto=cfg.get("max_temas_conflicto", cfg["num_temas"]),
     )
 
     def pedir(lista: list[Articulo]) -> dict | None:
@@ -188,7 +209,8 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
         if not ids:
             continue
         temas.append(Tema(t["titulo"], t["seccion"], t["importancia"], ids,
-                          zona=str(t.get("zona", "")).strip()))
+                          zona=str(t.get("zona", "")).strip(),
+                          conflicto=t.get("conflicto") is True))
     temas.sort(key=lambda t: -t.importancia)
     log.info("Editor jefe: %d temas seleccionados", len(temas))
     temas = limitar_por_zona(temas, cfg.get("max_temas_por_zona", 3),
@@ -312,9 +334,10 @@ def filtrar_repetidos(backend, temas: list[Tema], articulos: list[Articulo],
     return quedan[:limite], descartados
 
 
-# ───────────────────────── Agente 2c: editor de breves (Euskadi) ─────────────────────────
-# Una noticia local rara vez gana en importancia a las del mundo, así que con un único editor
-# nunca entra. Un subeditor mira solo los medios de la región y elige unas pocas breves.
+# ───────────────────────── Agentes 2c y 2d: secciones extra ─────────────────────────
+# Breves locales (Euskadi) y buenas noticias. Ninguna ganaría al editor jefe en importancia,
+# así que cada una tiene un subeditor con su propia lista de titulares y su propio prompt.
+# Comparten la mecánica: elegir, validar ids, marcar el tipo y no repetir la portada.
 
 PROMPT_BREVES = """Eres el editor de la sección «{seccion}» de «{nombre}». Hoy es {fecha}.
 Recibes titulares de medios de {regiones}. Elige las {n} noticias locales más relevantes para \
@@ -323,41 +346,84 @@ infraestructuras, medio ambiente. Descarta deportes, sucesos menores, agenda cul
 necrológicas, opinión y noticias nacionales o internacionales que no tengan un ángulo local.
 Agrupa los titulares que tratan el mismo hecho. No elijas nada de lo que ya va en portada:
 {portada}
-Usa la sección «{seccion}» y la zona «España» en todos. Devuelve el resultado SOLO en el formato estructurado \
-`registrar_seleccion`."""
+Usa la sección «{seccion}», la zona «España» y `conflicto: false` en todos. Devuelve el \
+resultado SOLO en el formato estructurado `registrar_seleccion`."""
+
+PROMPT_BUENAS = """Eres el editor de la sección «{seccion}» de «{nombre}». Hoy es {fecha}.
+Recibes titulares de medios de todo el mundo. Elige las {n} mejores BUENAS NOTICIAS: hechos \
+reales y verificables que alegren o den esperanza a un lector general. Por ejemplo: avances \
+científicos o médicos, especies o espacios naturales que se recuperan, logros sociales, \
+gestos de solidaridad con impacto, descubrimientos, récords positivos, cultura.
+Descarta: publicidad o lanzamientos de productos, opinión, famosos, deportes (salvo una gesta \
+excepcional), «buenas noticias» dentro de una guerra (salvo un alto el fuego o una paz real), \
+promesas sin hechos y anuncios políticos. Prefiere variedad de países y de temas.
+Agrupa los titulares que tratan el mismo hecho. No elijas nada de lo que ya va en portada:
+{portada}
+Usa la sección «{seccion}», `conflicto: false` y la zona que corresponda. Devuelve el \
+resultado SOLO en el formato estructurado `registrar_seleccion`."""
+
+
+def _lista_titulares_cortos(articulos: list[Articulo]) -> str:
+    """Solo el titular (sin resumen): para recorrer los ~700 titulares sin pagar ~70k tokens."""
+    return "\n".join(f"[{a.id}] ({a.fuente}) {a.titulo}" for a in articulos)
+
+
+def _seleccionar_extra(backend, candidatos: list[Articulo], lista: str, sistema: str,
+                       conf: dict, cfg: dict, reserva: int, nombre: str,
+                       **marca) -> list[Tema]:
+    """Mecánica común: pedir la selección, quedarse con ids válidos y marcar el tipo de tema
+    (`breve=True` o `buena=True`). Si falla, la sección simplemente no sale."""
+    n = conf.get("num", 3) + reserva
+    try:
+        datos = backend.estructurado(sistema, lista, cfg["modelo_seleccion"],
+                                     SCHEMA_SELECCION, "registrar_seleccion")
+    except Exception as e:  # noqa: BLE001 — las secciones extra son un extra
+        log.warning("%s no disponible (%s); sin sección %s", nombre, e, conf["seccion"])
+        return []
+    validos = {a.id for a in candidatos}  # validar: solo ids de la lista que se le pasó
+    elegidos = []
+    for t in (datos or {}).get("temas", []):
+        ids = [i for i in t.get("ids", []) if i in validos]
+        if ids:
+            elegidos.append(Tema(t["titulo"], conf["seccion"], t.get("importancia", 1), ids,
+                                 zona=str(t.get("zona", "")), **marca))
+    elegidos.sort(key=lambda t: -t.importancia)
+    log.info("%s (%s): %d seleccionadas de %d titulares", nombre, conf["seccion"],
+             len(elegidos), len(candidatos))
+    return elegidos[:n]
+
+
+def _portada(temas: list[Tema]) -> str:
+    return "\n".join(f"- {t.titulo}" for t in temas) or "- (nada)"
 
 
 def seleccionar_breves(backend, articulos: list[Articulo], portada: list[Tema], cfg: dict,
                        hoy: datetime, reserva: int = 0) -> list[Tema]:
-    """Breves de la sección local (`breves:` en el YAML). Si falla, la gaceta sale sin ellas."""
+    """Breves de la sección local (`breves:` en el YAML): solo medios de esas regiones."""
     conf = cfg["breves"]
     regiones = conf.get("regiones", [])
     locales = [a for a in articulos if a.region in regiones]
     if not locales:
         log.info("Breves: no hay titulares de %s", ", ".join(regiones))
         return []
-    n = conf.get("num", 3) + reserva
     sistema = PROMPT_BREVES.format(
         seccion=conf["seccion"], nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"),
-        regiones=", ".join(regiones), n=n,
-        portada="\n".join(f"- {t.titulo}" for t in portada) or "- (nada)")
-    try:
-        datos = backend.estructurado(sistema, _lista_titulares(locales), cfg["modelo_seleccion"],
-                                     SCHEMA_SELECCION, "registrar_seleccion")
-    except Exception as e:  # noqa: BLE001 — las breves son un extra
-        log.warning("Editor de breves no disponible (%s); sin sección %s", e, conf["seccion"])
-        return []
-    validos = {a.id for a in locales}  # validar: solo ids de medios de la región
-    breves = []
-    for t in (datos or {}).get("temas", []):
-        ids = [i for i in t.get("ids", []) if i in validos]
-        if ids:
-            breves.append(Tema(t["titulo"], conf["seccion"], t.get("importancia", 1), ids,
-                               breve=True))
-    breves.sort(key=lambda t: -t.importancia)
-    log.info("Breves (%s): %d seleccionadas de %d titulares", conf["seccion"], len(breves),
-             len(locales))
-    return breves[:n]
+        regiones=", ".join(regiones), n=conf.get("num", 3) + reserva, portada=_portada(portada))
+    return _seleccionar_extra(backend, locales, _lista_titulares(locales), sistema, conf, cfg,
+                              reserva, "Breves", breve=True)
+
+
+def seleccionar_buenas(backend, articulos: list[Articulo], portada: list[Tema], cfg: dict,
+                       hoy: datetime, reserva: int = 0) -> list[Tema]:
+    """Buenas noticias (`buenas_noticias:` en el YAML): de todas las fuentes, solo titulares."""
+    conf = cfg["buenas_noticias"]
+    usados = {i for t in portada for i in t.ids}
+    candidatos = [a for a in articulos if a.id not in usados]
+    sistema = PROMPT_BUENAS.format(
+        seccion=conf["seccion"], nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"),
+        n=conf.get("num", 2) + reserva, portada=_portada(portada))
+    return _seleccionar_extra(backend, candidatos, _lista_titulares_cortos(candidatos), sistema,
+                              conf, cfg, reserva, "Buenas noticias", buena=True)
 
 
 def _bloque_seguimientos(temas: list[Tema]) -> str:
@@ -404,7 +470,7 @@ def construir_dossier(temas: list[Tema]) -> str:
     el analista de sesgo, el redactor y el verificador."""
     partes = []
     for n, t in enumerate(temas, 1):
-        breve = " | BREVE" if t.breve else ""
+        breve = " | BREVE" if t.breve else " | BUENA NOTICIA" if t.buena else ""
         partes.append(f"=== TEMA {n}: {t.titulo} | sección: {t.seccion} | "
                       f"importancia {t.importancia}{breve}")
         for a in t.articulos:
@@ -517,8 +583,8 @@ de España, en Markdown, para leer en unos 9 minutos. Escribes para un lector ge
 tiene por qué conocer los antecedentes de cada noticia: cada una debe entenderse sola.
 
 Longitud (límite estricto): entre {palabras_min} y {palabras_max} palabras de texto, sin contar \
-las líneas de *Fuentes*. Con {n} noticias son unas {por_noticia} palabras por noticia, más el \
-resumen inicial. Usa ese espacio para que cada noticia se entienda bien, nunca para repetir. Si \
+las líneas de *Fuentes* ni las buenas noticias, que van aparte. Con {n} noticias son unas \
+{por_noticia} palabras por noticia, más el resumen inicial y las breves. Usa ese espacio para que cada noticia se entienda bien, nunca para repetir. Si \
 no cabe todo, acorta las noticias de menor importancia; nunca te pases del máximo.
 
 Reglas:
@@ -535,8 +601,10 @@ digas quién ocupa hoy un cargo ni des cifras actuales (población, economía, e
 están en las fuentes; tu conocimiento tiene fecha de corte.
   · Neutral: usa la descripción más aceptada y atribuye las caracterizaciones discutidas («que \
 EE. UU. considera organización terrorista»).
-  · Breve y solo cuando haga falta: una aposición o una frase. No expliques lo obvio (dónde \
-está Francia, qué es la UE).
+  · SIEMPRE: toda noticia, incluidas las breves y las buenas noticias, lleva al menos una \
+aclaración de contexto (quién es quién, qué es una empresa, un grupo o una institución, de \
+dónde viene el asunto o por qué importa). Sé conciso: una aposición o una frase. No expliques \
+lo obvio (dónde está Francia, qué es la UE).
 - Tono neutro y factual, sin adjetivos valorativos. Atribuye las afirmaciones discutidas.
 - Si las fuentes discrepan en cifras o interpretación, señálalo en una frase.
 - Si recibes <alertas_de_sesgo>, son sesgos detectados en las fuentes: no reproduzcas ese \
@@ -549,7 +617,13 @@ anterior; lo ya contado va después, resumido en una frase como contexto.
 entenderlo y sus consecuencias o las discrepancias entre medios. Termina con los enlaces de las \
 fuentes usadas en el formato: *Fuentes: [Medio](url), [Medio](url)*
 - Los temas marcados «BREVE» en el dossier son noticias locales cortas: titular en negrita y \
-1–2 frases, sin contexto largo, con su línea de *Fuentes*. Van juntos en su sección.
+2–3 frases (unas {palabras_breve} palabras), una de ellas de contexto (quién es la persona, qué \
+es la empresa u organización, por qué importa). Con su línea de *Fuentes*. Van juntos en su \
+sección.
+- Los temas marcados «BUENA NOTICIA» van juntos en su sección, al final: unas \
+{palabras_buena} palabras cada uno, con contexto y el mismo rigor que el resto (solo hechos de \
+las fuentes). Tono cálido pero factual, sin exagerar ni adornar. Fuera del presupuesto de \
+palabras de arriba.
 - Agrupa por sección con encabezados `## Sección`, en este orden: {secciones}. Omite \
 secciones vacías.
 - Devuelve únicamente la gaceta en Markdown, sin comentarios antes ni después.
@@ -576,15 +650,22 @@ def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
     palabras_max = cfg.get("palabras_max", 2000)
     # Un presupuesto por noticia es más fácil de cumplir para el modelo que un total abstracto
     # (se reservan ~60 palabras para el titular de la gaceta y el resumen «En tres frases»).
-    # Las breves tienen su propio cupo (~40 palabras cada una) y no cuentan en el reparto.
-    principales = [t for t in temas if not t.breve]
-    reservado = 60 + 40 * (len(temas) - len(principales))
+    # Las breves tienen su propio cupo dentro del presupuesto y no cuentan en el reparto. Las
+    # buenas noticias son una EXTENSIÓN: van fuera del presupuesto, no quitan sitio a nadie.
+    palabras_breve = (cfg.get("breves") or {}).get("palabras", 70)
+    palabras_buena = (cfg.get("buenas_noticias") or {}).get("palabras", 110)
+    principales = [t for t in temas if not t.breve and not t.buena]
+    n_breves = sum(1 for t in temas if t.breve)
+    extension = palabras_buena * sum(1 for t in temas if t.buena)
+    reservado = 60 + palabras_breve * n_breves
     por_noticia = max(40, (palabras_max - reservado) // max(1, len(principales)))
     sistema = PROMPT_REDACTOR.format(
         nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), fecha_larga=fecha_larga,
         secciones=", ".join(cfg["secciones"]), palabras_min=palabras_min,
         palabras_max=palabras_max, n=len(principales), por_noticia=por_noticia,
+        palabras_breve=palabras_breve, palabras_buena=palabras_buena,
     )
+    palabras_max += extension  # para el aviso de longitud: la extensión no cuenta como exceso
     mensaje = f"Textos de las fuentes:\n\n{dossier}"
     alertas = _bloque_alertas(temas)
     if alertas:

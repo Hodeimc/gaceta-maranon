@@ -377,6 +377,17 @@ def test_equilibrio_secciones():
     assert sum(x.seccion == "Internacional" for x in elegidos) == 3, "tope por sección"
     assert titulos == [x.titulo for x in candidatos if x.titulo in titulos], "orden de importancia"
 
+    # tope de conflictos: como mucho 2, y un tema de conflicto no cubre el mínimo de una sección
+    guerra = [Tema(f"Guerra{i}", "Internacional", 5, [0], conflicto=True) for i in range(4)]
+    gaza_salud = Tema("Gaza salud", "Sociedad y cultura", 5, [0], conflicto=True)
+    cultura = Tema("Museo", "Sociedad y cultura", 1, [0])
+    paz = [Tema(f"Otro{i}", "Economía", 3, [0]) for i in range(3)]
+    elegidos = agentes.equilibrar_secciones(guerra + [gaza_salud] + paz + [cultura], 6,
+                                            {"Sociedad y cultura": 1}, maximo=4, max_conflicto=2)
+    titulos = [x.titulo for x in elegidos]
+    assert sum(x.conflicto for x in elegidos) == 2 and "Museo" in titulos
+    assert "Gaza salud" not in titulos, "el conflicto contado desde la salud sigue siendo conflicto"
+
     # si no hay variedad suficiente, se completa saltándose el tope: nunca una gaceta corta
     solo_int = [t(f"Int{i}", "Internacional", 5) for i in range(6)]
     assert len(agentes.equilibrar_secciones(solo_int, 5, minimos, maximo=3)) == 5
@@ -419,7 +430,32 @@ def test_breves_euskadi():
     temas = [Tema(f"t{i}", "Internacional", 5, [0]) for i in range(4)] + breves
     agentes.redactar(eco, temas, agentes.construir_dossier(temas),
                      {**cfg, "palabras_max": 1000}, datetime(2026, 11, 25), "miércoles")
-    assert "Con 4 noticias son unas 225 palabras" in eco.sistema  # (1000 - 60 - 40) // 4
+    assert "Con 4 noticias son unas 217" in eco.sistema  # (1000 - 60 - 70 de una breve) // 4
+    assert "2–3 frases" in eco.sistema and "SIEMPRE" in eco.sistema, "breves con contexto"
+
+    # las buenas noticias son extensión: no cambian el reparto de las principales
+    buena = Tema("Vuelve el lince", "Buenas noticias", 3, [2], buena=True)
+    agentes.redactar(eco, temas + [buena], "dossier", {**cfg, "palabras_max": 1000},
+                     datetime(2026, 11, 25), "miércoles")
+    assert "Con 4 noticias son unas 217" in eco.sistema
+    assert "| BUENA NOTICIA" in agentes.construir_dossier([buena])
+    cfg_extra = {**cfg, "buenas_noticias": {"activar": True, "seccion": "Buenas noticias"},
+                 "secciones": cfg["secciones"] + ["Buenas noticias"]}
+    assert agentes._secciones_portada(cfg_extra) == ["Internacional"]
+
+    # el subeditor de buenas noticias ve todos los titulares (sin resumen) menos los de portada
+    class BackendBuenas:
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            self.mensaje = mensaje
+            return {"temas": [{"titulo": "Vuelve el lince", "seccion": "X", "zona": "España",
+                               "conflicto": False, "importancia": 3, "ids": [2]},
+                              {"titulo": "Colada", "seccion": "X", "zona": "X", "conflicto": False,
+                               "importancia": 5, "ids": [0]}]}  # id 0 ya está en portada
+    bb = BackendBuenas()
+    buenas = agentes.seleccionar_buenas(bb, articulos, portada, cfg_extra, datetime(2026, 11, 25))
+    assert "[0]" not in bb.mensaje and "Resumen" not in bb.mensaje and "[2]" in bb.mensaje
+    assert [(t.titulo, t.seccion, t.buena) for t in buenas] == \
+        [("Vuelve el lince", "Buenas noticias", True)]
     assert "| BREVE" in agentes.construir_dossier(breves)
 
 

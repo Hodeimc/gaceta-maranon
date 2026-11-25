@@ -50,6 +50,16 @@ breves:
   seccion: "Euskadi"           # debe estar en `secciones:` (marca dónde van en la gaceta)
   regiones: ["País Vasco"]     # el campo `region` de las fuentes
   num: 3
+  palabras: 70                 # 2–3 frases con una de contexto (dentro del presupuesto)
+
+# Buenas noticias: un subeditor busca entre todos los titulares hechos positivos y verificables
+# (ciencia, naturaleza, logros sociales, solidaridad…). Es una EXTENSIÓN: va al final y sus
+# palabras no cuentan en palabras_max, así que no quita sitio a las demás noticias.
+buenas_noticias:
+  activar: true
+  seccion: "Buenas noticias"   # debe estar en `secciones:`
+  num: 2                       # al menos dos
+  palabras: 110                # por noticia, con contexto
 
 # Juez: mide cada edición (métricas + valoración del LLM) DESPUÉS de enviarla, sin cambiarla.
 # Guarda archivo/AAAA-MM-DD.juez.json y una línea por día en archivo/metricas.jsonl
@@ -81,6 +91,7 @@ secciones:
   - "Ciencia y tecnología"
   - "Clima y medio ambiente"
   - "Sociedad y cultura"   # salud, educación, cultura, consumo: no todo son conflictos
+  - "Buenas noticias"      # extensión al final (ver `buenas_noticias:`); el editor no la usa
 
 # Variedad de secciones: el editor propone candidatos y el código elige los num_temas finales
 # garantizando estos mínimos (si hay candidatos) y sin pasar del tope por sección.
@@ -89,9 +100,13 @@ minimo_por_seccion:
   "Europa": 1
   "Economía": 1
   "Ciencia y tecnología": 1
-  "Clima y medio ambiente": 1
   "Sociedad y cultura": 1
 max_temas_por_seccion: 4
+# Secciones que solo salen si ha pasado algo grave o de gran alcance (sin mínimo garantizado)
+secciones_solo_si_grave: ["Clima y medio ambiente"]
+# Conflictos: el editor marca los temas de guerras, ataques, terrorismo y sus consecuencias
+# directas (aunque se cuenten desde la salud o los derechos); como mucho estos en la gaceta
+max_temas_conflicto: 3
 
 # Fuentes gratuitas y de referencia. Mezcla DELIBERADA de países y de líneas editoriales
 # (izquierda, centro y derecha) para que el analista de sesgo pueda comparar cómo cuenta cada medio

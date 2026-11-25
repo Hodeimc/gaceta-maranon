@@ -40,3 +40,5 @@ class Tema:
     titular_previo: str = ""  # titular de la edición anterior (para no repetirlo)
     breve: bool = False       # noticia corta de la sección de breves (p. ej. Euskadi)
     zona: str = ""            # zona geográfica del hecho (para el tope de temas por zona)
+    conflicto: bool = False   # guerra, ataque o consecuencia directa (para el tope de conflictos)
+    buena: bool = False       # sección de buenas noticias (extensión: fuera del presupuesto)
