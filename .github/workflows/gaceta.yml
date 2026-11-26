@@ -15,7 +15,21 @@ on:
     # Rescate: si a media mañana aún no hay edición (fallaron o no saltaron los anteriores).
     # 09:15 UTC = 10:15 en invierno · 11:15 en verano. Si falla, GitHub avisa por email.
     - cron: "15 9 * * *"
-  workflow_dispatch: {}   # botón "Run workflow" para lanzarla a mano
+  # Botón "Run workflow" (a mano, fuerza) y disparo externo puntual desde cron-job.org,
+  # que llama a la API con {"ref":"main","inputs":{"forzar":"false"}}: así respeta la franja
+  # y la guarda de "ya existe", y no gasta el plan dos veces si GitHub también la lanza.
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Regenerar aunque ya exista la edición de hoy"
+        type: boolean
+        default: true
+
+# Nunca dos ejecuciones a la vez (p. ej. cron-job.org y un cron de GitHub en el mismo minuto):
+# la segunda espera, hace checkout con la edición ya guardada y no hace nada.
+concurrency:
+  group: gaceta
+  cancel-in-progress: false
 
 permissions:
   contents: write         # para guardar la edición en archivo/
@@ -51,7 +65,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.forzar }}" != "false" ]; then
             python -m gaceta --forzar
           else
             python -m gaceta --franja 7-24   # desde las 7:00 de Madrid; una vez al día

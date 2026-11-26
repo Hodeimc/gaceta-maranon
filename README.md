@@ -116,6 +116,16 @@ de invierno y la gaceta llega hacia las 7:30. GitHub no garantiza la hora de los
 retrasa horas); sin tope por arriba, un disparo tardío genera la edición en vez de perderse. Cada
 edición se guarda en `archivo/` con un commit, y así tienes una hemeroteca.
 
+**Disparo externo (el principal):** como GitHub llega a saltarse todos los cron de un día, un
+servicio gratuito, [cron-job.org](https://cron-job.org), llama cada mañana a la API de GitHub para
+lanzar el workflow al minuto:
+`POST https://api.github.com/repos/Hodeimc/gaceta-maranon/actions/workflows/gaceta.yml/dispatches`
+con cuerpo `{"ref":"main","inputs":{"forzar":"false"}}` y cabeceras `Authorization: Bearer <token>`,
+`Accept: application/vnd.github+json`. El token es *fine-grained*, solo para este repo y con
+permiso *Actions: read and write* (caduca: renuévalo en GitHub y en cron-job.org). Con
+`forzar: false` respeta la franja y la guarda de «ya existe», y `concurrency` impide dos
+ejecuciones a la vez, así que los cron de GitHub quedan de respaldo sin gastar de más.
+
 *Alternativa en tu ordenador:* `crontab -e` → `25 7 * * * cd /ruta/gaceta-maranon && .venv/bin/python -m gaceta`
 
 ## Coste aproximado

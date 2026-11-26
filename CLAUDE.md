@@ -166,6 +166,10 @@ su hora y llegaron a las 16:51 y 18:28 de Madrid. Todos usan `--franja 7-24`: nu
 para que un disparo retrasado genere la edición en vez de perderse. La comprobación de "ya existe
 `archivo/HOY.md`" hace que solo una ejecución trabaje. Si tocas esto, revisa ambos casos
 (UTC+1 y UTC+2). El disparo manual (`workflow_dispatch`) usa `--forzar`.
+**Disparo externo** (26/11/2026: ese día GitHub no lanzó ninguno de los cron de la mañana): cron-job.org
+llama a la API `workflow_dispatch` con `inputs.forzar: "false"` (franja y guarda normales). El token
+es de Hodei y vive solo en cron-job.org (fine-grained, *Actions: read and write*, este repo). `concurrency:
+gaceta` evita dos ejecuciones simultáneas; los cron de GitHub quedan como respaldo.
 
 ## Convenciones
 - Nombres de funciones, variables, logs y mensajes en **español** (`recolectar`, `articulos`,
