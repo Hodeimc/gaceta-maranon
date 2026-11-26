@@ -1,0 +1,73 @@
+{
+  "fecha": "2026-11-26",
+  "alertas": [
+    {
+      "tema": 3,
+      "titulo_tema": "Investigación por filtraciones de información a favor del partido de Marine Le Pen",
+      "fuente": "El País",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "promiscuidad de la formación con algunos órganos",
+      "explicacion": "«Promiscuidad» es un término valorativo no respaldado por los hechos descritos; sería más neutro hablar de contactos o vínculos."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Juicio de Netanyahu: jueces proponen archivar los cargos más graves por corrupción",
+      "fuente": "Clarín",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "no se han reunido pruebas suficientes para respaldar los delitos imputados",
+      "explicacion": "Presenta como hecho una conclusión que los jueces no han dictado (solo dijeron que las posibilidades de condena son bajas); lo neutro sería atribuirlo a los jueces."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Juicio de Netanyahu: jueces proponen archivar los cargos más graves por corrupción",
+      "fuente": "Fox News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "suffered a major blow",
+      "explicacion": "Presenta la propuesta de los jueces como un golpe a la fiscalía con tono valorativo, cuando eran comentarios preliminares; sería más neutro decir que los jueces cuestionaron los cargos."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Canarias declara la emergencia migratoria tras la llegada récord de cerca de 2.000 migrantes en un día",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "Fernando Clavijo eligió este miércoles el choque frontal con el Gobierno de Pedro Sánchez.",
+      "explicacion": "Presenta la emergencia como un enfrentamiento político, y el titular y el texto citan sobre todo las críticas de Clavijo, cuando era una declaración de emergencia."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Canarias declara la emergencia migratoria tras la llegada récord de cerca de 2.000 migrantes en un día",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "ese desajuste con la verdad fáctica que muestran las imágenes",
+      "explicacion": "El periódico asume como hecho la versión de Clavijo frente a la del Gobierno, sin atribuirla."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "En Egipto los accidentes de tráfico son frecuentes por el mal mantenimiento y el incumplimiento de las normas",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la causa a una fuente o limitarse al dato: «Casi 6.000 personas murieron en las carreteras egipcias el año pasado, según [fuente]»."
+      },
+      {
+        "frase": "tras ser asesinadas por esbirros del dictador",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "tras ser asesinadas por agentes del régimen de Trujillo."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "En Egipto los accidentes de tráfico son frecuentes por el mal mantenimiento y el incumplimiento de las normas: casi 6.000 personas murieron en sus carreteras el año pasado.",
+        "reemplazo": "Casi 6.000 personas murieron en las carreteras de Egipto el año pasado.",
+        "aplicada": true
+      },
+      {
+        "original": "tras ser asesinadas por esbirros del dictador",
+        "reemplazo": "tras ser asesinadas por agentes del régimen de Trujillo",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
