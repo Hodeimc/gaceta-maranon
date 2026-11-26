@@ -221,9 +221,34 @@ gaceta` evita dos ejecuciones simultáneas; los cron de GitHub quedan como respa
 - `config.yaml` comentado si hay parámetros nuevos.
 - `requirements.txt` si añades dependencias (evita dependencias pesadas sin necesidad).
 
+## Estado actual y tarea en curso (al cerrar la sesión del 26/11/2026)
+**En curso: voces naturales de Google (Chirp 3 HD) para el audio.** El código está hecho, probado
+offline y en `main` (`gaceta/audio.py`, `motor: google`, voces Aoede/Charon). Falta que Hodei cree la clave:
+1. Google Cloud: proyecto `gaceta-maranon` + facturación con tarjeta (obligatoria aunque se use el
+   tramo gratis) + presupuesto/alerta de 1 € (recomendado).
+2. Habilitar «Cloud Text-to-Speech API».
+3. Credenciales → Clave de API, restringida solo a Cloud Text-to-Speech API (que no la pegue en el chat).
+4. Secret de GitHub `GOOGLE_TTS_API_KEY`.
+5. Después: probar sin gastar LLM con *Run workflow* marcando «reenviar» (o
+   `gh workflow run gaceta.yml -f reenviar=true -f forzar=false`) y mirar en el log
+   «Audio generado con Google». Si Google da 400/403, revisar el nombre de voz o las
+   restricciones de la clave; mientras tanto el audio sale con Edge (reserva).
+6. Si a Hodei no le convencen Aoede/Charon, probar otras Chirp 3 HD (`voces_google:`).
+   Opcional: poner también la clave en `.env` local (y `SMTP_PASSWORD` real) para probar desde el PC;
+   hoy el `.env` local no tiene credenciales SMTP válidas.
+
+**Hecho el 26/11/2026, pendiente de ver en la edición real del 27/11** (primera con todo):
+- Disparo externo de cron-job.org a las 7:05 Madrid (token fine-grained de Hodei, *Actions: read
+  and write*; apuntar su caducidad). Comprobar que la edición llegó sola y a su hora.
+- Longitud: log «Verificador: X → Y palabras», Y ≲ 2.420, y cabecera «11 min de lectura».
+- Fotos nítidas (og:image y versión grande de BBC/Guardian).
+- Correo con MP3 adjunto (~15 min, dos voces turnándose).
+- El juez del 26/11 pidió más variedad (demasiado Euskadi/local, poca América Latina, cultura
+  y deportes): idea a valorar con Hodei, no hecha.
+
 ## Ideas pendientes (roadmap)
 - Herramienta `buscar_mas(tema)` para el redactor cuando un tema tenga una sola fuente.
-- Canal de entrega: de momento solo `archivo/` en el repo (email/Telegram listos si se añaden los secrets).
+- Canal de entrega: email activo (secrets SMTP_* en GitHub); Telegram listo si se añaden sus secrets.
 - Audio también por Telegram (`sendAudio`) si algún día se activa ese canal; hoy va adjunto al
   correo. WhatsApp descartado: solo es automatizable con la API oficial de Meta; las librerías no
   oficiales arriesgan el bloqueo del número.
