@@ -229,7 +229,7 @@ cayó entera a Edge: por eso `_pedir_google()` reintenta 429/5xx/timeouts (`rein
 Segunda prueba: «Audio generado con Google» (4,1 MB, ~16 min).
 - **Prueba gratuita de Google Cloud (300 $) caduca hacia el 24/02/2027**: antes, activar la
   cuenta completa o la API dejará de responder (el audio caería a Edge, sin romper nada).
-- Pendiente: que Hodei escuche Aoede/Charon; si no le convencen, otras Chirp 3 HD (`voces_google:`).
+- Voces elegidas por Hodei (26/11): Enceladus + Despina intercaladas, a 1.15 (de 18 probadas).
 - Opcional: la clave también en `.env` local (y `SMTP_PASSWORD` real) para probar desde el PC.
 
 **Hecho el 26/11/2026, pendiente de ver en la edición real del 27/11** (primera con todo):
