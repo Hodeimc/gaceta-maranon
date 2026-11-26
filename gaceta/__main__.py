@@ -192,10 +192,21 @@ def main() -> int:
 
     if not args.sin_envio:
         e = cfg.get("entrega", {})
-        if e.get("email") and os.environ.get("SMTP_HOST"):
-            entrega.enviar_email(titulo, final, html)
+        # Un envío fallido (contraseña mal, servidor caído) nunca tumba la gaceta: ya está
+        # guardada en archivo/ y el workflow tiene que poder hacer commit después.
+        if e.get("email"):
+            if not os.environ.get("SMTP_HOST"):
+                log.warning("Email activado en config.yaml pero falta SMTP_HOST: no se envía")
+            else:
+                try:
+                    entrega.enviar_email(titulo, final, html)
+                except Exception as exc:  # noqa: BLE001 — cualquier fallo de envío se registra
+                    log.error("No se pudo enviar el email: %s", exc)
         if e.get("telegram") and os.environ.get("TELEGRAM_BOT_TOKEN"):
-            entrega.enviar_telegram(final)
+            try:
+                entrega.enviar_telegram(final)
+            except Exception as exc:  # noqa: BLE001
+                log.error("No se pudo enviar por Telegram: %s", exc)
 
     # 7. Juez: mide la edición DESPUÉS de enviarla (no la cambia ni retrasa la entrega)
     if cfg.get("juez", False):
