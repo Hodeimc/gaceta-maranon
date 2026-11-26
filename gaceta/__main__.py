@@ -7,6 +7,7 @@ Uso:
   python -m gaceta --solo-recoger    # solo descarga feeds y muestra estadísticas (sin coste de API)
   python -m gaceta check-feeds       # comprueba qué fuentes responden
   python -m gaceta audio             # MP3 de la edición ya guardada de hoy (o --fecha), sin LLM
+  python -m gaceta reenviar          # vuelve a mandar por correo la edición guardada + audio, sin LLM
   python -m gaceta --franja 7-24     # solo ejecuta si en Madrid son entre las 7 y las 24 y aún
                                      # no hay edición de hoy (pensado para GitHub Actions)
 """
@@ -58,7 +59,7 @@ def check_feeds(cfg: dict) -> int:
 
 def main() -> int:
     p = argparse.ArgumentParser(prog="gaceta")
-    p.add_argument("comando", nargs="?", default="run", choices=["run", "check-feeds", "audio"])
+    p.add_argument("comando", nargs="?", default="run", choices=["run", "check-feeds", "audio", "reenviar"])
     p.add_argument("--config", default=str(RAIZ / "config.yaml"))
     p.add_argument("--sin-envio", action="store_true")
     p.add_argument("--solo-recoger", action="store_true")
@@ -92,6 +93,21 @@ def main() -> int:
         ruta = audio.generar_audio(md.read_text(encoding="utf-8"), RAIZ / "audio", fecha_iso,
                                    cfg.get("audio") or {})
         return 0 if ruta else 1
+
+    if args.comando == "reenviar":  # manda otra vez la edición guardada (y su audio): sin LLM
+        md, pagina = carpeta / f"{fecha_iso}.md", carpeta / f"{fecha_iso}.html"
+        if not (md.exists() and pagina.exists()):
+            log.error("No existe la edición de %s en %s", fecha_iso, carpeta)
+            return 1
+        texto = md.read_text(encoding="utf-8")
+        cfg_audio = cfg.get("audio") or {}
+        mp3 = (audio.generar_audio(texto, RAIZ / "audio", fecha_iso, cfg_audio)
+               if cfg_audio.get("activar") else None)
+        # aquí sí dejamos que falle con código 1: es un envío pedido a mano y hay que enterarse
+        entrega.enviar_email(f"{cfg['nombre']} — {fecha_larga(hoy)}", texto,
+                             pagina.read_text(encoding="utf-8"), adjunto=mp3,
+                             max_mb=cfg_audio.get("max_mb", 20))
+        return 0
 
     if args.franja:
         ini, fin = map(int, args.franja.split("-"))

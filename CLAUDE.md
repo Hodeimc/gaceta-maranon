@@ -21,6 +21,8 @@ python -m gaceta --sin-envio --forzar     # genera archivo/HOY.{md,html,sesgo.js
 python -m gaceta                          # edición completa + envío
 python -m gaceta --franja 7-24            # solo actúa desde las 7 h de Madrid (lo usa el workflow)
 python -m gaceta audio [--fecha AAAA-MM-DD]  # MP3 de una edición ya guardada (gratis, sin LLM)
+python -m gaceta reenviar [--fecha …]     # reenvía por correo la edición guardada + audio (sin LLM);
+                                          # en Actions: Run workflow con «reenviar» marcado
 python -m gaceta --sin-envio --forzar --fecha MAÑANA  # prueba realista de la memoria: compara
                                           # con la edición REAL de hoy (mueve luego archivo/MAÑANA.*)
 ```

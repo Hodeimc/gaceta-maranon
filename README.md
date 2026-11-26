@@ -89,6 +89,7 @@ cp .env.example .env        # datos de email (y ANTHROPIC_API_KEY solo si usas b
 # backend suscripcion: instala Claude Code e inicia sesión con tu cuenta Pro (`claude`)
 python -m gaceta check-feeds        # ✓/✗ por fuente
 python -m gaceta audio              # MP3 de la edición ya guardada de hoy (gratis, sin LLM)
+python -m gaceta reenviar           # reenvía por correo la edición guardada + audio (sin LLM)
 python -m gaceta --solo-recoger     # cuenta titulares, sin llamar al LLM
 python -m gaceta --sin-envio        # genera archivo/HOY.html sin enviarlo
 python -m gaceta --forzar           # edición completa + envío

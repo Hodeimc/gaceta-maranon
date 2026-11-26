@@ -24,6 +24,10 @@ on:
         description: "Regenerar aunque ya exista la edición de hoy"
         type: boolean
         default: true
+      reenviar:
+        description: "Solo reenviar por correo la edición ya guardada de hoy, con audio (sin LLM)"
+        type: boolean
+        default: false
 
 # Nunca dos ejecuciones a la vez (p. ej. cron-job.org y un cron de GitHub en el mismo minuto):
 # la segunda espera, hace checkout con la edición ya guardada y no hace nada.
@@ -65,7 +69,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.forzar }}" != "false" ]; then
+          if [ "${{ inputs.reenviar }}" = "true" ]; then
+            python -m gaceta reenviar            # no gasta LLM: lee archivo/HOY.md y .html
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.forzar }}" != "false" ]; then
             python -m gaceta --forzar
           else
             python -m gaceta --franja 7-24   # desde las 7:00 de Madrid; una vez al día
