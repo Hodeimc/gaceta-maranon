@@ -20,6 +20,7 @@ python -m gaceta --solo-recoger           # descarga y cuenta titulares, SIN lla
 python -m gaceta --sin-envio --forzar     # genera archivo/HOY.{md,html,sesgo.json} sin enviar (gasta LLM)
 python -m gaceta                          # edición completa + envío
 python -m gaceta --franja 7-24            # solo actúa desde las 7 h de Madrid (lo usa el workflow)
+python -m gaceta audio [--fecha AAAA-MM-DD]  # MP3 de una edición ya guardada (gratis, sin LLM)
 python -m gaceta --sin-envio --forzar --fecha MAÑANA  # prueba realista de la memoria: compara
                                           # con la edición REAL de hoy (mueve luego archivo/MAÑANA.*)
 ```
@@ -28,7 +29,7 @@ python -m gaceta --sin-envio --forzar --fecha MAÑANA  # prueba realista de la m
 ```
 recolector → dedup → editor jefe (LLM) → archivista (LLM) → breves Euskadi (LLM, + archivista) → elegir_articulos (5 candidatos) → extractor
   → quedarse_con_legibles (3) → analista de sesgo (LLM) → redactor (LLM) → verificador (LLM)
-  → guardarraíl de neutralidad (LLM) → corrector de neutralidad (LLM) → entrega → juez (LLM)
+  → guardarraíl de neutralidad (LLM) → corrector de neutralidad (LLM) → audio (MP3) → entrega → juez (LLM)
 ```
 Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `claude -p`, o `api` = SDK).
 
@@ -43,6 +44,7 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 | `gaceta/extractor.py` | Texto completo con trafilatura, recortado a `palabras_por_articulo`; fallback al resumen RSS; se salta artículos que ya traen `texto` | No |
 | `gaceta/juez.py` | Evaluador: métricas deterministas + valoración del LLM (1–5 en claridad, contexto, neutralidad, variedad) | Sí |
 | `gaceta/entrega.py` | Markdown→HTML con CSS de periódico, guardar en `archivo/` (+ `.sesgo.json`, `.juez.json`, `metricas.jsonl`), ediciones y titulares previos para el archivista, email SMTP_SSL, Telegram troceado | No |
+| `gaceta/audio.py` | Markdown → texto para el oído (sin *Fuentes* ni URLs) → MP3 con `edge-tts` en `audio/` (fuera de git); nunca lanza | No |
 | `config.yaml` | Fuentes, secciones, modelos, tamaños, canales de entrega | — |
 | `.github/workflows/gaceta.yml` | Cron diario + commit de la edición | — |
 | `tests/test_offline.py` | E2E con `requests.get` y `BackendFalso`; test de `claude -p` con `subprocess.run` simulado | — |
@@ -121,6 +123,11 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   llevan el tamaño en la URL (BBC 976, Guardian 1000). Nada de reescalar con IA: inventa detalle. Las breves (Euskadi) no
   llevan. Fotos de prensa: aceptable para uso personal; si la gaceta se difunde, replantearlo.
   Nada de imágenes generadas por IA (en noticias pueden pasar por reales).
+- **Audio adjunto al correo** (`audio:`, 26/11/2026; en vez de Telegram, a petición de Hodei).
+  `edge-tts` (voz `es-ES-ElviraNeural`, +10 % → ~15 min con ~2.420 palabras, ~5,5 MB). No es API
+  oficial: si falla, `generar_audio()` devuelve None y el correo sale solo con texto. El MP3 va a
+  `audio/` (en .gitignore), **nunca a `archivo/`** (~2 GB/año en git). El correo pasa a
+  `multipart/mixed` (alternativas texto/HTML + MP3); si supera `max_mb`, sale sin audio (Gmail: 25 MB).
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.
   Métricas deterministas + puntuaciones 1–5 validadas. `metricas.jsonl` tiene una línea por día
   (regenerar con --forzar la sustituye). Úsalo para comparar antes/después de cada cambio.
@@ -211,19 +218,6 @@ gaceta` evita dos ejecuciones simultáneas; los cron de GitHub quedan como respa
 ## Ideas pendientes (roadmap)
 - Herramienta `buscar_mas(tema)` para el redactor cuando un tema tenga una sola fuente.
 - Canal de entrega: de momento solo `archivo/` en el repo (email/Telegram listos si se añaden los secrets).
-- **Gaceta en audio (MP3) por Telegram** — siguiente tarea acordada con Hodei (24/11/2026), para
-  escucharla en el móvil:
-  1. Hodei crea el bot con @BotFather y añade los secrets `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`
-     (guiarle paso a paso; que no pegue el token en la conversación).
-  2. Nuevo `gaceta/audio.py` (sin LLM): limpiar el Markdown para el oído (sin `*Fuentes*` ni URLs,
-     pausas entre noticias) y sintetizar con `edge-tts` (voz neural es-ES, gratis, sin clave; no es
-     API oficial de Microsoft → si falla, la gaceta sigue en texto, como una fuente caída).
-  3. Enviar con `sendAudio` de Telegram además del texto. **No guardar el MP3 en `archivo/`**
-     (~3 MB/día ≈ 1 GB/año en git).
-  4. Parámetros en `config.yaml` (activar, voz, velocidad), `requirements.txt`, test offline
-     con mocks y README.
-  - Referencia: la edición de ~2.000 palabras da ~13–14 min de audio. Objetivo acordado: ~15 min
-    con la edición de ~2.420 palabras → voz a +10 % (`rate="+10%"`).
-  - WhatsApp descartado: solo es automatizable con la API oficial de Meta (cuenta de desarrollador,
-    plantillas aprobadas); las librerías no oficiales arriesgan el bloqueo del número. Hodei puede
-    reenviar el audio de Telegram a WhatsApp a mano.
+- Audio también por Telegram (`sendAudio`) si algún día se activa ese canal; hoy va adjunto al
+  correo. WhatsApp descartado: solo es automatizable con la API oficial de Meta; las librerías no
+  oficiales arriesgan el bloqueo del número.

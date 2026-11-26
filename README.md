@@ -34,7 +34,7 @@ enlaces a las fuentes.
 | Editor de buenas noticias | `gaceta/agentes.py` | Busca entre todos los titulares al menos 2 hechos positivos y verificables (ciencia, naturaleza, logros sociales). Van al final como **extensión**: no quitan palabras a las demás noticias. |
 | Corrector de neutralidad | `gaceta/agentes.py` | Convierte los avisos del guardarraíl en sustituciones frase a frase. El código solo aplica las seguras: no puede añadir cifras, enlaces ni tocar las fuentes. |
 | Juez | `gaceta/juez.py` | **Evaluador.** Tras enviar, mide la edición: métricas (fuentes, regiones, % de texto completo, repetidos, sesgo…) y nota de 1 a 5 en claridad, contexto, neutralidad y variedad. Histórico en `archivo/metricas.jsonl`. |
-| Repartidor | `gaceta/entrega.py` | Guarda `archivo/AAAA-MM-DD.md/.html` y lo envía por email (HTML con estilo de periódico) o Telegram. Cada noticia lleva la foto principal de una de sus fuentes (del RSS o la `og:image` de la página), con crédito y enlace al artículo; se enlaza, no se guarda (`imagenes:` en `config.yaml`). Guarda también el informe interno `AAAA-MM-DD.sesgo.json`. |
+| Repartidor | `gaceta/entrega.py` | Guarda `archivo/AAAA-MM-DD.md/.html` y lo envía por email (HTML con estilo de periódico) o Telegram. Cada noticia lleva la foto principal de una de sus fuentes (del RSS o la `og:image` de la página), con crédito y enlace al artículo; se enlaza, no se guarda (`imagenes:` en `config.yaml`). Guarda también el informe interno `AAAA-MM-DD.sesgo.json`. Adjunta al correo la edición en audio (MP3, ~15 min) que crea `gaceta/audio.py` con `edge-tts` (gratis; si falla, el correo sale solo con texto; `audio:` en `config.yaml`). |
 
 ### ¿Agente o guardarraíl?
 - Un **agente** razona y produce información nueva que cambia lo que hace la etapa siguiente. El
@@ -88,6 +88,7 @@ pip install -r requirements.txt
 cp .env.example .env        # datos de email (y ANTHROPIC_API_KEY solo si usas backend: api)
 # backend suscripcion: instala Claude Code e inicia sesión con tu cuenta Pro (`claude`)
 python -m gaceta check-feeds        # ✓/✗ por fuente
+python -m gaceta audio              # MP3 de la edición ya guardada de hoy (gratis, sin LLM)
 python -m gaceta --solo-recoger     # cuenta titulares, sin llamar al LLM
 python -m gaceta --sin-envio        # genera archivo/HOY.html sin enviarlo
 python -m gaceta --forzar           # edición completa + envío

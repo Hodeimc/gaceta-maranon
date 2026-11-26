@@ -829,6 +829,39 @@ def test_fotos():
     assert 'class="foto"' not in entrega.a_html(md, "G", ["Europa", "Euskadi"])
 
 
+def test_audio(tmp_path):
+    """Texto para el oído sin fuentes ni URLs; un fallo de edge-tts no tumba nada; el MP3 va
+    adjunto al correo (multipart/mixed) y, si pesa demasiado, el correo sale sin él."""
+    from gaceta import audio
+
+    md = ("# Gaceta — jueves 26\n\n> **En tres frases:** Pasa algo.\n\n## Europa\n\n"
+          "**Titular uno**. Texto con [enlace](https://x.es) y https://y.es suelta.\n"
+          "*Fuentes: [M](https://m.es/1)*\n\n---\n\nFuentes no disponibles: Z")
+    texto = audio.texto_para_audio(md)
+    assert texto.startswith("Gaceta. jueves 26.")
+    assert "En tres frases: Pasa algo." in texto and "\n\nEuropa.\n\n" in texto
+    assert "Titular uno. Texto con enlace y suelta." in texto
+    assert "http" not in texto and "*" not in texto and "Fuentes" not in texto
+
+    def falso(texto, ruta, voz, velocidad):
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_bytes(b"ID3" + b"0" * 100)
+
+    with mock.patch("gaceta.audio.sintetizar", falso):
+        ruta = audio.generar_audio(md, tmp_path / "audio", "2026-11-26", {})
+    assert ruta is not None and ruta.name == "2026-11-26.mp3"
+    with mock.patch("gaceta.audio.sintetizar", side_effect=OSError("sin red")):
+        assert audio.generar_audio(md, tmp_path / "otro", "2026-11-26", {}) is None
+
+    msg = entrega.mensaje_email("Asunto", "a@x.es", "b@x.es", md, "<p>hola</p>", ruta)
+    assert msg.get_content_type() == "multipart/mixed"
+    adjuntos = [p for p in msg.walk() if p.get_content_type() == "audio/mpeg"]
+    assert len(adjuntos) == 1 and adjuntos[0].get_filename() == "2026-11-26.mp3"
+    sin = entrega.mensaje_email("Asunto", "a@x.es", "b@x.es", md, "<p>hola</p>", ruta, max_mb=0)
+    assert sin.get_content_type() == "multipart/alternative"
+    assert entrega.mensaje_email("A", "a", "b", md, "h").get_content_type() == "multipart/alternative"
+
+
 if __name__ == "__main__":
     import tempfile
     with tempfile.TemporaryDirectory() as d:
@@ -848,6 +881,8 @@ if __name__ == "__main__":
         test_juez(Path(d))
     test_lector_prefiere_legibles()
     test_corrector_neutralidad()
+    with tempfile.TemporaryDirectory() as d:
+        test_audio(Path(d))
     test_reintentos_llm()
     test_editor_plan_b()
     test_backend_suscripcion()

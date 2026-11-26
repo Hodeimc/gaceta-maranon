@@ -6,6 +6,7 @@ Uso:
   python -m gaceta --sin-envio       # genera y guarda, pero no envía
   python -m gaceta --solo-recoger    # solo descarga feeds y muestra estadísticas (sin coste de API)
   python -m gaceta check-feeds       # comprueba qué fuentes responden
+  python -m gaceta audio             # MP3 de la edición ya guardada de hoy (o --fecha), sin LLM
   python -m gaceta --franja 7-24     # solo ejecuta si en Madrid son entre las 7 y las 24 y aún
                                      # no hay edición de hoy (pensado para GitHub Actions)
 """
@@ -22,7 +23,7 @@ from zoneinfo import ZoneInfo
 import yaml
 from dotenv import load_dotenv
 
-from . import agentes, entrega, juez, llm, repeticiones
+from . import agentes, audio, entrega, juez, llm, repeticiones
 from .dedup import deduplicar
 from .extractor import leer_articulos
 from .recolector import descargar_feed, parsear, recolectar
@@ -57,7 +58,7 @@ def check_feeds(cfg: dict) -> int:
 
 def main() -> int:
     p = argparse.ArgumentParser(prog="gaceta")
-    p.add_argument("comando", nargs="?", default="run", choices=["run", "check-feeds"])
+    p.add_argument("comando", nargs="?", default="run", choices=["run", "check-feeds", "audio"])
     p.add_argument("--config", default=str(RAIZ / "config.yaml"))
     p.add_argument("--sin-envio", action="store_true")
     p.add_argument("--solo-recoger", action="store_true")
@@ -82,6 +83,15 @@ def main() -> int:
         hoy = hoy.replace(year=d.year, month=d.month, day=d.day)
     fecha_iso = hoy.strftime("%Y-%m-%d")
     carpeta = RAIZ / "archivo"
+
+    if args.comando == "audio":  # rehace el MP3 de una edición guardada: gratis, sin LLM
+        md = carpeta / f"{fecha_iso}.md"
+        if not md.exists():
+            log.error("No existe %s", md)
+            return 1
+        ruta = audio.generar_audio(md.read_text(encoding="utf-8"), RAIZ / "audio", fecha_iso,
+                                   cfg.get("audio") or {})
+        return 0 if ruta else 1
 
     if args.franja:
         ini, fin = map(int, args.franja.split("-"))
@@ -192,6 +202,11 @@ def main() -> int:
     if cfg.get("analizar_sesgo") or cfg.get("guardarrail_neutralidad"):
         log.info("Informe de sesgo en %s", entrega.guardar_sesgo(temas, auditoria, carpeta, fecha_iso))
 
+    # 6b. Audio (sin LLM): también con --sin-envio, para poder escucharlo en local
+    mp3 = None
+    if (cfg.get("audio") or {}).get("activar"):
+        mp3 = audio.generar_audio(final, RAIZ / "audio", fecha_iso, cfg["audio"])
+
     if not args.sin_envio:
         e = cfg.get("entrega", {})
         # Un envío fallido (contraseña mal, servidor caído) nunca tumba la gaceta: ya está
@@ -201,7 +216,8 @@ def main() -> int:
                 log.warning("Email activado en config.yaml pero falta SMTP_HOST: no se envía")
             else:
                 try:
-                    entrega.enviar_email(titulo, final, html)
+                    entrega.enviar_email(titulo, final, html, adjunto=mp3,
+                                         max_mb=(cfg.get("audio") or {}).get("max_mb", 20))
                 except Exception as exc:  # noqa: BLE001 — cualquier fallo de envío se registra
                     log.error("No se pudo enviar el email: %s", exc)
         if e.get("telegram") and os.environ.get("TELEGRAM_BOT_TOKEN"):

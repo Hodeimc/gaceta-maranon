@@ -68,6 +68,15 @@ imagenes:
   activar: true
   secciones_sin_foto: ["Euskadi"]   # las breves son cortas: la foto pesaría más que el texto
 
+# Audio: la edición leída en voz alta (MP3), adjunta al correo. Sin LLM: edge-tts (voces
+# neurales de Microsoft Edge, gratis, sin clave; no es API oficial: si falla, va solo el texto).
+# Se guarda en audio/ (fuera de git), no en archivo/. ~2.420 palabras a +10 % ≈ 15 min, ~5 MB.
+audio:
+  activar: true
+  voz: "es-ES-ElviraNeural"    # otras de España: es-ES-AlvaroNeural, es-ES-XimenaNeural
+  velocidad: "+10%"            # formato de edge-tts: "+0%" normal, "+10%" algo más rápido
+  max_mb: 20                   # Gmail rechaza correos de más de 25 MB: por encima, sin audio
+
 # Juez: mide cada edición (métricas + valoración del LLM) DESPUÉS de enviarla, sin cambiarla.
 # Guarda archivo/AAAA-MM-DD.juez.json y una línea por día en archivo/metricas.jsonl
 juez: true

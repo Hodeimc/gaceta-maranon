@@ -8,6 +8,7 @@ import os
 import re
 import smtplib
 from datetime import date
+from email.mime.audio import MIMEAudio
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -285,12 +286,33 @@ def guardar_evaluacion(informe: dict, carpeta: Path, fecha_iso: str) -> Path:
     return ruta
 
 
-def enviar_email(asunto: str, md: str, html: str) -> None:
+def mensaje_email(asunto: str, remitente: str, destino: str, md: str, html: str,
+                  adjunto: Path | None = None, max_mb: float = 20) -> MIMEMultipart:
+    """El correo: texto + HTML como «alternativas» (el cliente elige cuál pinta) y, si hay
+    audio, un mensaje «mixed» que envuelve esas alternativas y el MP3 adjunto. Gmail rechaza
+    correos de más de 25 MB: un adjunto mayor que `max_mb` no se adjunta (solo se avisa)."""
+    cuerpo = MIMEMultipart("alternative")
+    cuerpo.attach(MIMEText(md, "plain", "utf-8"))
+    cuerpo.attach(MIMEText(html, "html", "utf-8"))
+    msg = cuerpo
+    if adjunto is not None:
+        mb = adjunto.stat().st_size / 1_000_000
+        if mb > max_mb:
+            log.warning("El audio ocupa %.1f MB (> %s MB): se envía sin él", mb, max_mb)
+        else:
+            msg = MIMEMultipart("mixed")
+            msg.attach(cuerpo)
+            audio = MIMEAudio(adjunto.read_bytes(), "mpeg")
+            audio.add_header("Content-Disposition", "attachment", filename=adjunto.name)
+            msg.attach(audio)
+    msg["Subject"], msg["From"], msg["To"] = asunto, remitente, destino
+    return msg
+
+
+def enviar_email(asunto: str, md: str, html: str, adjunto: Path | None = None,
+                 max_mb: float = 20) -> None:
     host, user = os.environ["SMTP_HOST"], os.environ["SMTP_USER"]
-    msg = MIMEMultipart("alternative")
-    msg["Subject"], msg["From"], msg["To"] = asunto, user, os.environ["EMAIL_TO"]
-    msg.attach(MIMEText(md, "plain", "utf-8"))
-    msg.attach(MIMEText(html, "html", "utf-8"))
+    msg = mensaje_email(asunto, user, os.environ["EMAIL_TO"], md, html, adjunto, max_mb)
     with smtplib.SMTP_SSL(host, int(os.environ.get("SMTP_PORT", 465))) as s:
         s.login(user, os.environ["SMTP_PASSWORD"])
         s.sendmail(user, os.environ["EMAIL_TO"].split(","), msg.as_string())
