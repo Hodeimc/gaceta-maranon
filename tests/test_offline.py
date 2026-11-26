@@ -902,15 +902,35 @@ def test_audio(tmp_path):
         "es-ES-Chirp3-HD-Aoede", "es-ES-Chirp3-HD-Charon"] * 2
     assert "speakingRate" not in peticiones[0][1]["audioConfig"]
 
-    # si Google falla (cuota, clave mal), se rehace entero con edge-tts
+    # un 503 pasajero se reintenta (con espera) y el audio sigue siendo de Google
+    respuestas = iter([503, 200, 200, 200, 200])
+    esperas = []
+
+    def post_503(url, json, headers, timeout):
+        codigo = next(respuestas)
+        return SimpleNamespace(status_code=codigo, text="UNAVAILABLE",
+                               json=lambda: {"audioContent": base64.b64encode(b"g").decode()})
+
+    with mock.patch.dict("os.environ", {"GOOGLE_TTS_API_KEY": "CLAVE"}), \
+            mock.patch("gaceta.audio.requests.post", post_503), \
+            mock.patch("gaceta.audio.time.sleep", esperas.append):
+        ruta = audio.generar_audio(md2, tmp_path / "g503", "2026-11-26", {})
+    assert ruta.read_bytes() == b"g" * 4 and esperas == [5.0]
+
+    # si Google falla (cuota, clave mal), se rehace entero con edge-tts; un 403 no se reintenta
+    llamadas_mal = []
+
     def post_mal(url, json, headers, timeout):
+        llamadas_mal.append(1)
         return SimpleNamespace(status_code=403, text="denegado")
 
     with mock.patch.dict("os.environ", {"GOOGLE_TTS_API_KEY": "CLAVE"}), \
             mock.patch("gaceta.audio.requests.post", post_mal), \
+            mock.patch("gaceta.audio.time.sleep", esperas.append), \
             mock.patch("gaceta.audio.sintetizar", falso):
         ruta = audio.generar_audio(md2, tmp_path / "r", "2026-11-26", {})
     assert ruta is not None and ruta.read_bytes().startswith(b"ID3")
+    assert len(llamadas_mal) == 1 and esperas == [5.0]
 
     msg = entrega.mensaje_email("Asunto", "a@x.es", "b@x.es", md, "<p>hola</p>", ruta)
     assert msg.get_content_type() == "multipart/mixed"

@@ -79,6 +79,8 @@ audio:
     - "es-ES-Chirp3-HD-Aoede"  # Zephyr… · masculinas: Charon, Puck, Fenrir, Orus…
     - "es-ES-Chirp3-HD-Charon"
   velocidad_google: 1.0        # 1.0 = natural; 1.1 = un 10 % más rápido
+  reintentos_google: 3         # por petición, solo en errores pasajeros (429/5xx, timeouts)
+  espera_google_segundos: 5    # backoff: 5 s, 10 s, 20 s
   voces:                       # reserva edge-tts (otra de España: es-ES-XimenaNeural)
     - "es-ES-ElviraNeural"
     - "es-ES-AlvaroNeural"

@@ -27,6 +27,7 @@ import base64
 import logging
 import os
 import re
+import time
 from pathlib import Path
 
 import requests
@@ -124,8 +125,36 @@ def _partir(texto: str, max_bytes: int = _MAX_BYTES_GOOGLE) -> list[str]:
     return piezas
 
 
+_PASAJEROS = {429, 500, 502, 503, 504}  # saturación o caída momentánea: vale la pena reintentar
+
+
+def _pedir_google(cuerpo: dict, cabeceras: dict, timeout: int, reintentos: int,
+                  espera: float) -> bytes:
+    """Una petición a Google TTS con reintentos y backoff (espera, 2×espera…), solo para los
+    errores pasajeros (429/5xx, timeouts). Un 400/403 (voz o clave mal) falla a la primera:
+    repetirlo no lo arregla. Así un 503 suelto no tira las ~40 peticiones ya hechas."""
+    for intento in range(reintentos + 1):
+        try:
+            r = requests.post(GOOGLE_TTS, json=cuerpo, headers=cabeceras, timeout=timeout)
+        except (requests.Timeout, requests.ConnectionError) as e:
+            error = f"sin respuesta de Google TTS ({type(e).__name__})"
+        else:
+            if r.status_code == 200:
+                return base64.b64decode(r.json()["audioContent"])
+            error = f"Google TTS respondió {r.status_code}: {r.text[:200]}"
+            if r.status_code not in _PASAJEROS:
+                raise RuntimeError(error)
+        if intento < reintentos:
+            pausa = espera * 2 ** intento
+            log.info("%s; reintento %d/%d en %.0f s", error.split(":")[0], intento + 1,
+                     reintentos, pausa)
+            time.sleep(pausa)
+    raise RuntimeError(error)
+
+
 def sintetizar_google(trozos: list[str], ruta: Path, voces: list[str], velocidad: float,
-                      clave: str, timeout: int = 60) -> None:
+                      clave: str, timeout: int = 60, reintentos: int = 3,
+                      espera: float = 5.0) -> None:
     """Como `sintetizar`, pero con la API de Google Cloud (voces Chirp 3 HD). La clave va en
     una cabecera, nunca en la URL: así no aparece en ningún mensaje de error ni en los logs."""
     cabeceras = {"X-Goog-Api-Key": clave, "Content-Type": "application/json"}
@@ -139,10 +168,7 @@ def sintetizar_google(trozos: list[str], ruta: Path, voces: list[str], velocidad
                           "audioConfig": {"audioEncoding": "MP3"}}
                 if velocidad != 1.0:
                     cuerpo["audioConfig"]["speakingRate"] = velocidad
-                r = requests.post(GOOGLE_TTS, json=cuerpo, headers=cabeceras, timeout=timeout)
-                if r.status_code != 200:
-                    raise RuntimeError(f"Google TTS respondió {r.status_code}: {r.text[:200]}")
-                f.write(base64.b64decode(r.json()["audioContent"]))
+                f.write(_pedir_google(cuerpo, cabeceras, timeout, reintentos, espera))
 
 
 def generar_audio(md: str, carpeta: Path, fecha_iso: str, cfg: dict) -> Path | None:
@@ -156,8 +182,10 @@ def generar_audio(md: str, carpeta: Path, fecha_iso: str, cfg: dict) -> Path | N
         if clave:
             voces_g = cfg.get("voces_google") or ["es-ES-Chirp3-HD-Aoede", "es-ES-Chirp3-HD-Charon"]
             vel_g = float(cfg.get("velocidad_google", 1.0))
+            reint_g = int(cfg.get("reintentos_google", 3))
+            espera_g = float(cfg.get("espera_google_segundos", 5))
             intentos.append(("Google", voces_g, lambda: sintetizar_google(
-                trozos, ruta, voces_g, vel_g, clave)))
+                trozos, ruta, voces_g, vel_g, clave, reintentos=reint_g, espera=espera_g)))
         else:
             log.info("Sin GOOGLE_TTS_API_KEY: el audio se hace con edge-tts")
     voces_e = cfg.get("voces") or ["es-ES-ElviraNeural", "es-ES-AlvaroNeural"]
