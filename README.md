@@ -107,7 +107,7 @@ genera una y ponla en `SMTP_PASSWORD`.
 2. En tu PC ejecuta `claude setup-token` y copia el token que genera (va ligado a tu suscripción;
    no lo compartas).
 3. *Settings → Secrets and variables → Actions → New repository secret*: añade
-   `CLAUDE_CODE_OAUTH_TOKEN` (el token del paso 2), `GUARDIAN_API_KEY` y, si quieres recibirla por email, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_TO`
+   `CLAUDE_CODE_OAUTH_TOKEN` (el token del paso 2), `GUARDIAN_API_KEY` y, si quieres recibirla por email, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_TO`, y `GOOGLE_TTS_API_KEY` para que el audio use las voces naturales de Google (Chirp 3 HD; sin ella, edge-tts)
    (y los de Telegram si los usas). `ANTHROPIC_API_KEY` solo hace falta con `backend: api`.
 4. Pestaña *Actions* → «Gaceta Marañón (diaria)» → **Run workflow** para probarla ya.
 

@@ -68,15 +68,21 @@ imagenes:
   activar: true
   secciones_sin_foto: ["Euskadi"]   # las breves son cortas: la foto pesaría más que el texto
 
-# Audio: la edición leída en voz alta (MP3), adjunta al correo. Sin LLM: edge-tts (voces
-# neurales de Microsoft Edge, gratis, sin clave; no es API oficial: si falla, va solo el texto).
-# Se guarda en audio/ (fuera de git), no en archivo/. ~2.420 palabras a +10 % ≈ 15 min, ~5 MB.
+# Audio: la edición leída en voz alta (MP3), adjunta al correo. Sin LLM. Dos voces se turnan
+# noticia a noticia (la 1.ª lee cabecera y resumen). Se guarda en audio/ (fuera de git).
+# Motor principal: Google Cloud Chirp 3 HD (natural; necesita GOOGLE_TTS_API_KEY; ~450.000
+# caracteres/mes, dentro del millón gratuito). Reserva: edge-tts (gratis, sin clave, más robótico).
 audio:
   activar: true
-  voces:                       # se turnan noticia a noticia (la 1.ª lee cabecera y resumen)
+  motor: "google"              # "google" (con reserva en edge) o "edge" (solo edge-tts)
+  voces_google:                # Chirp 3 HD en español de España. Femeninas: Aoede, Kore, Leda,
+    - "es-ES-Chirp3-HD-Aoede"  # Zephyr… · masculinas: Charon, Puck, Fenrir, Orus…
+    - "es-ES-Chirp3-HD-Charon"
+  velocidad_google: 1.0        # 1.0 = natural; 1.1 = un 10 % más rápido
+  voces:                       # reserva edge-tts (otra de España: es-ES-XimenaNeural)
     - "es-ES-ElviraNeural"
-    - "es-ES-AlvaroNeural"     # otra de España: es-ES-XimenaNeural. Con una sola, no hay turnos
-  velocidad: "+10%"            # formato de edge-tts: "+0%" normal, "+10%" algo más rápido
+    - "es-ES-AlvaroNeural"
+  velocidad: "+0%"             # edge-tts: más rápido suena más robótico
   max_mb: 20                   # Gmail rechaza correos de más de 25 MB: por encima, sin audio
 
 # Juez: mide cada edición (métricas + valoración del LLM) DESPUÉS de enviarla, sin cambiarla.

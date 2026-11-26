@@ -126,9 +126,12 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   llevan. Fotos de prensa: aceptable para uso personal; si la gaceta se difunde, replantearlo.
   Nada de imágenes generadas por IA (en noticias pueden pasar por reales).
 - **Audio adjunto al correo** (`audio:`, 26/11/2026; en vez de Telegram, a petición de Hodei).
-  `edge-tts` (voces Elvira y Álvaro turnándose noticia a noticia, `voces:`; cada noticia se
-  sintetiza aparte y los trozos MP3 se pegan; +10 % → ~15 min con ~2.420 palabras, ~5,5 MB). No es API
-  oficial: si falla, `generar_audio()` devuelve None y el correo sale solo con texto. El MP3 va a
+  Dos voces se turnan noticia a noticia; cada noticia se sintetiza aparte y los trozos MP3 se
+  pegan. Motor principal **Google Chirp 3 HD** (26/11/2026: Hodei encontró las de Edge «súper
+  robóticas»; `GOOGLE_TTS_API_KEY`, clave en cabecera, nunca en la URL; ~450.000 caracteres/mes,
+  dentro del millón gratis; trozos > 4.500 bytes se parten entre frases). Reserva: `edge-tts`
+  (no es API oficial). Si Google falla, se rehace entero con Edge (nunca motores mezclados); si
+  fallan los dos, `generar_audio()` devuelve None y el correo sale solo con texto. El MP3 va a
   `audio/` (en .gitignore), **nunca a `archivo/`** (~2 GB/año en git). El correo pasa a
   `multipart/mixed` (alternativas texto/HTML + MP3); si supera `max_mb`, sale sin audio (Gmail: 25 MB).
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.
@@ -211,7 +214,7 @@ gaceta` evita dos ejecuciones simultáneas; los cron de GitHub quedan como respa
 - Si añades una variable secreta: `.env.example` (con valor de ejemplo) + `env:` del workflow +
   mención en README.
 - No añadas fuentes que requieran login o saltarse muros de pago (tampoco falsear el User-Agent).
-- Secrets actuales: `CLAUDE_CODE_OAUTH_TOKEN`, `GUARDIAN_API_KEY`, opcionales `ANTHROPIC_API_KEY`, SMTP_* y TELEGRAM_*.
+- Secrets actuales: `CLAUDE_CODE_OAUTH_TOKEN`, `GUARDIAN_API_KEY`, opcionales `ANTHROPIC_API_KEY`, `GOOGLE_TTS_API_KEY`, SMTP_* y TELEGRAM_*.
 
 ## Al añadir algo, actualiza también
 - `README.md` (uso y tabla de agentes) si cambia el comportamiento visible.

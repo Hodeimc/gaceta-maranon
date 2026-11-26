@@ -1,15 +1,21 @@
 """Gaceta en audio: convierte la edición en un MP3 para escucharla (sin LLM).
 
 Dos pasos:
-1. `texto_para_audio()` adapta el Markdown al oído: fuera las líneas de *Fuentes*, los enlaces,
+1. `segmentos()` adapta el Markdown al oído: fuera las líneas de *Fuentes*, los enlaces,
    las URLs y las marcas de formato; cada sección y cada noticia, en su propio párrafo para
    que la voz haga pausa.
 2. `sintetizar()` lo lee con `edge-tts` (voces neurales de Microsoft Edge, gratis y sin clave),
    turnando las voces de `voces:` noticia a noticia, como en un informativo de radio con dos
    presentadores. Cada noticia se sintetiza aparte y los trozos se pegan en un solo MP3: todas
    las voces dan el mismo formato (24 kHz, mono), así que basta con escribirlos seguidos.
-   No es una API oficial: puede fallar o cambiar sin aviso. Por eso `generar_audio()` nunca
-   lanza: si falla, devuelve None y la gaceta sigue en texto, como con una fuente caída.
+   No es una API oficial: puede fallar o cambiar sin aviso.
+
+Dos motores, con reserva (el mismo patrón que el plan B del editor jefe):
+- `google` (principal): voces Chirp 3 HD de Google Cloud, mucho más naturales. Necesita
+  GOOGLE_TTS_API_KEY; ~450.000 caracteres al mes entran en el millón gratuito.
+- `edge` (reserva): si no hay clave o Google falla, se rehace entero con edge-tts. Nunca se
+  mezclan motores en un mismo MP3.
+`generar_audio()` nunca lanza: si fallan los dos, devuelve None y la gaceta va solo en texto.
 
 El MP3 no se guarda en archivo/ (~5 MB al día engordarían el repo): va a `audio/`, que está
 en .gitignore, y de ahí se adjunta al correo.
@@ -17,11 +23,18 @@ en .gitignore, y de ahí se adjunta al correo.
 from __future__ import annotations
 
 import asyncio
+import base64
 import logging
+import os
 import re
 from pathlib import Path
 
+import requests
+
 log = logging.getLogger(__name__)
+
+GOOGLE_TTS = "https://texttospeech.googleapis.com/v1/text:synthesize"
+_MAX_BYTES_GOOGLE = 4500  # Google admite 5.000 bytes de texto por petición: dejamos margen
 
 _ENLACE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 _URL = re.compile(r"https?://\S+")
@@ -95,23 +108,74 @@ def sintetizar(trozos: list[str], ruta: Path, voces: list[str], velocidad: str) 
     asyncio.run(leer())
 
 
+def _partir(texto: str, max_bytes: int = _MAX_BYTES_GOOGLE) -> list[str]:
+    """Divide un trozo largo en piezas de ≤ max_bytes (UTF-8), cortando entre frases."""
+    if len(texto.encode("utf-8")) <= max_bytes:
+        return [texto]
+    piezas, actual = [], ""
+    for frase in re.split(r"(?<=[.!?…])\s+", texto):
+        candidata = f"{actual} {frase}".strip()
+        if actual and len(candidata.encode("utf-8")) > max_bytes:
+            piezas.append(actual)
+            candidata = frase
+        actual = candidata
+    if actual:
+        piezas.append(actual)
+    return piezas
+
+
+def sintetizar_google(trozos: list[str], ruta: Path, voces: list[str], velocidad: float,
+                      clave: str, timeout: int = 60) -> None:
+    """Como `sintetizar`, pero con la API de Google Cloud (voces Chirp 3 HD). La clave va en
+    una cabecera, nunca en la URL: así no aparece en ningún mensaje de error ni en los logs."""
+    cabeceras = {"X-Goog-Api-Key": clave, "Content-Type": "application/json"}
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    with ruta.open("wb") as f:
+        for i, trozo in enumerate(trozos):
+            voz = voces[i % len(voces)]
+            for pieza in _partir(trozo):
+                cuerpo = {"input": {"text": pieza},
+                          "voice": {"languageCode": voz[:5], "name": voz},
+                          "audioConfig": {"audioEncoding": "MP3"}}
+                if velocidad != 1.0:
+                    cuerpo["audioConfig"]["speakingRate"] = velocidad
+                r = requests.post(GOOGLE_TTS, json=cuerpo, headers=cabeceras, timeout=timeout)
+                if r.status_code != 200:
+                    raise RuntimeError(f"Google TTS respondió {r.status_code}: {r.text[:200]}")
+                f.write(base64.b64decode(r.json()["audioContent"]))
+
+
 def generar_audio(md: str, carpeta: Path, fecha_iso: str, cfg: dict) -> Path | None:
     """Crea `carpeta/AAAA-MM-DD.mp3`. Devuelve la ruta, o None si algo falla (nunca lanza)."""
-    voces = cfg.get("voces") or ["es-ES-ElviraNeural", "es-ES-AlvaroNeural"]
-    velocidad = cfg.get("velocidad", "+10%")
     ruta = carpeta / f"{fecha_iso}.mp3"
-    try:
-        trozos = segmentos(md)
-        texto = "\n\n".join(trozos)
-        sintetizar(trozos, ruta, voces, velocidad)
-        if not ruta.exists() or ruta.stat().st_size == 0:
-            raise RuntimeError("edge-tts no generó el archivo")
-    except Exception as e:  # noqa: BLE001 — servicio no oficial: cualquier fallo se registra
-        log.warning("No se pudo generar el audio (%s); la gaceta sigue solo en texto", e)
-        return None
-    mb = ruta.stat().st_size / 1_000_000
-    # ~165 palabras por minuto con la voz a +10 % (aprox.: solo para el log)
-    minutos = round(len(texto.split()) / 165)
-    log.info("Audio generado en %s (%.1f MB, ~%d min, %d trozos, voces %s, %s)", ruta, mb,
-             minutos, len(trozos), " / ".join(voces), velocidad)
-    return ruta
+    trozos = segmentos(md)
+    texto = "\n\n".join(trozos)
+    intentos = []  # (motor, voces, función que sintetiza)
+    clave = os.environ.get("GOOGLE_TTS_API_KEY", "")
+    if cfg.get("motor", "google") == "google":
+        if clave:
+            voces_g = cfg.get("voces_google") or ["es-ES-Chirp3-HD-Aoede", "es-ES-Chirp3-HD-Charon"]
+            vel_g = float(cfg.get("velocidad_google", 1.0))
+            intentos.append(("Google", voces_g, lambda: sintetizar_google(
+                trozos, ruta, voces_g, vel_g, clave)))
+        else:
+            log.info("Sin GOOGLE_TTS_API_KEY: el audio se hace con edge-tts")
+    voces_e = cfg.get("voces") or ["es-ES-ElviraNeural", "es-ES-AlvaroNeural"]
+    vel_e = cfg.get("velocidad", "+0%")
+    intentos.append(("edge-tts", voces_e, lambda: sintetizar(trozos, ruta, voces_e, vel_e)))
+
+    for motor, voces, sintetizar_con in intentos:
+        try:
+            sintetizar_con()
+            if not ruta.exists() or ruta.stat().st_size == 0:
+                raise RuntimeError("no se generó el archivo")
+        except Exception as e:  # noqa: BLE001 — servicio externo: cualquier fallo se registra
+            log.warning("Audio con %s falló (%s)", motor, e)
+            continue
+        mb = ruta.stat().st_size / 1_000_000
+        minutos = round(len(texto.split()) / 160)  # aproximado, solo para el log
+        log.info("Audio generado con %s en %s (%.1f MB, ~%d min, %d trozos, %d caracteres, "
+                 "voces %s)", motor, ruta, mb, minutos, len(trozos), len(texto), " / ".join(voces))
+        return ruta
+    log.warning("No se pudo generar el audio; la gaceta sigue solo en texto")
+    return None

@@ -872,11 +872,45 @@ def test_audio(tmp_path):
         ruta.parent.mkdir(parents=True, exist_ok=True)
         ruta.write_bytes(b"ID3" + b"0" * 100)
 
-    with mock.patch("gaceta.audio.sintetizar", falso):
+    sin_clave = mock.patch.dict("os.environ", {"GOOGLE_TTS_API_KEY": ""})
+    with sin_clave, mock.patch("gaceta.audio.sintetizar", falso):
         ruta = audio.generar_audio(md, tmp_path / "audio", "2026-11-26", {})
     assert ruta is not None and ruta.name == "2026-11-26.mp3"
-    with mock.patch("gaceta.audio.sintetizar", side_effect=OSError("sin red")):
+    with sin_clave, mock.patch("gaceta.audio.sintetizar", side_effect=OSError("sin red")):
         assert audio.generar_audio(md, tmp_path / "otro", "2026-11-26", {}) is None
+
+    # Google Chirp 3 HD: clave en cabecera (nunca en la URL), voces turnadas, textos largos
+    # partidos entre frases (≤ 4.500 bytes por petición)
+    largo = " ".join(["Una frase de prueba bastante larga para llenar."] * 200)
+    piezas = audio._partir(largo)
+    assert len(piezas) > 1 and all(len(p.encode()) <= 4500 for p in piezas)
+    assert " ".join(piezas) == largo
+    import base64
+    peticiones = []
+
+    def post(url, json, headers, timeout):
+        peticiones.append((url, json, headers))
+        return SimpleNamespace(status_code=200, text="",
+                               json=lambda: {"audioContent": base64.b64encode(b"g").decode()})
+
+    with mock.patch.dict("os.environ", {"GOOGLE_TTS_API_KEY": "CLAVE"}), \
+            mock.patch("gaceta.audio.requests.post", post):
+        ruta = audio.generar_audio(md2, tmp_path / "g", "2026-11-26", {})
+    assert ruta.read_bytes() == b"g" * 4
+    assert all("CLAVE" not in u and h["X-Goog-Api-Key"] == "CLAVE" for u, _, h in peticiones)
+    assert [j["voice"]["name"] for _, j, _ in peticiones] == [
+        "es-ES-Chirp3-HD-Aoede", "es-ES-Chirp3-HD-Charon"] * 2
+    assert "speakingRate" not in peticiones[0][1]["audioConfig"]
+
+    # si Google falla (cuota, clave mal), se rehace entero con edge-tts
+    def post_mal(url, json, headers, timeout):
+        return SimpleNamespace(status_code=403, text="denegado")
+
+    with mock.patch.dict("os.environ", {"GOOGLE_TTS_API_KEY": "CLAVE"}), \
+            mock.patch("gaceta.audio.requests.post", post_mal), \
+            mock.patch("gaceta.audio.sintetizar", falso):
+        ruta = audio.generar_audio(md2, tmp_path / "r", "2026-11-26", {})
+    assert ruta is not None and ruta.read_bytes().startswith(b"ID3")
 
     msg = entrega.mensaje_email("Asunto", "a@x.es", "b@x.es", md, "<p>hola</p>", ruta)
     assert msg.get_content_type() == "multipart/mixed"
