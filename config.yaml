@@ -78,7 +78,24 @@ audio:
   voces_google:                # Chirp 3 HD en español de España. Femeninas: Aoede, Kore, Leda,
     - "es-ES-Chirp3-HD-Aoede"  # Zephyr… · masculinas: Charon, Puck, Fenrir, Orus…
     - "es-ES-Chirp3-HD-Charon"
-  velocidad_google: 1.0        # 1.0 = natural; 1.1 = un 10 % más rápido
+    # PRUEBA 26/11 (se revierte): una voz distinta por noticia
+    - "es-ES-Chirp3-HD-Kore"
+    - "es-ES-Chirp3-HD-Puck"
+    - "es-ES-Chirp3-HD-Leda"
+    - "es-ES-Chirp3-HD-Fenrir"
+    - "es-ES-Chirp3-HD-Zephyr"
+    - "es-ES-Chirp3-HD-Orus"
+    - "es-ES-Chirp3-HD-Achernar"
+    - "es-ES-Chirp3-HD-Iapetus"
+    - "es-ES-Chirp3-HD-Callirrhoe"
+    - "es-ES-Chirp3-HD-Enceladus"
+    - "es-ES-Chirp3-HD-Despina"
+    - "es-ES-Chirp3-HD-Schedar"
+    - "es-ES-Chirp3-HD-Sulafat"
+    - "es-ES-Chirp3-HD-Algieba"
+    - "es-ES-Chirp3-HD-Vindemiatrix"
+    - "es-ES-Chirp3-HD-Umbriel"
+  velocidad_google: 1.15       # 1.0 = natural; 1.1 = un 10 % más rápido
   reintentos_google: 3         # por petición, solo en errores pasajeros (429/5xx, timeouts)
   espera_google_segundos: 5    # backoff: 5 s, 10 s, 20 s
   voces:                       # reserva edge-tts (otra de España: es-ES-XimenaNeural)
