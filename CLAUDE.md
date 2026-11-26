@@ -222,20 +222,15 @@ gaceta` evita dos ejecuciones simultáneas; los cron de GitHub quedan como respa
 - `requirements.txt` si añades dependencias (evita dependencias pesadas sin necesidad).
 
 ## Estado actual y tarea en curso (al cerrar la sesión del 26/11/2026)
-**En curso: voces naturales de Google (Chirp 3 HD) para el audio.** El código está hecho, probado
-offline y en `main` (`gaceta/audio.py`, `motor: google`, voces Aoede/Charon). Falta que Hodei cree la clave:
-1. Google Cloud: proyecto `gaceta-maranon` + facturación con tarjeta (obligatoria aunque se use el
-   tramo gratis) + presupuesto/alerta de 1 € (recomendado).
-2. Habilitar «Cloud Text-to-Speech API».
-3. Credenciales → Clave de API, restringida solo a Cloud Text-to-Speech API (que no la pegue en el chat).
-4. Secret de GitHub `GOOGLE_TTS_API_KEY`.
-5. Después: probar sin gastar LLM con *Run workflow* marcando «reenviar» (o
-   `gh workflow run gaceta.yml -f reenviar=true -f forzar=false`) y mirar en el log
-   «Audio generado con Google». Si Google da 400/403, revisar el nombre de voz o las
-   restricciones de la clave; mientras tanto el audio sale con Edge (reserva).
-6. Si a Hodei no le convencen Aoede/Charon, probar otras Chirp 3 HD (`voces_google:`).
-   Opcional: poner también la clave en `.env` local (y `SMTP_PASSWORD` real) para probar desde el PC;
-   hoy el `.env` local no tiene credenciales SMTP válidas.
+**Hecho: voces de Google (Chirp 3 HD) funcionando** (26/11/2026). Proyecto de Google Cloud
+`gaceta-maranon`, clave restringida a Cloud Text-to-Speech API (sin restricción de aplicación:
+las IP de Actions cambian), secret `GOOGLE_TTS_API_KEY`. La primera prueba dio un 503 suelto y
+cayó entera a Edge: por eso `_pedir_google()` reintenta 429/5xx/timeouts (`reintentos_google`).
+Segunda prueba: «Audio generado con Google» (4,1 MB, ~16 min).
+- **Prueba gratuita de Google Cloud (300 $) caduca hacia el 24/02/2027**: antes, activar la
+  cuenta completa o la API dejará de responder (el audio caería a Edge, sin romper nada).
+- Pendiente: que Hodei escuche Aoede/Charon; si no le convencen, otras Chirp 3 HD (`voces_google:`).
+- Opcional: la clave también en `.env` local (y `SMTP_PASSWORD` real) para probar desde el PC.
 
 **Hecho el 26/11/2026, pendiente de ver en la edición real del 27/11** (primera con todo):
 - Disparo externo de cron-job.org a las 7:05 Madrid (token fine-grained de Hodei, *Actions: read
