@@ -1,29 +1,27 @@
 {
   "fecha": "2026-11-26",
   "metricas": {
-    "palabras": 2425,
+    "palabras": 2644,
     "noticias": 12,
     "breves": 3,
     "buenas_noticias": 2,
-    "temas_conflicto": 0,
-    "titulares_recogidos": 695,
-    "fuentes_usadas": 27,
-    "regiones_usadas": 16,
-    "texto_completo_pct": 95,
+    "temas_conflicto": 1,
+    "titulares_recogidos": 699,
+    "fuentes_usadas": 26,
+    "regiones_usadas": 14,
+    "texto_completo_pct": 92,
     "repetidos_descartados": [
-      "Elecciones generales del 29N en España: campaña, debates y encuestas",
-      "Filtraciones de Rosstat estiman en más de 500.000 los militares rusos muertos en la guerra de Ucrania",
-      "Jensen Huang regresa a Nvidia entre investigaciones y advertencias de S&P sobre el gobierno corporativo",
-      "Los hutíes y Arabia Saudita intensifican los ataques con misiles y drones en Yemen",
-      "El Gobierno aprueba decretos sociales que elevan el déficit y encienden la alarma de Bruselas",
-      "Un estudio sugiere que una IA ha resuelto la hipótesis de Riemann y abre el debate sobre el futuro de las matemáticas",
-      "Atentados, secuestro en un supermercado de Cartagena y crisis de seguridad en Colombia",
-      "China envía al primer astronauta extranjero a su estación espacial Tiangong"
+      "Elecciones generales del 29N en España: campaña, debate a cuatro y bloques enfrentados",
+      "Rusia: estimaciones de más de 700.000 soldados muertos en la guerra de Ucrania y negación del Kremlin",
+      "Kilmar Ábrego García abandona EE. UU. y llega a España tras su batalla legal",
+      "Subida del petróleo tras nuevos incendios de buques en el estrecho de Ormuz",
+      "Disputa sobre la supuesta resolución de la hipótesis de Riemann por una IA y dudas sobre la fiabilidad científica de la IA",
+      "EH Bildu se dirige a los jóvenes ante las elecciones del domingo y rechaza la abstención como vía de cambio"
     ],
-    "seguimientos": 1,
-    "alertas_sesgo": 5,
-    "problemas_neutralidad": 2,
-    "correcciones_aplicadas": 2,
+    "seguimientos": 2,
+    "alertas_sesgo": 6,
+    "problemas_neutralidad": 3,
+    "correcciones_aplicadas": 3,
     "fuentes_caidas": []
   },
   "evaluacion": {
@@ -34,9 +32,9 @@
       "variedad": 3
     },
     "mejoras": [
-      "Euskadi tiene tres noticias (Profersa, temporal, sueldos) frente a una de cada otro bloque, y casi no hay América Latina. Reducir lo local a una o dos y añadir una noticia de Latinoamérica.",
-      "Netanyahu: «caso 4000», «caso 2000» y «caso 1000» son jerga judicial y saturan el párrafo. Bezeq, Walla y Gadi Eisenkot casi no se explican. Resume los casos en una frase y di quién es Eisenkot.",
-      "La sigla «EPA» se usa en una noticia para la Encuesta de Población Activa y en otra para la Agencia de Protección Ambiental de EE. UU. Eso confunde. Usa «agencia ambiental estadounidense» en la de Iowa. Revisa también las expresiones coloquiales («como un barril que rueda escaleras abajo») y la proyección del ébola («podría convertirse en la mayor epidemia»), que se acercan a un encuadre."
+      "Variedad: tres noticias de Euskadi (Profersa, borrasca, residencias de Gipuzkoa) pesan demasiado frente a una sola de África, ninguna de América Latina salvo una mención a Brasil, y nada de deportes ni cultura. Recorta lo hiperlocal, como el embalse de Añarbe del 48% al 49,6%, y añade algo de América Latina o de cultura.",
+      "Contexto y claridad: el texto usa términos sin explicar, como «nivel 2» y «Plan Ribera» en lo de Ibiza, o «Politburó» frente a «Comité Permanente» en lo de China. La noticia de aranceles es muy densa, con porcentajes, países y un anuncio aparte sobre Brasil. Divídela o deja solo lo esencial. El resumen inicial dice «otros doce socios» pero el cuerpo lista países sin cuadrar la cifra.",
+      "Neutralidad y rigor: en Egipto, DW habla de un camión con cilindros de gas y el resto de un camión de combustible, y el texto no menciona la discrepancia. «Supuesta sobreproducción» como encuadre debería atribuirse a la USTR. En la ficha de Irán, el titular es largo y mezcla dos afirmaciones. Atribuye mejor «cifras que Amnistía no veía desde hace décadas»."
     ]
   }
 }

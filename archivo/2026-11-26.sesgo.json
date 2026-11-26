@@ -2,69 +2,87 @@
   "fecha": "2026-11-26",
   "alertas": [
     {
-      "tema": 3,
-      "titulo_tema": "Investigación por filtraciones de información a favor del partido de Marine Le Pen",
-      "fuente": "El País",
-      "tipo": "lenguaje_cargado",
-      "fragmento": "promiscuidad de la formación con algunos órganos",
-      "explicacion": "«Promiscuidad» es un término valorativo no respaldado por los hechos descritos; sería más neutro hablar de contactos o vínculos."
+      "tema": 1,
+      "titulo_tema": "EE. UU. anuncia nuevos aranceles de hasta el 20% a China, la UE, Brasil, Japón y otros socios",
+      "fuente": "France 24",
+      "tipo": "omision",
+      "fragmento": "range up to 20 percent and face a period of public comment",
+      "explicacion": "Presenta el tope como 20% cuando BBC informa de hasta 40% para China y 35% para Vietnam; lo neutro sería recoger el rango completo."
     },
     {
-      "tema": 4,
-      "titulo_tema": "Juicio de Netanyahu: jueces proponen archivar los cargos más graves por corrupción",
-      "fuente": "Clarín",
+      "tema": 2,
+      "titulo_tema": "Día Internacional contra la Violencia hacia la Mujer: feminicidios y violencia de género en el mundo",
+      "fuente": "France 24",
       "tipo": "opinion_como_hecho",
-      "fragmento": "no se han reunido pruebas suficientes para respaldar los delitos imputados",
-      "explicacion": "Presenta como hecho una conclusión que los jueces no han dictado (solo dijeron que las posibilidades de condena son bajas); lo neutro sería atribuirlo a los jueces."
+      "fragmento": "Misogyny is at the core of patriarchy. Patriarchy is still very much alive",
+      "explicacion": "Son valoraciones de la entrevistada que el texto recoge sin contraste ni datos; la versión neutra las presentaría solo como su opinión."
     },
     {
-      "tema": 4,
-      "titulo_tema": "Juicio de Netanyahu: jueces proponen archivar los cargos más graves por corrupción",
+      "tema": 5,
+      "titulo_tema": "Pekín destituye al jefe del partido en Shanghái, cuarto miembro del Politburó caído en la purga de Xi",
+      "fuente": "Le Monde",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "is the latest victim of Xi's endless purges",
+      "explicacion": "«Víctima» y «endless purges» son valoraciones; lo neutro sería «investigado en la campaña anticorrupción de Xi»."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Pekín destituye al jefe del partido en Shanghái, cuarto miembro del Politburó caído en la purga de Xi",
+      "fuente": "El Mundo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El trono sin heredero de Xi Jinping",
+      "explicacion": "«Trono» y «purgas interminables» son términos valorativos para describir el liderazgo y la campaña anticorrupción."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Escalada entre los hutíes y Arabia Saudí: misiles contra Riad y ataques en el mar Rojo",
       "fuente": "Fox News",
-      "tipo": "lenguaje_cargado",
-      "fragmento": "suffered a major blow",
-      "explicacion": "Presenta la propuesta de los jueces como un golpe a la fiscalía con tono valorativo, cuando eran comentarios preliminares; sería más neutro decir que los jueces cuestionaron los cargos."
-    },
-    {
-      "tema": 6,
-      "titulo_tema": "Canarias declara la emergencia migratoria tras la llegada récord de cerca de 2.000 migrantes en un día",
-      "fuente": "El Español",
-      "tipo": "encuadre",
-      "fragmento": "Fernando Clavijo eligió este miércoles el choque frontal con el Gobierno de Pedro Sánchez.",
-      "explicacion": "Presenta la emergencia como un enfrentamiento político, y el titular y el texto citan sobre todo las críticas de Clavijo, cuando era una declaración de emergencia."
-    },
-    {
-      "tema": 6,
-      "titulo_tema": "Canarias declara la emergencia migratoria tras la llegada récord de cerca de 2.000 migrantes en un día",
-      "fuente": "El Español",
       "tipo": "opinion_como_hecho",
-      "fragmento": "ese desajuste con la verdad fáctica que muestran las imágenes",
-      "explicacion": "El periódico asume como hecho la versión de Clavijo frente a la del Gobierno, sin atribuirla."
+      "fragmento": "HOUTHIS ENTER US 'KILL BOX' AFTER SEIZING RED SEA 'CORK,' FORMER PENTAGON OFFICIAL WARNS",
+      "explicacion": "Los titulares enlazados dan un tono alarmista y la fuente es en casi todo el texto el portavoz militar yemení, sin contraste; lo neutro sería equilibrar con otras versiones."
+    },
+    {
+      "tema": 9,
+      "titulo_tema": "Emergencia migratoria en Canarias: llegada masiva de migrantes y despliegue de la UME",
+      "fuente": "Europa Press",
+      "tipo": "encuadre",
+      "fragmento": "porque estan en campaña y van a sacarse la foto",
+      "explicacion": "La crítica del ministro a Feijóo se recoge sin respuesta del PP, lo que inclina el encuadre a favor del Gobierno."
     }
   ],
   "auditoria": {
     "neutral": false,
     "problemas": [
       {
-        "frase": "En Egipto los accidentes de tráfico son frecuentes por el mal mantenimiento y el incumplimiento de las normas",
-        "tipo": "opinion_como_hecho",
-        "sugerencia": "Atribuir la causa a una fuente o limitarse al dato: «Casi 6.000 personas murieron en las carreteras egipcias el año pasado, según [fuente]»."
+        "frase": "asesinadas por sus esbirros ese día de 1960",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "asesinadas ese día de 1960 por agentes del régimen de Trujillo"
       },
       {
-        "frase": "tras ser asesinadas por esbirros del dictador",
-        "tipo": "lenguaje_cargado",
-        "sugerencia": "tras ser asesinadas por agentes del régimen de Trujillo."
+        "frase": "Así, cobrarán hasta 700 euros más que sus homólogas de otras comunidades.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la comparación a su fuente, por ejemplo: «Según Diario Vasco / los firmantes del convenio, cobrarán hasta 700 euros más…»"
+      },
+      {
+        "frase": "La crisis coincide con la recta final de la campaña de las elecciones generales del domingo 29 de noviembre.",
+        "tipo": "encuadre",
+        "sugerencia": "Eliminar la frase o explicar su relevancia con datos atribuidos, para no insinuar una relación política entre la emergencia y la campaña."
       }
     ],
     "correcciones": [
       {
-        "original": "En Egipto los accidentes de tráfico son frecuentes por el mal mantenimiento y el incumplimiento de las normas: casi 6.000 personas murieron en sus carreteras el año pasado.",
-        "reemplazo": "Casi 6.000 personas murieron en las carreteras de Egipto el año pasado.",
+        "original": "asesinadas por sus esbirros ese día de 1960",
+        "reemplazo": "asesinadas ese día de 1960 por agentes del régimen de Trujillo",
         "aplicada": true
       },
       {
-        "original": "tras ser asesinadas por esbirros del dictador",
-        "reemplazo": "tras ser asesinadas por agentes del régimen de Trujillo",
+        "original": "Así, cobrarán hasta 700 euros más que sus homólogas de otras comunidades.",
+        "reemplazo": "Según Diario Vasco, cobrarán hasta 700 euros más que sus homólogas de otras comunidades.",
+        "aplicada": true
+      },
+      {
+        "original": " La crisis coincide con la recta final de la campaña de las elecciones generales del domingo 29 de noviembre.",
+        "reemplazo": "",
         "aplicada": true
       }
     ],
