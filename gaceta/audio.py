@@ -4,7 +4,10 @@ Dos pasos:
 1. `texto_para_audio()` adapta el Markdown al oído: fuera las líneas de *Fuentes*, los enlaces,
    las URLs y las marcas de formato; cada sección y cada noticia, en su propio párrafo para
    que la voz haga pausa.
-2. `sintetizar()` lo lee con `edge-tts` (voces neurales de Microsoft Edge, gratis y sin clave).
+2. `sintetizar()` lo lee con `edge-tts` (voces neurales de Microsoft Edge, gratis y sin clave),
+   turnando las voces de `voces:` noticia a noticia, como en un informativo de radio con dos
+   presentadores. Cada noticia se sintetiza aparte y los trozos se pegan en un solo MP3: todas
+   las voces dan el mismo formato (24 kHz, mono), así que basta con escribirlos seguidos.
    No es una API oficial: puede fallar o cambiar sin aviso. Por eso `generar_audio()` nunca
    lanza: si falla, devuelve None y la gaceta sigue en texto, como con una fuente caída.
 
@@ -36,40 +39,71 @@ def _con_punto(frase: str) -> str:
     return frase if not frase or frase[-1] in ".!?…:;»\"" else frase + "."
 
 
-def texto_para_audio(md: str) -> str:
-    """El Markdown de la edición, listo para leerlo en voz alta."""
+def segmentos(md: str) -> list[str]:
+    """La edición en trozos para leer en voz alta: el primero es la cabecera y el resumen; luego,
+    uno por noticia (breves y buenas noticias incluidas). El nombre de una sección va al
+    principio de su primera noticia, para que lo diga la misma voz que la lee."""
     principal = md.partition("\n---\n")[0]  # el pie (fuentes no disponibles) no se lee
-    bloques: list[str] = []
+    trozos: list[str] = []
+    actual: list[str] = []
+    seccion = ""
     for linea in principal.splitlines():
         crudo = linea.strip()
         if not crudo or crudo.startswith("*Fuentes"):
             continue
         if crudo.startswith("# "):  # «# Gaceta Marañón — jueves 26…» → dos frases
             nombre, _, fecha = crudo[2:].partition(" — ")
-            bloques.append(_con_punto(_limpiar(nombre)) + " " + _con_punto(_limpiar(fecha)))
+            actual.append(_con_punto(_limpiar(nombre)) + " " + _con_punto(_limpiar(fecha)))
             continue
+        if crudo.startswith("## "):
+            seccion = _con_punto(_limpiar(crudo))
+            continue
+        if crudo.startswith("**"):  # titular en negrita = empieza una noticia
+            if actual:
+                trozos.append("\n\n".join(actual))
+            actual = [seccion] if seccion else []
+            seccion = ""
         texto = _con_punto(_limpiar(crudo))
         if texto:
-            bloques.append(texto)
+            actual.append(texto)
+    if seccion:
+        actual.append(seccion)
+    if actual:
+        trozos.append("\n\n".join(actual))
     # Una línea en blanco entre bloques: la voz hace una pausa más larga entre párrafos
-    return "\n\n".join(bloques)
+    return trozos
 
 
-def sintetizar(texto: str, ruta: Path, voz: str, velocidad: str) -> None:
+def texto_para_audio(md: str) -> str:
+    """La edición entera, lista para leerla en voz alta (sin separar por voces)."""
+    return "\n\n".join(segmentos(md))
+
+
+def sintetizar(trozos: list[str], ruta: Path, voces: list[str], velocidad: str) -> None:
+    """Lee cada trozo con la voz que le toca (se turnan 1 a 1) y lo escribe todo en `ruta`."""
     import edge_tts  # import local: solo hace falta si el audio está activado
 
+    async def leer() -> None:
+        with ruta.open("wb") as f:
+            for i, trozo in enumerate(trozos):
+                voz = voces[i % len(voces)]
+                async for parte in edge_tts.Communicate(trozo, voz, rate=velocidad).stream():
+                    if parte["type"] == "audio":
+                        f.write(parte["data"])
+
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    asyncio.run(edge_tts.Communicate(texto, voz, rate=velocidad).save(str(ruta)))
+    asyncio.run(leer())
 
 
 def generar_audio(md: str, carpeta: Path, fecha_iso: str, cfg: dict) -> Path | None:
     """Crea `carpeta/AAAA-MM-DD.mp3`. Devuelve la ruta, o None si algo falla (nunca lanza)."""
-    voz = cfg.get("voz", "es-ES-ElviraNeural")
+    voces = cfg.get("voces") or ["es-ES-ElviraNeural", "es-ES-AlvaroNeural"]
     velocidad = cfg.get("velocidad", "+10%")
     ruta = carpeta / f"{fecha_iso}.mp3"
     try:
-        texto = texto_para_audio(md)
-        sintetizar(texto, ruta, voz, velocidad)
+        trozos = segmentos(md)
+        texto = "\n\n".join(trozos)
+        sintetizar(trozos, ruta, voces, velocidad)
         if not ruta.exists() or ruta.stat().st_size == 0:
             raise RuntimeError("edge-tts no generó el archivo")
     except Exception as e:  # noqa: BLE001 — servicio no oficial: cualquier fallo se registra
@@ -78,5 +112,6 @@ def generar_audio(md: str, carpeta: Path, fecha_iso: str, cfg: dict) -> Path | N
     mb = ruta.stat().st_size / 1_000_000
     # ~165 palabras por minuto con la voz a +10 % (aprox.: solo para el log)
     minutos = round(len(texto.split()) / 165)
-    log.info("Audio generado en %s (%.1f MB, ~%d min, voz %s %s)", ruta, mb, minutos, voz, velocidad)
+    log.info("Audio generado en %s (%.1f MB, ~%d min, %d trozos, voces %s, %s)", ruta, mb,
+             minutos, len(trozos), " / ".join(voces), velocidad)
     return ruta

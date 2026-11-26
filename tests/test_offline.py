@@ -843,7 +843,32 @@ def test_audio(tmp_path):
     assert "Titular uno. Texto con enlace y suelta." in texto
     assert "http" not in texto and "*" not in texto and "Fuentes" not in texto
 
-    def falso(texto, ruta, voz, velocidad):
+    # trozos para turnar voces: cabecera + resumen, y luego uno por noticia con su sección
+    md2 = md.replace("*Fuentes: [M](https://m.es/1)*", "*Fuentes: [M](https://m.es/1)*\n\n"
+                     "**Titular dos**. Más.\n\n## Euskadi\n\n**Breve**. Corta.")
+    assert audio.segmentos(md2) == [
+        "Gaceta. jueves 26.\n\nEn tres frases: Pasa algo.",
+        "Europa.\n\nTitular uno. Texto con enlace y suelta.",
+        "Titular dos. Más.",
+        "Euskadi.\n\nBreve. Corta.",
+    ]
+
+    # sintetizar alterna las voces 1 a 1 y pega los trozos en un solo archivo
+    usadas = []
+
+    class Falso:
+        def __init__(self, texto, voz, rate):
+            usadas.append(voz)
+
+        async def stream(self):
+            yield {"type": "audio", "data": b"mp3"}
+            yield {"type": "WordBoundary"}
+
+    with mock.patch.dict(sys.modules, {"edge_tts": SimpleNamespace(Communicate=Falso)}):
+        audio.sintetizar(["a", "b", "c"], tmp_path / "v.mp3", ["E", "A"], "+0%")
+    assert usadas == ["E", "A", "E"] and (tmp_path / "v.mp3").read_bytes() == b"mp3" * 3
+
+    def falso(trozos, ruta, voces, velocidad):
         ruta.parent.mkdir(parents=True, exist_ok=True)
         ruta.write_bytes(b"ID3" + b"0" * 100)
 

@@ -124,7 +124,8 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   llevan. Fotos de prensa: aceptable para uso personal; si la gaceta se difunde, replantearlo.
   Nada de imágenes generadas por IA (en noticias pueden pasar por reales).
 - **Audio adjunto al correo** (`audio:`, 26/11/2026; en vez de Telegram, a petición de Hodei).
-  `edge-tts` (voz `es-ES-ElviraNeural`, +10 % → ~15 min con ~2.420 palabras, ~5,5 MB). No es API
+  `edge-tts` (voces Elvira y Álvaro turnándose noticia a noticia, `voces:`; cada noticia se
+  sintetiza aparte y los trozos MP3 se pegan; +10 % → ~15 min con ~2.420 palabras, ~5,5 MB). No es API
   oficial: si falla, `generar_audio()` devuelve None y el correo sale solo con texto. El MP3 va a
   `audio/` (en .gitignore), **nunca a `archivo/`** (~2 GB/año en git). El correo pasa a
   `multipart/mixed` (alternativas texto/HTML + MP3); si supera `max_mb`, sale sin audio (Gmail: 25 MB).

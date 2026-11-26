@@ -73,7 +73,9 @@ imagenes:
 # Se guarda en audio/ (fuera de git), no en archivo/. ~2.420 palabras a +10 % ≈ 15 min, ~5 MB.
 audio:
   activar: true
-  voz: "es-ES-ElviraNeural"    # otras de España: es-ES-AlvaroNeural, es-ES-XimenaNeural
+  voces:                       # se turnan noticia a noticia (la 1.ª lee cabecera y resumen)
+    - "es-ES-ElviraNeural"
+    - "es-ES-AlvaroNeural"     # otra de España: es-ES-XimenaNeural. Con una sola, no hay turnos
   velocidad: "+10%"            # formato de edge-tts: "+0%" normal, "+10%" algo más rápido
   max_mb: 20                   # Gmail rechaza correos de más de 25 MB: por encima, sin audio
 
