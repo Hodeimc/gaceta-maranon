@@ -264,7 +264,27 @@ def test_longitud_redactor():
     cfg = {**CFG, "palabras_min": 500, "palabras_max": 760}
     agentes.redactar(backend, temas, "dossier", cfg, datetime(2026, 11, 23), "lunes")
     assert "entre 500 y 760 palabras" in backend.sistema
-    assert "unas 70 palabras por noticia" in backend.sistema  # (760 - 60) // 10
+    assert "como máximo 70 palabras por noticia" in backend.sistema  # (760 - 60) // 10
+    assert "unos 3 minutos" in backend.sistema  # 760 / 220
+
+
+def test_verificador_recorta():
+    """Si el borrador se pasa del límite, el verificador recibe la orden de recortar (en la
+    misma llamada); si no se pasa, el mensaje es el de siempre."""
+    class BackendEco:
+        def texto(self, sistema, mensaje, modelo, max_tokens):
+            self.mensaje = mensaje
+            return "corto " * 900, True
+
+    largo = "palabra " * 1200
+    backend = BackendEco()
+    agentes.verificar(backend, largo, "dossier", CFG, limite=1000)
+    assert "<longitud>" in backend.mensaje and "tiene 1200 palabras" in backend.mensaje
+    assert "el máximo es 1000" in backend.mensaje and "recorta unas 200" in backend.mensaje
+    agentes.verificar(backend, "palabra " * 1040, "dossier", CFG, limite=1000)  # dentro del 5 %
+    assert "<longitud>" not in backend.mensaje
+    agentes.verificar(backend, largo, "dossier", CFG)  # sin límite, nunca recorta
+    assert "<longitud>" not in backend.mensaje
 
 
 def test_archivista(tmp_path):
@@ -502,14 +522,14 @@ def test_breves_euskadi():
     temas = [Tema(f"t{i}", "Internacional", 5, [0]) for i in range(4)] + breves
     agentes.redactar(eco, temas, agentes.construir_dossier(temas),
                      {**cfg, "palabras_max": 1000}, datetime(2026, 11, 25), "miércoles")
-    assert "Con 4 noticias son unas 217" in eco.sistema  # (1000 - 60 - 70 de una breve) // 4
+    assert "Con 4 noticias son como máximo 217" in eco.sistema  # (1000 - 60 - 70 de una breve) // 4
     assert "2–3 frases" in eco.sistema and "SIEMPRE" in eco.sistema, "breves con contexto"
 
     # las buenas noticias son extensión: no cambian el reparto de las principales
     buena = Tema("Vuelve el lince", "Buenas noticias", 3, [2], buena=True)
     agentes.redactar(eco, temas + [buena], "dossier", {**cfg, "palabras_max": 1000},
                      datetime(2026, 11, 25), "miércoles")
-    assert "Con 4 noticias son unas 217" in eco.sistema
+    assert "Con 4 noticias son como máximo 217" in eco.sistema
     assert "| BUENA NOTICIA" in agentes.construir_dossier([buena])
     cfg_extra = {**cfg, "buenas_noticias": {"activar": True, "seccion": "Buenas noticias"},
                  "secciones": cfg["secciones"] + ["Buenas noticias"]}
@@ -816,6 +836,7 @@ if __name__ == "__main__":
     test_guardian_reintentos_y_cabeceras()
     test_fallos_no_tumban_la_gaceta()
     test_longitud_redactor()
+    test_verificador_recorta()
     with tempfile.TemporaryDirectory() as d:
         test_archivista(Path(d))
     with tempfile.TemporaryDirectory() as d:

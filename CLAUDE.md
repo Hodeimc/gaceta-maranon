@@ -4,7 +4,7 @@ Contexto para Claude Code. Léelo antes de tocar nada.
 
 ## Qué es
 Agente de IA en Python que cada mañana lee ~60 medios gratuitos (RSS), elige los temas más
-importantes del día, detecta el sesgo político de las fuentes y envía un resumen en español (~9 min de lectura, 1500–2000 palabras; cada noticia explica el contexto que un lector general puede no conocer) por
+importantes del día, detecta el sesgo político de las fuentes y envía un resumen en español (~11 min de lectura, 1700–2200 palabras + buenas noticias; cada noticia explica el contexto que un lector general puede no conocer) por
 email/Telegram. Se ejecuta a diario en GitHub Actions y guarda cada edición en `archivo/`.
 
 **El autor (Hodei) está aprendiendo a construir agentes.** Cuando hagas cambios, explica
@@ -95,6 +95,11 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   da contexto útil (no definiciones de relleno), quita ambigüedades («el Congo», «ese sábado») y
   escribe titulares que no afirman más que el cuerpo. El verificador lo repasa y arregla frases
   rotas. El test comprueba que esas reglas siguen en los prompts.
+- **Longitud: el código mide, el verificador recorta** (26/11/2026: salió de 2.644 palabras;
+  Hodei quiere ~11 min de lectura y ~15 de audio). `agentes.presupuesto()` da el tope por noticia
+  y el total (`palabras_max` + buenas noticias); el redactor recibe «como máximo». Si el borrador
+  pasa del total + `margen_longitud`, el verificador recibe `<longitud>` y recorta en la MISMA
+  llamada (sin llamada extra). Si aun así sigue largo, solo avisa: nunca se bloquea una gaceta.
 - **Contexto siempre**: toda noticia, breves incluidas (2–3 frases, `breves.palabras`), lleva al
   menos una aclaración de contexto.
 - **Resumen y titulares: repetir está ESTRICTAMENTE prohibido** (regla de Hodei, 25/11/2026).
@@ -104,7 +109,7 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   quita. El archivista es estricto: investigaciones, declaraciones o reacciones = repetido;
   solo cuenta como actualización una decisión o un desenlace formal.
 - **Letra: Atkinson Hyperlegible Next** (una sola familia; reserva Verdana para Gmail). Elegida
-  por legibilidad en lectura continua (~9 min); TikTok Sans se descartó: es para subtítulos cortos.
+  por legibilidad en lectura continua (~11 min); TikTok Sans se descartó: es para subtítulos cortos.
 - **Fotos: la del propio medio, enlazada** (`imagenes:`, 25/11/2026). El recolector toma la foto
   del RSS (media:content, media:thumbnail, enclosure; The Guardian, `thumbnail` de la API) y, si
   no hay, el extractor usa la `og:image` de la página. `entrega` pone bajo el titular la foto del
@@ -217,7 +222,8 @@ gaceta` evita dos ejecuciones simultáneas; los cron de GitHub quedan como respa
      (~3 MB/día ≈ 1 GB/año en git).
   4. Parámetros en `config.yaml` (activar, voz, velocidad), `requirements.txt`, test offline
      con mocks y README.
-  - Referencia: la edición de ~2.000 palabras da ~13–14 min de audio.
+  - Referencia: la edición de ~2.000 palabras da ~13–14 min de audio. Objetivo acordado: ~15 min
+    con la edición de ~2.420 palabras → voz a +10 % (`rate="+10%"`).
   - WhatsApp descartado: solo es automatizable con la API oficial de Meta (cuenta de desarrollador,
     plantillas aprobadas); las librerías no oficiales arriesgan el bloqueo del número. Hodei puede
     reenviar el audio de Telegram a WhatsApp a mano.

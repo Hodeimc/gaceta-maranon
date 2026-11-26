@@ -588,12 +588,13 @@ def _bloque_alertas(temas: list[Tema]) -> str:
 # ───────────────────────── Agente 4: redactor ─────────────────────────
 
 PROMPT_REDACTOR = """Eres el redactor de «{nombre}». Escribe la edición del {fecha} en español \
-de España, en Markdown, para leer en unos 9 minutos. Escribes para un lector general que no \
+de España, en Markdown, para leer en unos {minutos} minutos. Escribes para un lector general que no \
 tiene por qué conocer los antecedentes de cada noticia: cada una debe entenderse sola.
 
 Longitud (límite estricto): entre {palabras_min} y {palabras_max} palabras de texto, sin contar \
-las líneas de *Fuentes* ni las buenas noticias, que van aparte. Con {n} noticias son unas \
-{por_noticia} palabras por noticia, más el resumen inicial y las breves. Usa ese espacio para que cada noticia se entienda bien, nunca para repetir. Si \
+las líneas de *Fuentes* ni las buenas noticias, que van aparte. Con {n} noticias son como \
+máximo {por_noticia} palabras por noticia (y como máximo {palabras_breve} por breve), más el \
+resumen inicial. Usa ese espacio para que cada noticia se entienda bien, nunca para repetir. Si \
 no cabe todo, acorta las noticias de menor importancia; nunca te pases del máximo.
 
 Reglas:
@@ -658,7 +659,7 @@ anterior; lo ya contado va después, resumido en una frase como contexto.
 entenderlo y sus consecuencias. Termina con los enlaces de las \
 fuentes usadas en el formato: *Fuentes: [Medio](url), [Medio](url)*
 - Los temas marcados «BREVE» en el dossier son noticias locales cortas: titular en negrita y \
-2–3 frases (unas {palabras_breve} palabras), una de ellas de contexto (quién es la persona, qué \
+2–3 frases (como máximo {palabras_breve} palabras), una de ellas de contexto (quién es la persona, qué \
 es la empresa u organización, por qué importa). Con su línea de *Fuentes*. Van juntos en su \
 sección.
 - Los temas marcados «BUENA NOTICIA» van juntos en su sección, al final: unas \
@@ -693,14 +694,18 @@ def _bloque_publicado(publicado: list[tuple[str, str, list[str]]]) -> str:
     return "\n".join(partes)
 
 
-def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
-             fecha_larga: str, publicado: list[tuple[str, str, list[str]]] = ()) -> str:
-    palabras_min = cfg.get("palabras_min", 1500)
+PALABRAS_POR_MINUTO = 220  # lectura en pantalla; la cabecera de entrega usa la misma cifra
+
+
+def presupuesto(temas: list[Tema], cfg: dict) -> tuple[int, int]:
+    """(palabras por noticia principal, límite total de la edición).
+
+    Un presupuesto por noticia es más fácil de cumplir para el modelo que un total abstracto
+    (se reservan ~60 palabras para el titular de la gaceta y el resumen «En tres frases»).
+    Las breves tienen su propio cupo dentro de `palabras_max`. Las buenas noticias son una
+    EXTENSIÓN: van fuera del presupuesto (no quitan sitio a nadie), pero cuentan en el total,
+    que es lo que mide `contar_palabras`."""
     palabras_max = cfg.get("palabras_max", 2000)
-    # Un presupuesto por noticia es más fácil de cumplir para el modelo que un total abstracto
-    # (se reservan ~60 palabras para el titular de la gaceta y el resumen «En tres frases»).
-    # Las breves tienen su propio cupo dentro del presupuesto y no cuentan en el reparto. Las
-    # buenas noticias son una EXTENSIÓN: van fuera del presupuesto, no quitan sitio a nadie.
     palabras_breve = (cfg.get("breves") or {}).get("palabras", 70)
     palabras_buena = (cfg.get("buenas_noticias") or {}).get("palabras", 110)
     principales = [t for t in temas if not t.breve and not t.buena]
@@ -708,13 +713,27 @@ def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
     extension = palabras_buena * sum(1 for t in temas if t.buena)
     reservado = 60 + palabras_breve * n_breves
     por_noticia = max(40, (palabras_max - reservado) // max(1, len(principales)))
+    return por_noticia, palabras_max + extension
+
+
+def _limite_con_margen(limite: int, cfg: dict) -> int:
+    return round(limite * (1 + cfg.get("margen_longitud", 0.05)))
+
+
+def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
+             fecha_larga: str, publicado: list[tuple[str, str, list[str]]] = ()) -> str:
+    palabras_min = cfg.get("palabras_min", 1500)
+    palabras_breve = (cfg.get("breves") or {}).get("palabras", 70)
+    palabras_buena = (cfg.get("buenas_noticias") or {}).get("palabras", 110)
+    principales = [t for t in temas if not t.breve and not t.buena]
+    por_noticia, limite = presupuesto(temas, cfg)
     sistema = PROMPT_REDACTOR.format(
         nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), fecha_larga=fecha_larga,
+        minutos=round(limite / PALABRAS_POR_MINUTO),
         secciones=", ".join(cfg["secciones"]), palabras_min=palabras_min,
-        palabras_max=palabras_max, n=len(principales), por_noticia=por_noticia,
+        palabras_max=cfg.get("palabras_max", 2000), n=len(principales), por_noticia=por_noticia,
         palabras_breve=palabras_breve, palabras_buena=palabras_buena,
     )
-    palabras_max += extension  # para el aviso de longitud: la extensión no cuenta como exceso
     mensaje = f"Textos de las fuentes:\n\n{dossier}"
     alertas = _bloque_alertas(temas)
     if alertas:
@@ -727,9 +746,9 @@ def redactar(backend, temas: list[Tema], dossier: str, cfg: dict, hoy: datetime,
     # 16000: Opus 5.5 siempre razona y ese razonamiento cuenta como salida
     texto, _ = backend.texto(sistema, mensaje, cfg["modelo_redaccion"], 16000)
     palabras = contar_palabras(texto)
-    log.info("Redactor: %d palabras (objetivo %d–%d)", palabras, palabras_min, palabras_max)
-    if palabras > palabras_max * 1.1:  # solo avisa: no merece otra llamada al LLM para recortar
-        log.warning("La edición se pasa de longitud (%d > %d palabras)", palabras, palabras_max)
+    log.info("Redactor: %d palabras (objetivo %d–%d)", palabras, palabras_min, limite)
+    if palabras > _limite_con_margen(limite, cfg):  # lo recorta el verificador, en su llamada
+        log.info("El borrador se pasa de longitud (%d > %d palabras)", palabras, limite)
     return texto
 
 
@@ -765,16 +784,34 @@ quita el fragmento roto.
 Devuelve ÚNICAMENTE el borrador corregido en Markdown, sin comentarios."""
 
 
-def verificar(backend, borrador: str, dossier: str, cfg: dict) -> str:
-    corregido, completo = backend.texto(
-        PROMPT_VERIFICADOR,
-        f"<fuentes>\n{dossier}\n</fuentes>\n\n<borrador>\n{borrador}\n</borrador>",
-        cfg["modelo_verificacion"], 16000,
-    )
+PROMPT_RECORTE = """<longitud>
+El borrador tiene {palabras} palabras de texto (sin contar las líneas de *Fuentes*) y el \
+máximo es {limite}. Además de verificarlo, recorta unas {sobran} palabras, sobre todo en las \
+noticias más largas: quita detalles secundarios, citas que repiten lo ya dicho y enumeraciones \
+largas. Conserva en cada noticia el hecho principal y al menos una aclaración de contexto. No \
+toques los titulares, los enlaces, las líneas de *Fuentes* ni la sección de buenas noticias.
+</longitud>"""
+
+
+def verificar(backend, borrador: str, dossier: str, cfg: dict, limite: int | None = None) -> str:
+    """Verifica el borrador contra las fuentes y, si pasa de `limite` palabras, lo recorta en
+    la MISMA llamada: el código mide, el LLM recorta solo cuando hace falta y el código vuelve
+    a medir. Si sigue largo, solo avisa (nunca se bloquea una gaceta por la longitud)."""
+    mensaje = f"<fuentes>\n{dossier}\n</fuentes>\n\n<borrador>\n{borrador}\n</borrador>"
+    antes = contar_palabras(borrador)
+    if limite and antes > _limite_con_margen(limite, cfg):
+        mensaje += "\n\n" + PROMPT_RECORTE.format(palabras=antes, limite=limite,
+                                                    sobran=antes - limite)
+    corregido, completo = backend.texto(PROMPT_VERIFICADOR, mensaje,
+                                        cfg["modelo_verificacion"], 16000)
     # salvaguarda: si el verificador devuelve algo raro o truncado, nos quedamos con el borrador
     if not completo or len(corregido) < 0.6 * len(borrador):
         log.warning("Verificación descartada (respuesta incompleta); se usa el borrador")
         return borrador
+    despues = contar_palabras(corregido)
+    log.info("Verificador: %d → %d palabras", antes, despues)
+    if limite and despues > _limite_con_margen(limite, cfg):
+        log.warning("La edición se pasa de longitud (%d > %d palabras)", despues, limite)
     return corregido
 
 

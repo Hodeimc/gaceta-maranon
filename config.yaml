@@ -79,10 +79,14 @@ zonas: ["España", "Europa", "Oriente Próximo", "América del Norte",
         "América Latina", "África", "Asia y Pacífico", "Global"]
 max_temas_por_zona: 3
 zonas_sin_tope: ["España"]
-num_temas: 12                 # temas que entran en la gaceta (~9 min de lectura)
-palabras_min: 1500             # longitud mínima del texto (sin contar las líneas de fuentes)
-palabras_max: 2000             # techo que el redactor reparte entre los temas (~160 palabras por
-                               # noticia): hecho + contexto de fondo para el lector general
+num_temas: 12                 # temas que entran en la gaceta (~11 min de lectura)
+palabras_min: 1700             # longitud mínima del texto (sin contar las líneas de fuentes)
+palabras_max: 2200             # techo que el redactor reparte entre los temas (~160 palabras por
+                               # noticia): hecho + contexto de fondo para el lector general.
+                               # + 2 buenas noticias × 110 ≈ 2.420 palabras = 11 min de lectura
+                               # (220/min) y ~15 min de audio con la voz a +10 % (~165/min)
+margen_longitud: 0.05          # si la edición pasa del techo más este margen, el verificador
+                               # la recorta en la misma llamada (sin gastar una llamada más)
 candidatos_por_tema: 5         # se intenta leer 5 medios por tema (regiones distintas primero)…
 palabras_minimas_texto: 80     # …y se prefieren los que dan texto completo (≥ 80 palabras;
                                # menos suele ser un muro de pago o un aviso de cookies)

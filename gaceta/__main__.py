@@ -158,7 +158,9 @@ def main() -> int:
     if cfg.get("analizar_sesgo", False):
         agentes.analizar_sesgo(backend, temas, dossier, cfg)
     borrador = agentes.redactar(backend, temas, dossier, cfg, hoy, fecha_larga(hoy), publicado)
-    final = agentes.verificar(backend, borrador, dossier, cfg) if cfg.get("verificar") else borrador
+    limite = agentes.presupuesto(temas, cfg)[1]
+    final = (agentes.verificar(backend, borrador, dossier, cfg, limite)
+             if cfg.get("verificar") else borrador)
     auditoria = {"neutral": None, "problemas": []}
     if cfg.get("guardarrail_neutralidad", False):
         auditoria = agentes.auditar_neutralidad(backend, final, cfg)
