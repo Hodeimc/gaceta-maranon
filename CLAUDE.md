@@ -110,7 +110,10 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   no hay, el extractor usa la `og:image` de la página. `entrega` pone bajo el titular la foto del
   primer enlace de *Fuentes* que tenga una, con «Foto: Medio» y enlace al artículo. Sin LLM, no se
   descarga ni se guarda en `archivo/` (el repo no engorda); solo https y sin logotipos
-  (`recolector.imagen_valida`). Sin foto → la noticia va sin ella. Las breves (Euskadi) no
+  (`recolector.imagen_valida`). Sin foto → la noticia va sin ella. **Tamaño** (26/11/2026: salían
+  borrosas): la `og:image` de la página (~1200 px) gana a la del RSS (a veces 120–240 px), salvo
+  las «branded» (logo de la BBC encima), y `ampliar_imagen()` pide la versión grande a los CDN que
+  llevan el tamaño en la URL (BBC 976, Guardian 1000). Nada de reescalar con IA: inventa detalle. Las breves (Euskadi) no
   llevan. Fotos de prensa: aceptable para uso personal; si la gaceta se difunde, replantearlo.
   Nada de imágenes generadas por IA (en noticias pueden pasar por reales).
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.

@@ -775,6 +775,29 @@ def test_fotos():
         extractor._extraer(a, 600, 5)
     assert a.imagen == "https://m.es/og.jpg"
 
+    # extractor: la og:image (grande) gana a la miniatura del RSS, salvo si es «branded»
+    a = Articulo(0, "M", "", "t", "r", "https://m.es/1", None, imagen="https://m.es/mini_120.jpg")
+    with mock.patch("gaceta.extractor.requests.get",
+                    return_value=SimpleNamespace(text=pagina, raise_for_status=lambda: None)):
+        extractor._extraer(a, 600, 5)
+    assert a.imagen == "https://m.es/og.jpg"
+    marca = pagina.replace("https://m.es/og.jpg", "https://ichef.bbci.co.uk/ace/branded_news/1200/x.jpg")
+    a = Articulo(0, "M", "", "t", "r", "https://m.es/1", None, imagen="https://m.es/rss.jpg")
+    with mock.patch("gaceta.extractor.requests.get",
+                    return_value=SimpleNamespace(text=marca, raise_for_status=lambda: None)):
+        extractor._extraer(a, 600, 5)
+    assert a.imagen == "https://m.es/rss.jpg"
+
+    # miniaturas de la BBC (RSS) y The Guardian (API): se pide la versión grande
+    amp = recolector.ampliar_imagen
+    assert amp("https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/a/b.jpg") == \
+        "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/a/b.jpg"
+    assert amp("https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/a/b.png") == \
+        "https://ichef.bbci.co.uk/ace/ws/976/cpsprodpb/a/b.png"
+    assert amp("https://media.guim.co.uk/abc/0_0_100_80/500.jpg") == \
+        "https://media.guim.co.uk/abc/0_0_100_80/1000.jpg"
+    assert amp("https://m.es/foto1.jpg") == "https://m.es/foto1.jpg"
+
     # maqueta: foto bajo el titular, con crédito; nada en las secciones sin foto ni sin imagen
     md = ("# G — hoy\n\n## Europa\n\n**Uno**. Texto.\n*Fuentes: [M](https://m.es/1)*\n\n"
           "**Dos**. Texto.\n*Fuentes: [N](https://n.es/9)*\n\n"

@@ -53,6 +53,22 @@ def imagen_valida(url: str) -> str:
     return url
 
 
+# Servidores de imágenes que llevan el tamaño en la URL: pedimos la misma foto más grande.
+# Hay que reescribirlas porque el RSS (BBC) o la API (The Guardian) solo dan miniaturas
+# (240 y 500 px) y en la gaceta se estiran a 616 px y se ven borrosas. Tamaños comprobados.
+_AMPLIAR = [
+    (re.compile(r"(ichef\.bbci\.co\.uk/(?:ace/)?(?:standard|ws|news))/\d+/"), r"\1/976/"),
+    (re.compile(r"(media\.guim\.co\.uk/.+)/\d+\.jpg$"), r"\1/1000.jpg"),
+]
+
+
+def ampliar_imagen(url: str) -> str:
+    """La versión grande de una miniatura si el servidor la ofrece; si no, la URL tal cual."""
+    for patron, grande in _AMPLIAR:
+        url = patron.sub(grande, url)
+    return url
+
+
 def _imagen_rss(e) -> str:
     """Foto que trae la entrada del RSS: media:content, media:thumbnail o un enclosure de imagen."""
     candidatos = [m.get("url", "") for m in e.get("media_content", [])
@@ -60,7 +76,7 @@ def _imagen_rss(e) -> str:
     candidatos += [m.get("url", "") for m in e.get("media_thumbnail", [])]
     candidatos += [l.get("href", "") for l in e.get("links", [])
                    if l.get("rel") == "enclosure" and l.get("type", "").startswith("image")]
-    return next((u for u in map(imagen_valida, candidatos) if u), "")
+    return ampliar_imagen(next((u for u in map(imagen_valida, candidatos) if u), ""))
 
 
 def _pedir(fuente: dict, timeout: int) -> bytes:
@@ -114,7 +130,7 @@ def _parsear_guardian(fuente: dict, contenido: bytes, desde: datetime, max_items
             "fecha": fecha,
             # texto completo ya incluido: el extractor no tendrá que descargar la página
             "texto": " ".join(campos.get("bodyText", "").split()[:max_palabras]),
-            "imagen": imagen_valida(campos.get("thumbnail", "")),
+            "imagen": ampliar_imagen(imagen_valida(campos.get("thumbnail", ""))),
         })
     return items
 
