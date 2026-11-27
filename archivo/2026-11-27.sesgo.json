@@ -1,0 +1,106 @@
+{
+  "fecha": "2026-11-27",
+  "alertas": [
+    {
+      "tema": 4,
+      "titulo_tema": "Israel mata a decenas de palestinos en Gaza, entre ellos escolares",
+      "fuente": "The Guardian",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "Earlier this year, an independent UN inquiry found that Israel continued to commit genocide by deliberately targeting Palestinian children in Gaza.",
+      "explicacion": "Se da peso a la acusación de genocidio sin recoger la negativa de Israel, que sí aparece en otras fuentes."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "Trump pide a Putin que cese su agresión militar en Europa",
+      "fuente": "The Guardian",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "apart from an incredible claim that Mar-a-Lago is “the Southern White House”",
+      "explicacion": "El tono irónico y valorativo sobre Trump no es neutral; bastaría con citar la declaración."
+    },
+    {
+      "tema": 11,
+      "titulo_tema": "Venezuela: el chavismo anuncia la derogación de la Ley Simón Bolívar y Edmundo González prepara su regreso",
+      "fuente": "El Mundo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "La represión salvaje que se inició a las pocas horas de conocerse el megafraude revolucionario",
+      "explicacion": "Términos valorativos («salvaje», «megafraude») presentados como hechos; la versión neutra sería «la represión posterior a unas elecciones cuyos resultados la oposición denuncia como fraudulentos»."
+    },
+    {
+      "tema": 11,
+      "titulo_tema": "Venezuela: el chavismo anuncia la derogación de la Ley Simón Bolívar y Edmundo González prepara su regreso",
+      "fuente": "El Mundo",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "el dictador Maduro se autocoronó como presidente fraudulento",
+      "explicacion": "Calificativos como «dictador» y «fraudulento» se dan como hechos sin atribuir; lo neutro sería «Maduro asumió un nuevo mandato, que la oposición considera ilegítimo»."
+    },
+    {
+      "tema": 11,
+      "titulo_tema": "Venezuela: el chavismo anuncia la derogación de la Ley Simón Bolívar y Edmundo González prepara su regreso",
+      "fuente": "El Mundo",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "tras confirmarse la inhabilitación ilegal de Machado",
+      "explicacion": "La ilegalidad de la inhabilitación se afirma como hecho; habría que atribuirla a la oposición o a expertos."
+    },
+    {
+      "tema": 11,
+      "titulo_tema": "Venezuela: el chavismo anuncia la derogación de la Ley Simón Bolívar y Edmundo González prepara su regreso",
+      "fuente": "El Mundo",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "ganador de las elecciones presidenciales de 2024",
+      "explicacion": "Se da por hecho el ganador de unas elecciones disputadas; lo neutro sería atribuirlo a las actas de la oposición."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Una comisión de la ONU ha concluido que Israel comete genocidio en Gaza, acusación que Israel rechaza alegando legítima defensa tras el ataque de Hamás de octubre de 2023.",
+        "tipo": "encuadre",
+        "sugerencia": "Precisar el órgano concreto de la ONU y su carácter, y reflejar con igual detalle la postura de Israel, o retirar esta aclaración por no ser necesaria para la noticia."
+      },
+      {
+        "frase": "Milei ha hecho de la motosierra el símbolo de su política de reducción del gasto público.",
+        "tipo": "encuadre",
+        "sugerencia": "Indicar que Milei ha usado la motosierra como emblema de campaña, o describir su política de reducción del gasto sin simbolismos."
+      },
+      {
+        "frase": "cuyos resultados oficiales la oposición considera fraudulentos",
+        "tipo": "omision",
+        "sugerencia": "Añadir la postura del Gobierno venezolano sobre los resultados y, si procede, la de observadores internacionales."
+      },
+      {
+        "frase": "Es el brote de ébola de crecimiento más rápido de la historia.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la afirmación a la fuente (por ejemplo, «según la OMS») o aportar el dato que la respalda."
+      },
+      {
+        "frase": "Los inversores ven en Trabuco una garantía de disciplina fiscal",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir a analistas o fuentes concretas, por ejemplo «según Clarín, analistas del mercado ven en Trabuco…»."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Una comisión de la ONU ha concluido que Israel comete genocidio en Gaza, acusación que Israel rechaza alegando legítima defensa tras el ataque de Hamás de octubre de 2023.",
+        "reemplazo": "Una comisión de la ONU ha concluido que Israel comete genocidio en Gaza; Israel rechaza la acusación y alega legítima defensa tras el ataque de Hamás de octubre de 2023.",
+        "aplicada": true
+      },
+      {
+        "original": "Milei ha hecho de la motosierra el símbolo de su política de reducción del gasto público.",
+        "reemplazo": "Milei ha usado la motosierra como emblema de su política de reducción del gasto público.",
+        "aplicada": true
+      },
+      {
+        "original": "Es el brote de ébola de crecimiento más rápido de la historia.",
+        "reemplazo": "Según las fuentes citadas, es el brote de ébola de crecimiento más rápido de la historia.",
+        "aplicada": true
+      },
+      {
+        "original": "Los inversores ven en Trabuco una garantía de disciplina fiscal:",
+        "reemplazo": "Según Clarín, los inversores ven en Trabuco una garantía de disciplina fiscal:",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

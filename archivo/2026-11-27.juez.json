@@ -1,0 +1,44 @@
+{
+  "fecha": "2026-11-27",
+  "metricas": {
+    "palabras": 2441,
+    "noticias": 12,
+    "breves": 3,
+    "buenas_noticias": 2,
+    "temas_conflicto": 3,
+    "titulares_recogidos": 676,
+    "fuentes_usadas": 19,
+    "regiones_usadas": 12,
+    "texto_completo_pct": 95,
+    "repetidos_descartados": [
+      "Campaña del 29N: último debate a cuatro entre Sánchez, Feijóo, Abascal y Colau",
+      "Llegada de más de 2.000 migrantes a El Hierro en 48 horas",
+      "SpaceX obtiene autorización para lanzar un millón de satélites para centros de datos espaciales",
+      "La UE no logra acuerdo sobre el presupuesto 2028-2034 ni sobre la ayuda a Ucrania",
+      "Hundimiento del buque Med Emre con gasóleo frente a Ibiza",
+      "Marchas en España contra la violencia machista antes de las elecciones",
+      "Crisis y reincorporación de Jensen Huang al frente de Nvidia y restricciones a los chips de IA",
+      "Mujeres condenadas a muerte en Irán por participar en protestas",
+      "Campaña del 29-N en Euskadi: el voto en Gipuzkoa, la movilización de EH Bildu, el Senado y el discurso del PNV",
+      "Profersa: los trabajadores no creen en la salida de la empresa hasta que se concrete"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 6,
+    "problemas_neutralidad": 5,
+    "correcciones_aplicadas": 4,
+    "fuentes_caidas": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 3,
+      "neutralidad": 4,
+      "variedad": 4
+    },
+    "mejoras": [
+      "Varias noticias dan por sabido lo esencial: en Venezuela, «Dinorah Figuera, que ha cerrado su cuarto ciclo» y «con Delcy Rodríguez en el poder» no se explican (quién es, cómo llegó al poder, qué ciclo de diálogo). En Argentina falta nombrar al ministro de Economía y aclarar el «oficialismo». En Kuwait no se explica por qué hay una estación de Rheinmetall.",
+      "Encuadres y frases poco neutrales o confusas: en Gaza se menciona la comisión de la ONU sobre genocidio sin precisar cuál es ni a qué se refiere, y se mezclan cifras de partes distintas. «Milei ha usado la motosierra como emblema» es una valoración sin atribuir. En El Cairo, «Al mismo tiempo reventó una rueda» es ambiguo sobre qué vehículo y cuál fue la causa.",
+      "Equilibrio temático mejorable: tres noticias de Euskadi menores (marisco, congreso de salud) ocupan espacio que quitan a otras regiones como Asia, y la cobertura sigue muy centrada en Oriente Próximo, Europa y América. Además, el ébola, con más de 12.000 casos, está en «Sociedad y cultura» en vez de destacarse en Internacional o Salud."
+    ]
+  }
+}
