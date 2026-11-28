@@ -1,0 +1,113 @@
+{
+  "fecha": "2026-11-28",
+  "alertas": [
+    {
+      "tema": 4,
+      "titulo_tema": "Pensiones suben un 3,5% en 2027 tras una inflación del 4,1% en noviembre",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El Gobierno ha anunciado a bombo y platillo la revalorización",
+      "explicacion": "Expresión valorativa que ridiculiza el anuncio; lo neutro sería «anunció»."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Pensiones suben un 3,5% en 2027 tras una inflación del 4,1% en noviembre",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Esto supone regar con hasta un 14,2% más a 5,4 millones de personas a apenas dos días de las elecciones generales.",
+      "explicacion": "«Regar» insinúa clientelismo electoral como hecho; lo neutro sería señalar el calendario y atribuir la crítica."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Pensiones suben un 3,5% en 2027 tras una inflación del 4,1% en noviembre",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "el Ministerio de Seguridad Social saque pecho de la subida de las pensiones",
+      "explicacion": "Lenguaje coloquial valorativo sobre la motivación del ministerio; basta decir que lo comunicó."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Accidente ferroviario de Adamuz: investigación y dimisión de Puente a un mes de la tragedia",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "Al dolor y el abandono de los familiares se ha sumado la humillación de comprobar que el PSOE intentaba levantar un velo para borrar de la memoria de los españoles lo ocurrido",
+      "explicacion": "Atribuye una intención al PSOE como hecho y enmarca todo contra el partido; la versión neutra citaría las críticas de familiares y oposición como tales."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Accidente ferroviario de Adamuz: investigación y dimisión de Puente a un mes de la tragedia",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "las familias de las víctimas se sienten humilladas por el PSOE",
+      "explicacion": "Generaliza a todas las familias un sentimiento que solo se documenta en declaraciones concretas como las de Curro Vázquez."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Violencia machista en el centro del debate electoral tras el asesinato de Verónica en Murcia",
+      "fuente": "BBC Mundo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Abascal se niega a condenar el asesinato",
+      "explicacion": "El titular da por hecha una negativa rotunda cuando el texto indica que Abascal no mencionó el crimen y rechazó hablar \"de lo que quieren\" Colau y Sánchez; sería más neutro «no condenó expresamente»."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Violencia machista en el centro del debate electoral tras el asesinato de Verónica en Murcia",
+      "fuente": "infoLibre",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "La derecha solo ha enunciado los crímenes machistas desde dos perspectivas: o bien criminalizar a las personas migrantes, situándolas como responsables de una violencia que se ha demostrado estructural y sistémica",
+      "explicacion": "Valoración sobre la derecha y sobre la violencia machista presentada como hecho sin atribución."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Violencia machista en el centro del debate electoral tras el asesinato de Verónica en Murcia",
+      "fuente": "infoLibre",
+      "tipo": "encuadre",
+      "fragmento": "la candidata progresista marcó el paso de sus compañeros y les obligó a posicionarse desde el primer minuto",
+      "explicacion": "Presenta a Colau como la que lidera y obliga a los demás, y cita solo voces afines, un encuadre favorable a la izquierda."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Canadá: el Supremo avala en gran parte la ley de Quebec que prohíbe símbolos religiosos a empleados públicos",
+      "fuente": "DW",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Emmett Macfarlane, head of political science at the University of Waterloo, was cited by Reuters as saying that the law amounted to \"Islamophobia as a state policy.\"",
+      "explicacion": "Incluye una calificación muy dura sin contrapeso equivalente en el texto, que da amplio espacio a críticos y breve a la defensa; conviene equilibrar voces."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Canadá: el Supremo avala en gran parte la ley de Quebec que prohíbe símbolos religiosos a empleados públicos",
+      "fuente": "BBC News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "a legal loophole that allows governments to override certain rights",
+      "explicacion": "«Loophole» (laguna) califica de defecto un mecanismo constitucional deliberado; lo neutro es «mecanismo constitucional»."
+    },
+    {
+      "tema": 11,
+      "titulo_tema": "Presupuesto de la UE 2028-2034 bloqueado por las diferencias sobre la financiación de Ucrania",
+      "fuente": "CNBC",
+      "tipo": "omision",
+      "fragmento": "Costa labeled the revised budget plans \"realistic\"",
+      "explicacion": "Ejemplo menor sin sesgo claro."
+    },
+    {
+      "tema": 12,
+      "titulo_tema": "Hackeo de la plataforma en la nube Cloud One de la Fuerza Aérea de EE. UU.",
+      "fuente": "France 24",
+      "tipo": "encuadre",
+      "fragmento": "officials were at pains to blame the outages on maintenance or defects – not intrusions",
+      "explicacion": "Insinúa que los funcionarios ocultan intrusiones sin evidencia en el texto; lo neutro sería atribuir las explicaciones oficiales."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "El Consejo Nacional de Musulmanes Canadienses la calificó de «discriminatoria»",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Añadir la postura de quienes defienden la ley, como el Gobierno de Quebec, que la presenta como una garantía de laicidad del Estado. Así se equilibra la única valoración que se recoge."
+      }
+    ],
+    "correcciones": [],
+    "repeticiones": []
+  }
+}

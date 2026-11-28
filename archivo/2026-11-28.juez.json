@@ -1,0 +1,40 @@
+{
+  "fecha": "2026-11-28",
+  "metricas": {
+    "palabras": 2398,
+    "noticias": 12,
+    "breves": 3,
+    "buenas_noticias": 2,
+    "temas_conflicto": 1,
+    "titulares_recogidos": 651,
+    "fuentes_usadas": 27,
+    "regiones_usadas": 13,
+    "texto_completo_pct": 95,
+    "repetidos_descartados": [
+      "Elecciones generales en España del 29 de noviembre: cierre de campaña y expectativas",
+      "Zelenski critica la «amistad» de Trump con Putin y pide más presión a Rusia",
+      "Brote de ébola en el Congo con más de 12.000 casos y primer ensayo de vacuna de ARNm en África",
+      "Llegadas récord de cayucos a El Hierro y crisis migratoria en Canarias",
+      "Naufragio del Med Emre frente a Ibiza con unas 7.000 toneladas de gasóleo",
+      "Caída del sector tecnológico por la crisis de Nvidia y las dudas sobre la IA"
+    ],
+    "seguimientos": 2,
+    "alertas_sesgo": 12,
+    "problemas_neutralidad": 1,
+    "correcciones_aplicadas": 0,
+    "fuentes_caidas": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 4
+    },
+    "mejoras": [
+      "Hay incoherencias numéricas y frases confusas: «ha inmovilizado seis, al menos el decimoquinto desde la primavera» no se entiende; y en Shakahola, «la muerte de otros 123 seguidores» junto a «191 personas» y «429 muertos» mezcla cifras sin explicar qué cubre cada una.",
+      "Faltan antecedentes básicos: en Francia no se explica qué es la «perspectiva negativa» frente a la nota, ni «recesión técnica» (dos trimestres seguidos de caída, y aquí el anterior se «estancó»); en el cierre de Urda, LZB no se define; y en la cumbre de la UE, quiénes son los «17 países» frente a los «contribuyentes netos» queda poco claro.",
+      "Neutralidad y encuadre: «Irán promete romper el bloqueo» en el titular simplifica lo dicho, ya que Mokhber no precisó cómo. Además, el resumen de Abascal («acusó a la izquierda de “importar violadores”») y el titular sobre el debate electoral dan más peso a un solo lado; conviene incluir la réplica de Vox o contrastarlo. El bloque Euskadi (3 piezas locales menores) desequilibra frente a América Latina, Asia o África, casi ausentes."
+    ]
+  }
+}
