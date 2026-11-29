@@ -1,0 +1,95 @@
+{
+  "fecha": "2026-11-29",
+  "alertas": [
+    {
+      "tema": 2,
+      "titulo_tema": "Netanyahu propone a Eisenkot un gobierno con primer ministro rotatorio en Israel",
+      "fuente": "France 24",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "fighting for political survival",
+      "explicacion": "Valoración sobre la situación de Netanyahu sin atribuir; sería más neutro describir su situación política."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Ataque israelí en Gaza mata a dos trabajadores de Médicos Sin Fronteras",
+      "fuente": "The Guardian",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "The Israeli military claimed that the two men whom they killed",
+      "explicacion": "Se usa «claimed» para Israel mientras MSF «said»; lo neutro sería «said» en ambos casos."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Ataque israelí en Gaza mata a dos trabajadores de Médicos Sin Fronteras",
+      "fuente": "The Guardian",
+      "tipo": "encuadre",
+      "fragmento": "A UN independent international commission of inquiry found that Israel had committed genocide in Gaza",
+      "explicacion": "Se añade contexto de genocidio y crímenes de guerra ajeno al hecho concreto, orientando la lectura contra una parte; sería más neutro limitarse al incidente."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Ataque israelí en Gaza mata a dos trabajadores de Médicos Sin Fronteras",
+      "fuente": "The Independent",
+      "tipo": "encuadre",
+      "fragmento": "The Israeli military stated on Saturday, without offering evidence, that it had killed two Hamas militants",
+      "explicacion": "Se subraya la falta de pruebas solo en la versión israelí, mientras las versiones de MSF y familiares se recogen sin ese matiz."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Ataque israelí en Gaza mata a dos trabajadores de Médicos Sin Fronteras",
+      "fuente": "The Independent",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "sparking outrage",
+      "explicacion": "El titular da por hecha una indignación generalizada; sería más neutro atribuirla a MSF y la OMS."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "El Kuomintang retiene la alcaldía de Taipéi y el DPP gana en las elecciones locales de Taiwán",
+      "fuente": "DW Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Esa perspectiva no agradará a Pekín",
+      "explicacion": "Especulación sobre la reacción de China presentada como hecho, sin atribuir."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Protestas en Albania con ataques a edificios públicos contra el Gobierno",
+      "fuente": "France 24 Español",
+      "tipo": "omision",
+      "fragmento": "se produjeron ataques contra edificios públicos y los disturbios marcaron las manifestaciones",
+      "explicacion": "Omite el contexto de corrupción y la respuesta policial que otras fuentes recogen."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "en el poder desde 2016 y partidario de la soberanía de la isla",
+        "tipo": "encuadre",
+        "sugerencia": "Describir a los dos partidos con el mismo criterio, por ejemplo: «El PDP, en el poder desde 2016, defiende que Taiwán es de facto soberano, y el KMT defiende estrechar lazos con Pekín»."
+      },
+      {
+        "frase": "que gobernó China hasta 1949 y hoy defiende estrechar lazos con Pekín",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Usar el mismo tipo de descripción para ambos partidos: su postura actual sobre las relaciones con China. Si se menciona el pasado histórico del KMT, hacerlo también con el del PDP."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "en el poder desde 2016 y partidario de la soberanía de la isla",
+        "reemplazo": "en el poder desde 2016 y que defiende la soberanía de la isla",
+        "aplicada": true
+      },
+      {
+        "original": "que gobernó China hasta 1949 y hoy defiende estrechar lazos con Pekín",
+        "reemplazo": "que hoy defiende estrechar lazos con Pekín",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": [
+      {
+        "tipo": "titular",
+        "original": "Israel mata a dos vigilantes de una clínica de Médicos Sin Fronteras en Gaza y afirma que eran miembros de Hamás",
+        "reemplazo": "Un ataque contra una clínica de MSF en la ciudad de Gaza deja dos vigilantes muertos y una disputa sobre su vínculo con Hamás"
+      }
+    ]
+  }
+}

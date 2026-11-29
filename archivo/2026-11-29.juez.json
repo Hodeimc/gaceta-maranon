@@ -1,0 +1,43 @@
+{
+  "fecha": "2026-11-29",
+  "metricas": {
+    "palabras": 2526,
+    "noticias": 12,
+    "breves": 3,
+    "buenas_noticias": 2,
+    "temas_conflicto": 3,
+    "titulares_recogidos": 557,
+    "fuentes_usadas": 19,
+    "regiones_usadas": 12,
+    "texto_completo_pct": 94,
+    "repetidos_descartados": [
+      "Elecciones generales en España del 29 de noviembre",
+      "Brote de ébola en la RD del Congo supera las 5.400 muertes en seis meses",
+      "Adif y las advertencias previas sobre la vía antes del accidente de Adamuz",
+      "Hackeo al sistema de computación en la nube de la Fuerza Aérea de EE. UU.",
+      "SpaceX busca autorización para lanzar un millón de satélites como centros de datos en el espacio",
+      "Bajan los precios del crudo y los combustibles tras la guerra con Irán",
+      "Euskadi vota hoy en unas elecciones con alta participación esperada",
+      "Euskadi arranca una batalla política de 18 meses por la hegemonía",
+      "Uganda lanza el primer ensayo africano de una vacuna de ARNm contra el ébola Bundibugyo"
+    ],
+    "seguimientos": 0,
+    "alertas_sesgo": 7,
+    "problemas_neutralidad": 2,
+    "correcciones_aplicadas": 2,
+    "fuentes_caidas": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 4
+    },
+    "mejoras": [
+      "Euskadi aparece con tres noticias locales menores, frente a ninguna de África, América Latina u Oceanía como noticia principal. Conviene recortar lo local y ampliar la cobertura geográfica.",
+      "La noticia de los colegios concertados vascos no explica lo esencial. No dice qué sentencia del Supremo se espera («La sentencia del Tribunal Supremo se conocerá...») ni qué es ELA o Kristau Eskola. Tampoco aclara que la protesta consiste en negarse a hacer excursiones, ni por qué esa medida tiene efecto. La de Zorrozaurre incluye detalles legales poco relevantes para un lector general.",
+      "Algunas frases sin atribuir o con tono cargado: «una de las guerrillas étnicas más fuertes del país», «el mes más letal de la guerra» (sin atribuir con claridad a Ucrania), y «otra farsa transparente de un estafador en serie», que es una cita muy dura sin contexto sobre las causas judiciales de Netanyahu. En «Buenas noticias», Laos se resume en un tono positivo que choca con las advertencias que se incluyen después."
+    ]
+  }
+}
