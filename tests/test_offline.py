@@ -975,6 +975,23 @@ def test_ventana_por_fuente():
     assert len(parsear(revista, rss, desde_para(revista, cfg, ahora), 10)) == 1
 
 
+def test_etiquetas_ideologicas():
+    """«Extrema derecha» es contexto, no sesgo: la regla va en los cinco prompts que juzgan o
+    escriben neutralidad, y el código rechaza cualquier corrección que quite la etiqueta."""
+    from gaceta import juez
+    for prompt in (agentes.PROMPT_ANALISTA_SESGO, agentes.PROMPT_REDACTOR,
+                   agentes.PROMPT_GUARDARRAIL, agentes.PROMPT_CORRECTOR, juez.PROMPT_JUEZ):
+        assert agentes.REGLA_ETIQUETAS in prompt
+    texto = ("**Titular**. Si Vox, partido de extrema derecha contrario a la inmigración "
+             "irregular, entra en el Gobierno, será la primera vez.\n*Fuentes: [A](https://a.test)*")
+    original = "Si Vox, partido de extrema derecha contrario a la inmigración irregular, entra"
+    motivo = agentes._motivo_rechazo(texto, original,
+                                     "Si Vox, partido contrario a la inmigración irregular, entra")
+    assert motivo and "etiqueta" in motivo
+    assert agentes._motivo_rechazo(texto, original, original.replace(
+        "extrema derecha", "ultraderecha")) is None, "cambiar una etiqueta por otra sí vale"
+
+
 if __name__ == "__main__":
     import tempfile
     with tempfile.TemporaryDirectory() as d:
@@ -1001,4 +1018,5 @@ if __name__ == "__main__":
     test_backend_suscripcion()
     test_fotos()
     test_ventana_por_fuente()
+    test_etiquetas_ideologicas()
     print("OK")

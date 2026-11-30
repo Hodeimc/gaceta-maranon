@@ -16,6 +16,18 @@ log = logging.getLogger(__name__)
 TIPOS_SESGO = ["lenguaje_cargado", "encuadre", "omision", "atribucion_asimetrica",
                "opinion_como_hecho"]
 
+# Criterio ÚNICO sobre etiquetas ideológicas, compartido por analista, redactor, guardarraíl,
+# corrector y juez (30/11/2026: el guardarraíl quitó «extrema derecha» de Vox y el juez criticó
+# luego que se eludiera su ideología). Una sola constante para que no vuelvan a contradecirse.
+# Sin llaves: se concatena a prompts que luego pasan por .format().
+REGLA_ETIQUETAS = """Etiquetas ideológicas: describir a un partido o movimiento con la etiqueta \
+ideológica habitual en las agencias y la prensa de referencia (p. ej. Vox, «extrema derecha» o \
+«ultraderecha») es CONTEXTO objetivo, no opinión ni sesgo: no hace falta atribuirla y no se \
+marca, no se suaviza ni se quita. Sí es sesgo: aplicar etiquetas de forma asimétrica (usa el \
+mismo criterio para todos los lados, también «extrema izquierda» o «izquierda abertzale» \
+cuando corresponda), usar términos despectivos («fascistas», «ultras», «radicales», \
+«comunistas») o eludir la etiqueta con eufemismos («un partido de este espectro»)."""
+
 # ───────────────────────── Agente 2: editor jefe ─────────────────────────
 
 PROMPT_EDITOR = """Eres el editor jefe de «{nombre}», un resumen diario de noticias del mundo \
@@ -575,7 +587,9 @@ vacía es una respuesta válida.
 aparece tras «FUENTE:» (sin la región).
 - `explicacion`: una frase, en español, sobre por qué es sesgo y cuál sería la versión neutra.
 
-Devuelve el resultado SOLO en el formato estructurado `registrar_sesgos`."""
+Devuelve el resultado SOLO en el formato estructurado `registrar_sesgos`.
+
+""" + REGLA_ETIQUETAS
 
 SCHEMA_SESGO = {
     "type": "object",
@@ -670,6 +684,8 @@ digas quién ocupa hoy un cargo ni des cifras actuales (población, economía, e
 están en las fuentes; tu conocimiento tiene fecha de corte.
   · Neutral: usa la descripción más aceptada y atribuye las caracterizaciones discutidas («que \
 EE. UU. considera organización terrorista»).
+  · Partidos: da su etiqueta ideológica habitual (Vox, de extrema derecha), con el mismo \
+criterio para todos (ver la regla de etiquetas al final).
   · SIEMPRE: toda noticia, incluidas las breves y las buenas noticias, lleva al menos una \
 aclaración de contexto (quién es quién, qué es una empresa, un grupo o una institución, de \
 dónde viene el asunto o por qué importa). Sé conciso: una aposición o una frase. No expliques \
@@ -736,7 +752,8 @@ Estructura:
 ## Sección …
 **Titular**. Texto…
 *Fuentes: …*
-"""
+
+""" + REGLA_ETIQUETAS + "\n"
 
 
 def contar_palabras(markdown: str) -> int:
@@ -887,7 +904,9 @@ describe un grupo, un conflicto o un territorio): ahí también puede haber encu
 la selección de temas ni la exactitud de los datos.
 Marca `neutral: true` si no hay problemas relevantes; si los hay, `neutral: false` y lista cada \
 problema con la frase literal, su tipo y una sugerencia neutra.
-Devuelve el resultado SOLO en el formato estructurado `registrar_auditoria`."""
+Devuelve el resultado SOLO en el formato estructurado `registrar_auditoria`.
+
+""" + REGLA_ETIQUETAS
 
 SCHEMA_AUDITORIA = {
     "type": "object",
@@ -949,7 +968,9 @@ reformula el encuadre. Si la sugerencia es eliminar, deja `reemplazo` vacío.
 Reglas: no añadas datos, cifras, nombres ni fuentes que no estén ya en el texto; no toques \
 titulares de sección ni líneas de *Fuentes*; cambia lo mínimo. Si un problema no es real o no \
 se puede corregir sin inventar, no lo incluyas.
-Devuelve el resultado SOLO en el formato estructurado `registrar_correcciones`."""
+Devuelve el resultado SOLO en el formato estructurado `registrar_correcciones`.
+
+""" + REGLA_ETIQUETAS
 
 SCHEMA_CORRECCIONES = {
     "type": "object",
@@ -972,6 +993,9 @@ SCHEMA_CORRECCIONES = {
 }
 
 _NUMERO = re.compile(r"\d+(?:[.,]\d+)*")
+# Etiquetas ideológicas que el corrector no puede quitar (ver REGLA_ETIQUETAS)
+_ETIQUETA = re.compile(r"extrema (?:derecha|izquierda)|ultra ?(?:derecha|izquierda)|"
+                       r"izquierda abertzale", re.I)
 
 
 def _motivo_rechazo(texto: str, original: str, reemplazo: str) -> str | None:
@@ -990,6 +1014,8 @@ def _motivo_rechazo(texto: str, original: str, reemplazo: str) -> str | None:
     nuevos = set(_NUMERO.findall(reemplazo)) - set(_NUMERO.findall(parrafo))
     if nuevos:
         return f"el reemplazo introduce cifras que no estaban en el párrafo ({sorted(nuevos)})"
+    if len(_ETIQUETA.findall(reemplazo)) < len(_ETIQUETA.findall(original)):
+        return "el reemplazo quita una etiqueta ideológica (es contexto, no sesgo)"
     return None
 
 

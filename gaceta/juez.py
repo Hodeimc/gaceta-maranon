@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 
-from .agentes import contar_palabras
+from .agentes import REGLA_ETIQUETAS, contar_palabras
 from .modelos import Tema
 
 log = logging.getLogger(__name__)
@@ -24,7 +24,9 @@ alargarse; ninguna noticia da por sabido lo esencial.
 - variedad: equilibrio de regiones del mundo y de temas (no todo una guerra o un país).
 Sé severo: un 5 es excepcional. En `mejoras`, como mucho 3 problemas concretos y accionables, \
 citando el fragmento cuando puedas. Lista vacía si no hay nada relevante.
-Devuelve el resultado SOLO en el formato estructurado `registrar_evaluacion`."""
+Devuelve el resultado SOLO en el formato estructurado `registrar_evaluacion`.
+
+""" + REGLA_ETIQUETAS
 
 SCHEMA_EVALUACION = {
     "type": "object",

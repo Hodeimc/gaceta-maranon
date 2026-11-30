@@ -62,6 +62,11 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 - **Agente vs guardarraíl**: el analista de sesgo es un agente (sus alertas cambian lo que hace el
   redactor). El guardarraíl de neutralidad solo audita el texto final: **nunca reescribe ni
   bloquea**, solo avisa. Si cualquiera de los dos falla, la gaceta sigue adelante.
+- **Etiquetas ideológicas = contexto, no sesgo** (30/11/2026, Hodei: «decir que Vox es de
+  ultraderecha está bien, es objetivo»). El guardarraíl quitó «extrema derecha» y el juez criticó
+  luego el eufemismo. Regla única `REGLA_ETIQUETAS` (en `agentes.py`) en analista, redactor,
+  guardarraíl, corrector y juez: etiqueta habitual de agencias, mismo criterio para todos los
+  lados, sin despectivos ni eufemismos. `_motivo_rechazo()` rechaza correcciones que la quiten.
 - **Corrector de neutralidad: «el LLM propone, el código aplica»** (25/11/2026). Etapa aparte del
   guardarraíl (que sigue sin reescribir). Devuelve sustituciones `{original, reemplazo}` y
   `_motivo_rechazo()` solo aplica las que pasan: el fragmento aparece una vez, no toca fuentes,
