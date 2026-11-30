@@ -116,6 +116,12 @@ palabras_max: 1300             # techo que el redactor reparte entre los temas (
                                # de Hodei, y ~9 min de audio
 margen_longitud: 0.05          # si la edición pasa del techo más este margen, el verificador
                                # la recorta en la misma llamada (sin gastar una llamada más)
+# Siglas que cualquier lector español conoce: no se piden explicar. El resto, si aparece sin
+# aclarar, se le señala al verificador para que la explique (sin llamada extra al LLM).
+siglas_conocidas: ["UE", "ONU", "OTAN", "PP", "PSOE", "PNV", "EH", "ERC", "ETA", "IA", "PIB",
+                   "IVA", "IPC", "BCE", "FMI", "OMS", "ONG", "DNI", "ADN", "ARN", "UCI", "VIH",
+                   "COVID", "OCDE", "FBI", "CIA", "BBC", "CNN", "NBA", "TV", "CEO", "UNESCO",
+                   "FP", "EFE", "AP", "AFP", "LGTBI"]   # + los nombres de `fuentes:` (DW, ABC…)
 candidatos_por_tema: 5         # se intenta leer 5 medios por tema (regiones distintas primero)…
 palabras_minimas_texto: 80     # …y se prefieren los que dan texto completo (≥ 80 palabras;
                                # menos suele ser un muro de pago o un aviso de cookies)

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 
-from .agentes import REGLA_ETIQUETAS, contar_palabras
+from .agentes import REGLA_ETIQUETAS, contar_palabras, siglas_sin_explicar
 from .modelos import Tema
 
 log = logging.getLogger(__name__)
@@ -45,7 +45,8 @@ SCHEMA_EVALUACION = {
 
 
 def metricas(temas: list[Tema], final: str, *, titulares: int, errores: dict,
-             descartados: list[str], auditoria: dict) -> dict:
+             descartados: list[str], auditoria: dict,
+             siglas_conocidas: list[str] | tuple = ()) -> dict:
     """Datos objetivos de la edición: no gastan tokens y no se equivocan."""
     articulos = [a for t in temas for a in t.articulos]
     correcciones = auditoria.get("correcciones", [])
@@ -66,6 +67,8 @@ def metricas(temas: list[Tema], final: str, *, titulares: int, errores: dict,
         "problemas_neutralidad": len(auditoria.get("problemas", [])),
         "correcciones_aplicadas": sum(1 for c in correcciones if c.get("aplicada")),
         "fuentes_caidas": sorted(errores),
+        # lo que el verificador no llegó a explicar (debería tender a cero)
+        "siglas_sin_explicar": siglas_sin_explicar(final, siglas_conocidas),
     }
 
 

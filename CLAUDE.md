@@ -71,12 +71,17 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   guardarraíl (que sigue sin reescribir). Devuelve sustituciones `{original, reemplazo}` y
   `_motivo_rechazo()` solo aplica las que pasan: el fragmento aparece una vez, no toca fuentes,
   encabezados ni el resumen, no añade enlaces ni cifras que no estuvieran en el párrafo y no
-  se dispara de longitud. Lo aplicado y lo rechazado queda en `.sesgo.json` → `correcciones`.
+  se dispara de longitud, no quita etiquetas ideológicas y no atribuye «según las fuentes» sin
+  decir a quién (30/11/2026). Lo aplicado y lo rechazado queda en `.sesgo.json` → `correcciones`.
   Nunca le pidas que devuelva el texto entero reescrito.
 - **Breves locales con su propio editor** (`breves:`). Una noticia vasca nunca gana en importancia a
   las del mundo, así que un subeditor ve solo las fuentes de `regiones`, evita lo que ya va en
   portada y elige `num` breves (1–2 frases, ~40 palabras, fuera del reparto de las principales).
   Su sección está en `secciones:` para el orden, pero el editor jefe no la usa.
+- **Un acontecimiento, sin trocear** (30/11/2026, a raíz del juez: 3 portadas de las generales +
+  3 breves de los resultados vascos). El editor da como mucho 2 temas a un gran acontecimiento
+  (hecho + consecuencia de peso); el subeditor de breves no ve los titulares de portada ni elige
+  otro ángulo de lo mismo, y el código quita la breve que comparte titulares con otra.
 - **Tope de temas por zona geográfica** (`max_temas_por_zona: 2` + `topes_por_zona`, 25/11/2026,
   a raíz del juez: 6 de 7 internacionales eran Ucrania/Rusia + Oriente Próximo; 27/11/2026, Hodei:
   como mucho 1 por continente fuera de Europa y EE. UU.; Oriente Próximo cuenta aparte de Asia). El editor etiqueta `zona` (lista
@@ -109,6 +114,11 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   da contexto útil (no definiciones de relleno), quita ambigüedades («el Congo», «ese sábado») y
   escribe titulares que no afirman más que el cuerpo. El verificador lo repasa y arregla frases
   rotas. El test comprueba que esas reglas siguen en los prompts.
+  **Siglas: el código detecta, el verificador explica** (30/11/2026: UDEF, ELA, LZB… salían sin
+  aclarar). `siglas_sin_explicar()` (heurística sin LLM; ignora `siglas_conocidas` y los nombres
+  de las fuentes) manda `<siglas>` al verificador en la MISMA llamada, y el juez guarda las que
+  quedan en `metricas.jsonl` → `siglas_sin_explicar` (debería tender a cero). El verificador
+  también presenta personas, empresas y casos que un lector medio no conoce.
 - **Longitud: el código mide, el verificador recorta** (26/11/2026: salió de 2.644 palabras;
   27/11/2026: Hodei pide recortar al 60 % → 8 temas, `palabras_max: 1300`, ~1.460 en total). `agentes.presupuesto()` da el tope por noticia
   y el total (`palabras_max` + buenas noticias); el redactor recibe «como máximo». Si el borrador

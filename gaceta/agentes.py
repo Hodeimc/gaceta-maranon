@@ -37,7 +37,11 @@ Recibes una lista de titulares de las últimas horas, de medios de varios paíse
 Tu trabajo:
 1. Agrupa los titulares que tratan el MISMO acontecimiento. UN TEMA = UN ASUNTO: no juntes \
 hechos distintos aunque estén relacionados (p. ej. un ataque y un debate político en otro país \
-sobre ese conflicto son dos temas; elige el más importante o ponlos por separado).
+sobre ese conflicto son dos temas; elige el más importante o ponlos por separado). Y al revés: \
+un gran acontecimiento (unas elecciones, una cumbre) ocupa COMO MUCHO DOS temas: el hecho \
+principal, con los resultados, cifras y reacciones dentro, y, si lo merece, una consecuencia \
+distinta de peso (una dimisión, una ruptura). No hagas un tema por cada partido, reacción o \
+resultado parcial.
 2. Elige los {n} temas más relevantes según: impacto real en mucha gente, trascendencia \
 (lo que se recordará dentro de unos días, no lo anecdótico), novedad (hechos nuevos, no \
 seguimientos sin cambios) y relevancia para España. La gaceta es corta: solo entran las \
@@ -424,7 +428,10 @@ Recibes titulares de medios de {regiones}. Elige las {n} noticias locales más r
 alguien que vive allí: política, economía, empleo, sociedad, servicios públicos, \
 infraestructuras, medio ambiente. Descarta deportes, sucesos menores, agenda cultural, \
 necrológicas, opinión y noticias nacionales o internacionales que no tengan un ángulo local.
-Agrupa los titulares que tratan el mismo hecho. No elijas nada de lo que ya va en portada:
+Agrupa los titulares que tratan el mismo hecho: cada breve, un acontecimiento DISTINTO (nunca \
+dos breves de las mismas elecciones, del mismo juicio o del mismo suceso). No elijas nada de lo \
+que ya va en portada, NI otro ángulo del mismo acontecimiento: si en portada van unas \
+elecciones, ninguna breve sobre ellas (ni resultados locales, ni de un partido, ni reacciones):
 {portada}
 Usa la sección «{seccion}», la zona «España» y `conflicto: false` en todos. Devuelve el \
 resultado SOLO en el formato estructurado `registrar_seleccion`."""
@@ -462,8 +469,14 @@ def _seleccionar_extra(backend, candidatos: list[Articulo], lista: str, sistema:
         return []
     validos = {a.id for a in candidatos}  # validar: solo ids de la lista que se le pasó
     elegidos = []
+    usados: set[int] = set()
     for t in (datos or {}).get("temas", []):
         ids = [i for i in t.get("ids", []) if i in validos]
+        if usados & set(ids):
+            # comparte titulares con otra ya elegida: es el mismo hecho contado dos veces
+            log.info("  %s: fuera «%s» (mismo hecho que otra)", nombre, t["titulo"])
+            continue
+        usados |= set(ids)
         if ids:
             elegidos.append(Tema(t["titulo"], conf["seccion"], t.get("importancia", 1), ids,
                                  zona=str(t.get("zona", "")), **marca))
@@ -482,7 +495,8 @@ def seleccionar_breves(backend, articulos: list[Articulo], portada: list[Tema], 
     """Breves de la sección local (`breves:` en el YAML): solo medios de esas regiones."""
     conf = cfg["breves"]
     regiones = conf.get("regiones", [])
-    locales = [a for a in articulos if a.region in regiones]
+    usados = {i for t in portada for i in t.ids}  # lo que ya cuenta la portada, ni se ofrece
+    locales = [a for a in articulos if a.region in regiones and a.id not in usados]
     if not locales:
         log.info("Breves: no hay titulares de %s", ", ".join(regiones))
         return []
@@ -856,6 +870,10 @@ cuáles o «ese sábado» sin fecha clara, precísalo con lo que digan las fuent
 - FRASES ROTAS: arregla las frases mal construidas (comas dobles, incisos vacíos, frases que \
 anuncian una declaración sin decir qué se dijo) con la información de las fuentes; si no está, \
 quita el fragmento roto.
+- NADA DADO POR SABIDO: la primera vez que aparece una persona, empresa, organización o caso \
+judicial que un lector español medio puede no conocer (p. ej. una aerolínea investigada, una \
+patronal autonómica, un dirigente extranjero), añade en pocas palabras quién o qué es, con lo \
+que digan las fuentes o con contexto de fondo estable.
 - No cambies el estilo, la estructura ni los enlaces si son correctos.
 Devuelve ÚNICAMENTE el borrador corregido en Markdown, sin comentarios."""
 
@@ -869,15 +887,62 @@ toques los titulares, los enlaces, las líneas de *Fuentes* ni la sección de bu
 </longitud>"""
 
 
+PROMPT_SIGLAS = """<siglas>
+Estas siglas aparecen sin explicar: {siglas}. La primera vez que salga cada una, aclara en \
+pocas palabras qué es (entre paréntesis o en una aposición: «la UDEF, la unidad de la Policía \
+contra los delitos económicos»), con lo que digan las fuentes o con conocimiento general \
+estable. Si una ya se entiende por el contexto, déjala como está.
+</siglas>"""
+
+# Siglas: 2+ mayúsculas, con guion opcional (PSE-EE). «EE. UU.» se quita antes de buscar.
+# Fuera: pegadas a un punto (Z.AI) o seguidas de cifras (la carretera AP-636).
+_SIGLA = re.compile(r"(?<![.\w])[A-ZÁÉÍÓÚÑ]{2,}(?:-[A-ZÁÉÍÓÚÑ]{2,})*\b(?!-?\d)")
+_ROMANO = re.compile(r"^[IVXLCDM]+$")
+_PRESENTA = ("partido", "sindicato", "organización", "agencia", "empresa", "unidad", "grupo",
+             "banco", "aerolínea", "patronal", "movimiento", "coalición", "milicia", "fondo")
+
+
+def siglas_conocidas(cfg: dict) -> list[str]:
+    """Las de `siglas_conocidas` más los nombres de nuestros medios (DW, ABC, NPR…): se citan
+    como fuente («según DW») y no hace falta explicarlos."""
+    return list(cfg.get("siglas_conocidas", [])) + [f["nombre"] for f in cfg.get("fuentes", [])]
+
+
+def siglas_sin_explicar(texto: str, conocidas: list[str] | tuple = ()) -> list[str]:
+    """Siglas del cuerpo que no parecen explicadas en ningún sitio del texto. Heurística sin
+    LLM (el código detecta, el verificador arregla): cuenta como explicada si aparece entre
+    paréntesis, seguida de un paréntesis o una aposición («ELA, el sindicato…») o precedida
+    de «el partido / el sindicato…». Mejor algún falso positivo que se le escape una."""
+    cuerpo = "\n".join(l for l in texto.split("\n")
+                       if not l.lstrip().startswith(("*Fuentes", "#", ">")))
+    cuerpo = re.sub(r"\]\([^)]*\)", "]", cuerpo).replace("EE. UU.", "EEUU")
+    conocidas = {s.upper() for s in conocidas}
+    vistas: list[str] = []
+    for s in _SIGLA.findall(cuerpo):
+        if s in vistas or s in conocidas or s == "EEUU" or _ROMANO.match(s):
+            continue
+        vistas.append(s)
+    e = re.escape
+    return [s for s in vistas if not (
+        f"({s})" in cuerpo or f"{s} (" in cuerpo
+        or re.search(rf"\b{e(s)}, (?:el|la|los|las|un|una) ", cuerpo)
+        or re.search(rf"\b(?:{'|'.join(_PRESENTA)}) {e(s)}\b", cuerpo, re.I))]
+
+
 def verificar(backend, borrador: str, dossier: str, cfg: dict, limite: int | None = None) -> str:
     """Verifica el borrador contra las fuentes y, si pasa de `limite` palabras, lo recorta en
     la MISMA llamada: el código mide, el LLM recorta solo cuando hace falta y el código vuelve
-    a medir. Si sigue largo, solo avisa (nunca se bloquea una gaceta por la longitud)."""
+    a medir. Si sigue largo, solo avisa (nunca se bloquea una gaceta por la longitud).
+    Igual con las siglas: el código las detecta y el verificador las explica en esa llamada."""
     mensaje = f"<fuentes>\n{dossier}\n</fuentes>\n\n<borrador>\n{borrador}\n</borrador>"
     antes = contar_palabras(borrador)
     if limite and antes > _limite_con_margen(limite, cfg):
         mensaje += "\n\n" + PROMPT_RECORTE.format(palabras=antes, limite=limite,
                                                     sobran=antes - limite)
+    siglas = siglas_sin_explicar(borrador, siglas_conocidas(cfg))
+    if siglas:
+        log.info("Siglas sin explicar en el borrador: %s", ", ".join(siglas))
+        mensaje += "\n\n" + PROMPT_SIGLAS.format(siglas=", ".join(siglas))
     corregido, completo = backend.texto(PROMPT_VERIFICADOR, mensaje,
                                         cfg["modelo_verificacion"], 16000)
     # salvaguarda: si el verificador devuelve algo raro o truncado, nos quedamos con el borrador
@@ -965,6 +1030,9 @@ ella). Debe aparecer tal cual en el texto.
 - `reemplazo`: la versión neutral. Atribuye las valoraciones a quien las hace («según X», «X \
 afirma que…») usando las fuentes que el propio texto ya menciona, quita adjetivos valorativos o \
 reformula el encuadre. Si la sugerencia es eliminar, deja `reemplazo` vacío.
+Atribuye SIEMPRE a alguien concreto que el texto ya cite (un medio, una persona, un organismo); \
+nunca «según las fuentes», «según las fuentes consultadas» ni «según los medios», que no aportan \
+nada. Si no hay a quién atribuirlo, quita la valoración o reformula la frase.
 Reglas: no añadas datos, cifras, nombres ni fuentes que no estén ya en el texto; no toques \
 titulares de sección ni líneas de *Fuentes*; cambia lo mínimo. Si un problema no es real o no \
 se puede corregir sin inventar, no lo incluyas.
@@ -996,6 +1064,9 @@ _NUMERO = re.compile(r"\d+(?:[.,]\d+)*")
 # Etiquetas ideológicas que el corrector no puede quitar (ver REGLA_ETIQUETAS)
 _ETIQUETA = re.compile(r"extrema (?:derecha|izquierda)|ultra ?(?:derecha|izquierda)|"
                        r"izquierda abertzale", re.I)
+# «Según las fuentes (consultadas/citadas)», «según los medios»: atribuir sin decir a quién
+_ATRIBUCION_VAGA = re.compile(r"según (?:las|los|diversas|varias|distintas) "
+                              r"(?:fuentes|medios|informaciones)\b", re.I)
 
 
 def _motivo_rechazo(texto: str, original: str, reemplazo: str) -> str | None:
@@ -1016,6 +1087,8 @@ def _motivo_rechazo(texto: str, original: str, reemplazo: str) -> str | None:
         return f"el reemplazo introduce cifras que no estaban en el párrafo ({sorted(nuevos)})"
     if len(_ETIQUETA.findall(reemplazo)) < len(_ETIQUETA.findall(original)):
         return "el reemplazo quita una etiqueta ideológica (es contexto, no sesgo)"
+    if _ATRIBUCION_VAGA.search(reemplazo) and not _ATRIBUCION_VAGA.search(original):
+        return "atribución vaga («según las fuentes»): hay que nombrar a quién"
     return None
 
 

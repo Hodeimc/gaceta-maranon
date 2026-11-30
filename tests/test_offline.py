@@ -992,6 +992,62 @@ def test_etiquetas_ideologicas():
         "extrema derecha", "ultraderecha")) is None, "cambiar una etiqueta por otra sí vale"
 
 
+def test_siglas_y_atribucion_vaga():
+    """El código detecta siglas sin explicar (el verificador las recibe en la misma llamada) y
+    el corrector no puede atribuir a «las fuentes» sin decir a quién."""
+    texto = ("# G\n> **En tres frases:** La UDEF investiga.\n## España\n"
+             "**La UDEF registra la sede**. La UDEF investiga a la aerolínea. Según DW, el "
+             "sindicato ELA protesta; la OTAN y el PP callan. La CNMV (Comisión Nacional del "
+             "Mercado de Valores) vigila. El tráfico se cortó en la AP-636 y Z.AI se retrasa. "
+             "Lo apoya el PSE-EE, la rama vasca del PSOE.\n*Fuentes: [EFE](https://e.test)*")
+    sig = agentes.siglas_sin_explicar(texto, ["OTAN", "PP", "PSOE", "DW"])
+    assert sig == ["UDEF"], sig
+
+    class Eco:
+        def __init__(self): self.mensaje = ""
+        def texto(self, sistema, mensaje, modelo, max_tokens):
+            self.mensaje = mensaje
+            return mensaje.split("<borrador>\n")[1].split("\n</borrador>")[0], True
+    eco = Eco()
+    agentes.verificar(eco, texto, "dossier", {**CFG, "siglas_conocidas": ["OTAN", "PP", "PSOE"]})
+    assert "<siglas>" in eco.mensaje and "UDEF" in eco.mensaje
+    assert "NADA DADO POR SABIDO" in agentes.PROMPT_VERIFICADOR
+
+    frase = ("**T**. Los inversores ven en Trabuco una garantía de disciplina fiscal.\n"
+             "*Fuentes: [Clarín](https://c.test)*")
+    original = "Los inversores ven en Trabuco una garantía de disciplina fiscal."
+    motivo = agentes._motivo_rechazo(frase, original, "Según las fuentes citadas, " + original)
+    assert motivo and "vaga" in motivo
+    assert agentes._motivo_rechazo(frase, original, "Según Clarín, " + original) is None
+
+
+def test_breves_un_hecho_cada_una():
+    """Dos breves con los mismos titulares son el mismo hecho: solo queda la primera. Y los
+    titulares que ya usa la portada ni se ofrecen al subeditor."""
+    from gaceta.modelos import Articulo
+    arts = [Articulo(id=i, fuente="El Correo", region="País Vasco", titulo=f"Titular {i}",
+                     resumen="", url=f"https://c.test/{i}", fecha=None) for i in range(4)]
+    portada = [Tema("Elecciones", "España", 5, [0])]
+    vistos = {}
+
+    class BackendBreves:
+        def estructurado(self, sistema, mensaje, modelo, schema, nombre):
+            vistos["lista"] = mensaje
+            return {"temas": [
+                {"titulo": "Bildu, el más votado", "seccion": "Euskadi", "importancia": 3,
+                 "ids": [1, 2], "zona": "España", "conflicto": False},
+                {"titulo": "El PNV cae", "seccion": "Euskadi", "importancia": 2,
+                 "ids": [2], "zona": "España", "conflicto": False},
+                {"titulo": "Obras en Bilbao", "seccion": "Euskadi", "importancia": 1,
+                 "ids": [3], "zona": "España", "conflicto": False}]}
+    cfg = {**CFG, "breves": {"seccion": "Euskadi", "regiones": ["País Vasco"], "num": 3}}
+    breves = agentes.seleccionar_breves(BackendBreves(), arts, portada, cfg,
+                                        datetime(2026, 11, 30))
+    assert [b.titulo for b in breves] == ["Bildu, el más votado", "Obras en Bilbao"]
+    assert "[0]" not in vistos["lista"], "lo de portada no se le ofrece"
+    assert "COMO MUCHO DOS" in agentes.PROMPT_EDITOR and "NI otro ángulo" in agentes.PROMPT_BREVES
+
+
 if __name__ == "__main__":
     import tempfile
     with tempfile.TemporaryDirectory() as d:
@@ -1019,4 +1075,6 @@ if __name__ == "__main__":
     test_fotos()
     test_ventana_por_fuente()
     test_etiquetas_ideologicas()
+    test_siglas_y_atribucion_vaga()
+    test_breves_un_hecho_cada_una()
     print("OK")

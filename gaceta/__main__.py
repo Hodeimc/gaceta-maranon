@@ -247,7 +247,8 @@ def main() -> int:
         informe = {"fecha": fecha_iso,
                    "metricas": juez.metricas(temas, final, titulares=len(articulos),
                                              errores=errores, descartados=descartados,
-                                             auditoria=auditoria),
+                                             auditoria=auditoria,
+                                             siglas_conocidas=agentes.siglas_conocidas(cfg)),
                    "evaluacion": juez.evaluar(backend, final, cfg)}
         log.info("Informe del juez en %s", entrega.guardar_evaluacion(informe, carpeta, fecha_iso))
     return 0
