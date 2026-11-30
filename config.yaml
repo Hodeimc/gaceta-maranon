@@ -127,6 +127,18 @@ palabras_minimas_texto: 80     # …y se prefieren los que dan texto completo (�
                                # menos suele ser un muro de pago o un aviso de cookies)
 articulos_por_tema: 3         # cuántas fuentes distintas se leen a fondo por tema
 palabras_por_articulo: 600     # recorte del texto completo de cada artículo
+# Medios cuya página casi siempre da muro de pago o bloqueo (403/402 en los logs del 27–30/11):
+# van al final de la cola de candidatos. Siguen en `fuentes:` (sus titulares ayudan al editor)
+# y su resumen RSS sirve de reserva; solo se evita gastar en ellos un hueco de lectura.
+dominios_de_pago: ["elpais.com", "lemonde.fr", "scmp.com", "jornada.com.mx"]
+
+# Recordatorios: desde la fecha `desde` (AAAA-MM-DD) salen en el log y en el pie de la gaceta.
+recordatorios:
+  - desde: "2027-02-10"
+    texto: "La prueba gratuita de Google Cloud caduca hacia el 24/02/2027: activa la cuenta completa o el audio pasará a las voces de Edge."
+  # Añade aquí la caducidad del token de cron-job.org (disparo de las 7:05), unos 15 días antes:
+  # - desde: "AAAA-MM-DD"
+  #   texto: "El token de GitHub de cron-job.org caduca el DD/MM: renuévalo o la gaceta llegará por la tarde."
 
 secciones:                 # orden en la gaceta: España primero (27/11/2026)
   - "España"

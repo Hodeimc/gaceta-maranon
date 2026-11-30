@@ -41,6 +41,31 @@ def fecha_larga(d: datetime) -> str:
     return f"{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]} de {d.year}"
 
 
+def version() -> str:
+    """Commit con el que se ejecuta: así el log dice si producción va con lo último
+    (30/11/2026: los cambios del 27/11 estuvieron 3 días sin subir y nadie lo vio)."""
+    if os.environ.get("GITHUB_SHA"):
+        return os.environ["GITHUB_SHA"][:7]
+    try:
+        import subprocess
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=RAIZ,
+                           capture_output=True, text=True, timeout=5)
+        return r.stdout.strip() or "desconocida"
+    except Exception:  # noqa: BLE001 — solo es informativo
+        return "desconocida"
+
+
+def recordatorios(cfg: dict, hoy: datetime) -> list[str]:
+    """Textos de `recordatorios:` cuya fecha `desde` ya ha llegado (caducidad de un token, fin
+    de una prueba gratuita…). Van al log y al pie de la gaceta, que es lo que Hodei sí lee."""
+    avisos = []
+    for r in cfg.get("recordatorios") or []:
+        if str(r.get("desde", "9999")) <= hoy.strftime("%Y-%m-%d"):
+            avisos.append(str(r.get("texto", "")))
+            log.warning("Recordatorio: %s", avisos[-1])
+    return avisos
+
+
 def check_feeds(cfg: dict) -> int:
     from .recolector import desde_para
     malos = 0
@@ -119,6 +144,10 @@ def main() -> int:
         log.info("La edición de %s ya existe. Usa --forzar para regenerarla.", fecha_iso)
         return 0
 
+    log.info("Versión %s · %s temas · %s–%s palabras · ventana %s h · backend %s",
+             version(), cfg.get("num_temas"), cfg.get("palabras_min"), cfg.get("palabras_max"),
+             cfg.get("ventana_horas"), cfg.get("backend"))
+
     # 1. Recolectar + deduplicar
     articulos, errores = recolectar(cfg)
     articulos = deduplicar(articulos)
@@ -177,15 +206,16 @@ def main() -> int:
         temas += buenas[:n_buenas]
     # 3. Lector: se leen más candidatos de los necesarios y se quedan los que dan texto completo
     agentes.elegir_articulos(temas, articulos, cfg.get("candidatos_por_tema",
-                                                       cfg["articulos_por_tema"]))
+                                                       cfg["articulos_por_tema"]),
+                             cfg.get("dominios_de_pago", []))
     leer_articulos([a for t in temas for a in t.articulos], cfg)
     agentes.quedarse_con_legibles(temas, cfg["articulos_por_tema"])
     dossier = agentes.construir_dossier(temas)
     if cfg.get("analizar_sesgo", False):
         agentes.analizar_sesgo(backend, temas, dossier, cfg)
     borrador = agentes.redactar(backend, temas, dossier, cfg, hoy, fecha_larga(hoy), publicado)
-    limite = agentes.presupuesto(temas, cfg)[1]
-    final = (agentes.verificar(backend, borrador, dossier, cfg, limite)
+    por_noticia, limite = agentes.presupuesto(temas, cfg)
+    final = (agentes.verificar(backend, borrador, dossier, cfg, limite, por_noticia)
              if cfg.get("verificar") else borrador)
     auditoria = {"neutral": None, "problemas": []}
     if cfg.get("guardarrail_neutralidad", False):
@@ -201,6 +231,9 @@ def main() -> int:
             backend, final, publicado, cfg)
     if errores:
         final += "\n\n---\n*Fuentes no disponibles hoy: " + ", ".join(errores) + ".*"
+    avisos = recordatorios(cfg, hoy)
+    if avisos:  # en el pie, tras «---»: el audio no lo lee
+        final += ("" if errores else "\n\n---") + "".join(f"\n\n*Aviso: {a}*" for a in avisos)
 
     # 6. Guardar y enviar
     titulo = f"{cfg['nombre']} — {fecha_larga(hoy)}"

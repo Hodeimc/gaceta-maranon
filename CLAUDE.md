@@ -124,6 +124,8 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   y el total (`palabras_max` + buenas noticias); el redactor recibe «como máximo». Si el borrador
   pasa del total + `margen_longitud`, el verificador recibe `<longitud>` y recorta en la MISMA
   llamada (sin llamada extra). Si aun así sigue largo, solo avisa: nunca se bloquea una gaceta.
+  Desde el 30/11/2026 además `noticias_largas()` le dice CUÁLES se pasan del tope por noticia
+  (+15 %) en `<noticias_largas>` (el borrador crecía cada día: 2.472 → 2.675 palabras).
 - **Contexto siempre**: toda noticia, breves incluidas (2–3 frases, `breves.palabras`), lleva al
   menos una aclaración de contexto.
 - **Resumen y titulares: repetir está ESTRICTAMENTE prohibido** (regla de Hodei, 25/11/2026).
@@ -160,6 +162,12 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 - **El lector lee de más y elige** (`candidatos_por_tema: 5` → `articulos_por_tema: 3`):
   regiones distintas primero y, tras leer, se prefieren los que dan texto completo
   (`completo`, ≥ `palabras_minimas_texto`); los de muro de pago o bloqueados quedan de reserva.
+  Los de `dominios_de_pago` (El País, Le Monde, SCMP, La Jornada: 403/402 a diario) van al final
+  de la cola de candidatos (30/11/2026); siguen en `fuentes:` para el editor.
+- **Versión y recordatorios en el log** (30/11/2026: los cambios del 27/11 estuvieron 3 días sin
+  subir y nadie lo vio). Cada edición registra «Versión <commit> · N temas · palabras…».
+  `recordatorios:` (fecha `desde` + texto) sale en el log y en el pie de la gaceta (tras `---`,
+  que el audio no lee): caducidad de la prueba de Google Cloud y del token de cron-job.org.
 - **Las alertas de sesgo son internas** (log + `archivo/AAAA-MM-DD.sesgo.json`); no aparecen en la gaceta.
 - **`claude -p` se ejecuta en un cwd temporal, sin herramientas y con el mensaje por stdin**
   (no carga este CLAUDE.md; no puede leer webs; evita el límite de ~32k caracteres de Windows).
@@ -215,6 +223,9 @@ para que un disparo retrasado genere la edición en vez de perderse. La comproba
 llama a la API `workflow_dispatch` con `inputs.forzar: "false"` (franja y guarda normales). El token
 es de Hodei y vive solo en cron-job.org (fine-grained, *Actions: read and write*, este repo). `concurrency:
 gaceta` evita dos ejecuciones simultáneas; los cron de GitHub quedan como respaldo.
+Del 27 al 30/11/2026 cron-job.org disparó 4/4 días a las 7:15 Madrid (correo hacia las 7:24),
+y los cron de GitHub saltaron entre las 14:25 y las 18:55 UTC (7–12 h tarde). Se mantienen:
+una edición tarde es mejor que ninguna si cron-job.org falla, y sin trabajo duran ~30 s.
 
 ## Convenciones
 - Nombres de funciones, variables, logs y mensajes en **español** (`recolectar`, `articulos`,

@@ -7,6 +7,7 @@ from __future__ import annotations
 import logging
 import re
 from datetime import datetime
+from urllib.parse import urlparse
 
 from .dedup import _tokens
 from .modelos import AlertaSesgo, Articulo, Tema
@@ -525,13 +526,21 @@ def _bloque_seguimientos(temas: list[Tema]) -> str:
                      f"{t.seguimiento}" for n, t in enumerate(temas, 1) if t.seguimiento)
 
 
-def elegir_articulos(temas: list[Tema], articulos: list[Articulo], por_tema: int) -> None:
+def _de_pago(url: str, dominios: list[str] | tuple) -> bool:
+    host = urlparse(url).netloc.lower()
+    return any(host == d or host.endswith("." + d) for d in dominios)
+
+
+def elegir_articulos(temas: list[Tema], articulos: list[Articulo], por_tema: int,
+                     de_pago: list[str] | tuple = ()) -> None:
     """Para cada tema, hasta `por_tema` artículos de fuentes DISTINTAS (más perspectivas),
     dando prioridad a regiones distintas: primero un medio por región; luego, si faltan,
-    otros medios de regiones ya cubiertas."""
+    otros medios de regiones ya cubiertas. Los de `de_pago` (muro o bloqueo casi seguro) van
+    al final de la cola: solo entran si no hay otros (su resumen RSS sigue sirviendo)."""
     por_id = {a.id: a for a in articulos}
     for t in temas:
-        candidatos = [por_id[i] for i in t.ids]
+        # sorted es estable: entre los de pago y los demás se respeta el orden del editor
+        candidatos = sorted((por_id[i] for i in t.ids), key=lambda a: _de_pago(a.url, de_pago))
         fuentes, regiones, elegidos = set(), set(), []
         for misma_region_vale in (False, True):
             for a in candidatos:
@@ -886,6 +895,27 @@ largas. Conserva en cada noticia el hecho principal y al menos una aclaración d
 toques los titulares, los enlaces, las líneas de *Fuentes* ni la sección de buenas noticias.
 </longitud>"""
 
+PROMPT_LARGAS = """<noticias_largas>
+Cada noticia debería tener como máximo unas {tope} palabras. Estas se pasan; recórtalas \
+primero:
+{lista}
+</noticias_largas>"""
+
+
+def noticias_largas(texto: str, tope: int, excluir: tuple[str, ...] = ()) -> list[tuple[str, int]]:
+    """(titular, palabras) de las noticias que pasan de `tope`, de más a menos larga. Una
+    noticia es un párrafo que empieza por «**Titular**». Las secciones de `excluir` (buenas
+    noticias) no cuentan: van fuera del presupuesto. Así el verificador sabe DÓNDE recortar."""
+    largas, seccion = [], ""
+    for linea in texto.split("\n"):
+        if linea.startswith("## "):
+            seccion = linea[3:].strip()
+        elif linea.startswith("**") and seccion not in excluir:
+            n = len(linea.split())
+            if n > tope:
+                largas.append((linea[2:].split("**")[0].strip(), n))
+    return sorted(largas, key=lambda x: -x[1])
+
 
 PROMPT_SIGLAS = """<siglas>
 Estas siglas aparecen sin explicar: {siglas}. La primera vez que salga cada una, aclara en \
@@ -929,7 +959,8 @@ def siglas_sin_explicar(texto: str, conocidas: list[str] | tuple = ()) -> list[s
         or re.search(rf"\b(?:{'|'.join(_PRESENTA)}) {e(s)}\b", cuerpo, re.I))]
 
 
-def verificar(backend, borrador: str, dossier: str, cfg: dict, limite: int | None = None) -> str:
+def verificar(backend, borrador: str, dossier: str, cfg: dict, limite: int | None = None,
+              por_noticia: int | None = None) -> str:
     """Verifica el borrador contra las fuentes y, si pasa de `limite` palabras, lo recorta en
     la MISMA llamada: el código mide, el LLM recorta solo cuando hace falta y el código vuelve
     a medir. Si sigue largo, solo avisa (nunca se bloquea una gaceta por la longitud).
@@ -939,6 +970,15 @@ def verificar(backend, borrador: str, dossier: str, cfg: dict, limite: int | Non
     if limite and antes > _limite_con_margen(limite, cfg):
         mensaje += "\n\n" + PROMPT_RECORTE.format(palabras=antes, limite=limite,
                                                     sobran=antes - limite)
+        if por_noticia:
+            # tolerancia: el texto de una noticia incluye su titular (~15 palabras)
+            buenas = (cfg.get("buenas_noticias") or {}).get("seccion", "Buenas noticias")
+            largas = noticias_largas(borrador, round(por_noticia * 1.15), (buenas,))
+            if largas:
+                log.info("Noticias que se pasan de %d palabras: %s", por_noticia,
+                         "; ".join(f"«{t[:50]}» {n}" for t, n in largas))
+                mensaje += "\n\n" + PROMPT_LARGAS.format(
+                    tope=por_noticia, lista="\n".join(f"- «{t}»: {n} palabras" for t, n in largas))
     siglas = siglas_sin_explicar(borrador, siglas_conocidas(cfg))
     if siglas:
         log.info("Siglas sin explicar en el borrador: %s", ", ".join(siglas))

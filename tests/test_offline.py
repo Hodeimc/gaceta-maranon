@@ -1048,6 +1048,43 @@ def test_breves_un_hecho_cada_una():
     assert "COMO MUCHO DOS" in agentes.PROMPT_EDITOR and "NI otro ángulo" in agentes.PROMPT_BREVES
 
 
+def test_mantenimiento():
+    """Noticias largas señaladas al verificador, medios de pago al final de la cola,
+    recordatorios con fecha y versión en el log."""
+    from gaceta import __main__ as principal
+    from gaceta.modelos import Articulo
+    # 1. el código dice al verificador QUÉ noticias se pasan (las buenas noticias no cuentan)
+    larga = "**Larga**. " + "palabra " * 200
+    texto = (f"# G\n## España\n{larga}\n*Fuentes: x*\n**Corta**. Bien.\n"
+             f"## Buenas noticias\n**Buena**. {'feliz ' * 200}\n")
+    assert agentes.noticias_largas(texto, 150, ("Buenas noticias",)) == [("Larga", 201)]
+
+    class Eco:
+        mensaje = ""
+        def texto(self, sistema, mensaje, modelo, max_tokens):
+            Eco.mensaje = mensaje
+            return mensaje.split("<borrador>\n")[1].split("\n</borrador>")[0], True
+    agentes.verificar(Eco(), texto, "dossier", {**CFG, "siglas_conocidas": []},
+                      limite=100, por_noticia=150)
+    assert "<noticias_largas>" in Eco.mensaje and "«Larga»: 201" in Eco.mensaje
+
+    # 2. los de pago, al final: con 2 huecos entran los dos abiertos
+    arts = [Articulo(id=i, fuente=f, region=f"R{i}", titulo="t", resumen="", url=u, fecha=None)
+            for i, (f, u) in enumerate([("El País", "https://elpais.com/a"),
+                                        ("El Mundo", "https://www.elmundo.es/b"),
+                                        ("Le Monde", "https://www.lemonde.fr/c"),
+                                        ("ABC", "https://www.abc.es/d")])]
+    tema = Tema("T", "España", 5, [0, 1, 2, 3])
+    agentes.elegir_articulos([tema], arts, 2, ["elpais.com", "lemonde.fr"])
+    assert [a.fuente for a in tema.articulos] == ["El Mundo", "ABC"]
+
+    # 3. recordatorios: solo desde su fecha
+    cfg = {"recordatorios": [{"desde": "2027-02-10", "texto": "Google caduca"}]}
+    assert principal.recordatorios(cfg, datetime(2027, 2, 9)) == []
+    assert principal.recordatorios(cfg, datetime(2027, 2, 10)) == ["Google caduca"]
+    assert principal.version()
+
+
 if __name__ == "__main__":
     import tempfile
     with tempfile.TemporaryDirectory() as d:
@@ -1077,4 +1114,5 @@ if __name__ == "__main__":
     test_etiquetas_ideologicas()
     test_siglas_y_atribucion_vaga()
     test_breves_un_hecho_cada_una()
+    test_mantenimiento()
     print("OK")
