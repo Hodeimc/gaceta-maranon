@@ -1,0 +1,38 @@
+{
+  "fecha": "2026-11-30",
+  "metricas": {
+    "palabras": 2416,
+    "noticias": 12,
+    "breves": 3,
+    "buenas_noticias": 2,
+    "temas_conflicto": 1,
+    "titulares_recogidos": 629,
+    "fuentes_usadas": 24,
+    "regiones_usadas": 13,
+    "texto_completo_pct": 98,
+    "repetidos_descartados": [
+      "Estados Unidos ataca un barco iraní que colocaba minas en el estrecho de Ormuz y crecen los incidentes con buques",
+      "Ataques rusos con drones y misiles en Ucrania y propuesta de Kiev de un alto el fuego a lo largo de la línea del frente",
+      "El brote de ébola en el Congo supera los 6.000 muertos y es el más mortífero de su historia",
+      "Las pensiones se revalorizarán un 3,5% en 2027"
+    ],
+    "seguimientos": 0,
+    "alertas_sesgo": 7,
+    "problemas_neutralidad": 8,
+    "correcciones_aplicadas": 8,
+    "fuentes_caidas": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 3,
+      "contexto": 3,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Desequilibrio temático y geográfico: 7 de 15 noticias son de política española y 3 son de resultados electorales vascos, con datos de partidos muy locales y solapados (Bildu, PSE y PNV). Convendría fusionarlas en una sola pieza o reducirlas, y dar más espacio a África, América Latina u otros temas. Casi no hay África ni América Latina, salvo Cuba, que se ve desde EE. UU.",
+      "Contexto insuficiente en varias noticias. El caso Plus Ultra no se explica (qué es la aerolínea ni de qué se acusa en concreto). «UDEF» aparece sin definir. «Crisis migratoria en Ceuta» y «dos accidentes ferroviarios con 115 muertos» se citan sin antecedentes. «Frente Amplio de Ada Colau, heredero de Sumar» y «Grupo Mixto» tampoco se aclaran para un lector medio.",
+      "Frases confusas o con exceso de cifras. «Se suman a los impuestos en julio por supuestos incumplimientos...» no se entiende (¿aranceles impuestos en julio?). El titular de Estonia repite «Estonia… Rusia» de forma torpe. El titular del PSE-EE mezcla escaños, votos y «mejor resultado desde 2008» sin dejar claro a quién se refiere. La pieza de Montero amontona porcentajes y escaños. Además, «un partido de este espectro» evita nombrar de forma directa la ideología de Vox."
+    ]
+  }
+}

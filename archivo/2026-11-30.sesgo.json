@@ -1,0 +1,149 @@
+{
+  "fecha": "2026-11-30",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "El PP y Vox logran mayoría absoluta en las elecciones generales y Feijóo podrá ser investido presidente",
+      "fuente": "France 24",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Sanchez, one of Europe's few leftist leaders, is a darling of international progressives, but his polarising status",
+      "explicacion": "«Darling of international progressives» y «polarising» son valoraciones sin atribuir; la versión neutra describiría su perfil internacional con hechos."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Israel aprueba el despliegue piloto de la fuerza internacional de estabilización en Gaza para desarmar a Hamás",
+      "fuente": "DW Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "con el objetivo de desarmar al grupo terrorista palestino Hamás",
+      "explicacion": "Calificar a Hamás de «terrorista» con voz propia, sin atribuirlo, es una etiqueta; otros medios dicen «grupo militante» o lo atribuyen a Israel."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Israel aprueba el despliegue piloto de la fuerza internacional de estabilización en Gaza para desarmar a Hamás",
+      "fuente": "The Hindu",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "It accused Hamas of ‌violating agreements",
+      "explicacion": "Se recoge la acusación israelí contra Hamás sin contexto sobre los controles de Israel y la falta de reconstrucción que otros medios mencionan."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Trump estudia opciones militares, incluido un asalto aéreo, contra Cuba",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Trump quiere que el régimen ceda y prefiere que caiga.",
+      "explicacion": "«Régimen» se usa como término propio del medio en lugar de «gobierno cubano»; además la frase presenta una intención de Trump sin atribuirla claramente."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Podemos y Frente Amplio se hunden en las elecciones y Irene Montero deja la política",
+      "fuente": "Ara",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El batacazo sin paliativos de Podemos en las elecciones ha sido letal.",
+      "explicacion": "Léxico muy valorativo («batacazo», «naufragio», «paupérrimos») donde bastaría describir el resultado con cifras."
+    },
+    {
+      "tema": 13,
+      "titulo_tema": "EH Bildu supera los 500.000 votos y se convierte en la fuerza más votada de Euskadi",
+      "fuente": "El Correo",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "cerrar definitivamente la carpeta de los presos –calmando así a su base más irredenta–",
+      "explicacion": "Valoración del medio sobre la estrategia y la base de Bildu presentada como hecho, sin atribuir."
+    },
+    {
+      "tema": 15,
+      "titulo_tema": "El PNV se desploma y se queda con tres escaños y sin grupo parlamentario",
+      "fuente": "El Correo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "lo que supone un estruendoso sopapo",
+      "explicacion": "Metáforas dramáticas («sopapo», «tsunami», «paupérrimos») donde bastaría informar de la pérdida de escaños y votos."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Si Vox, partido de extrema derecha contrario a la inmigración irregular, entra en el Gobierno, será la primera vez que la extrema derecha gobierna en España desde el fin de la dictadura de Franco.",
+        "tipo": "encuadre",
+        "sugerencia": "Describir a Vox con criterio homogéneo y atribuido (p. ej. «partido de derecha radical, según varios medios») o simplemente como «Vox», y evitar la comparación implícita con el franquismo."
+      },
+      {
+        "frase": "Su Ejército controla más del 60% de un territorio con la mayoría de los edificios destruidos.",
+        "tipo": "encuadre",
+        "sugerencia": "Añadir atribución y contexto equilibrado, p. ej. «Según la ONU, la mayoría de los edificios de la Franja han resultado dañados o destruidos tras la guerra; el Ejército israelí controla más del 60%»."
+      },
+      {
+        "frase": "Hamás dijo este verano que había aceptado entregar las armas, pero desde entonces no ha habido avances significativos.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la valoración: «según medios/mediadores, no se han registrado avances verificables»."
+      },
+      {
+        "frase": "Moscú niega el sabotaje, acusa a su vecino de levantar un «nuevo Telón de Acero».",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Equilibrar atribución: «El Gobierno estonio atribuye... sin aportar públicamente pruebas» solo si es cierto; o mantener ambas versiones con el mismo grado de atribución."
+      },
+      {
+        "frase": "Ganó en Bizkaia y Álava, favorecido por la alta participación y el voto útil frente a PP y Vox.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la explicación: «según El Correo, favorecido por...» o «según el PSE-EE...»."
+      },
+      {
+        "frase": "El PSE-EE logra más escaños que nadie en Euskadi, su mejor resultado desde 2008",
+        "tipo": "encuadre",
+        "sugerencia": "Titular de forma equilibrada con ambos criterios: «El PSE-EE obtiene más escaños y EH Bildu más votos en Euskadi»."
+      },
+      {
+        "frase": "Estonia cierra su frontera con Rusia durante al menos seis meses por un presunto sabotaje",
+        "tipo": "encuadre",
+        "sugerencia": "Mantener «presunto» pero precisar la atribución: «tras acusar a Rusia de un intento de sabotaje, que Moscú niega»."
+      },
+      {
+        "frase": "El PP y Vox suman mayoría absoluta y despejan la investidura de Feijóo",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "«El PP y Vox suman mayoría absoluta, suficiente para investir a Feijóo»."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Si Vox, partido de extrema derecha contrario a la inmigración irregular, entra en el Gobierno, será la primera vez que la extrema derecha gobierna en España desde el fin de la dictadura de Franco.",
+        "reemplazo": "Si Vox, partido contrario a la inmigración irregular, entra en el Gobierno, será la primera vez que un partido de este espectro gobierna en España desde el fin de la dictadura de Franco.",
+        "aplicada": true
+      },
+      {
+        "original": "Su Ejército controla más del 60% de un territorio con la mayoría de los edificios destruidos.",
+        "reemplazo": "Su Ejército controla más del 60% del territorio, donde la mayoría de los edificios están destruidos.",
+        "aplicada": true
+      },
+      {
+        "original": "pero desde entonces no ha habido avances significativos",
+        "reemplazo": "pero, según las fuentes consultadas, desde entonces no se han registrado avances significativos",
+        "aplicada": true
+      },
+      {
+        "original": "Moscú niega el sabotaje, acusa a su vecino",
+        "reemplazo": "Moscú niega el sabotaje y acusa a su vecino",
+        "aplicada": true
+      },
+      {
+        "original": "favorecido por la alta participación y el voto útil frente a PP y Vox",
+        "reemplazo": "según El Correo, favorecido por la alta participación y el voto útil frente a PP y Vox",
+        "aplicada": true
+      },
+      {
+        "original": "El PSE-EE logra más escaños que nadie en Euskadi, su mejor resultado desde 2008",
+        "reemplazo": "El PSE-EE obtiene más escaños y EH Bildu más votos en Euskadi, con su mejor resultado desde 2008",
+        "aplicada": true
+      },
+      {
+        "original": "por un presunto sabotaje**",
+        "reemplazo": "tras acusar a Rusia de un intento de sabotaje, que Moscú niega**",
+        "aplicada": true
+      },
+      {
+        "original": "despejan la investidura de Feijóo",
+        "reemplazo": "bastan para investir a Feijóo",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
