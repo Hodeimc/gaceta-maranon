@@ -308,6 +308,7 @@ def test_archivista(tmp_path):
     temas = [Tema("Huang y el Congreso", "Economía", 5, [0]),
              Tema("COP31 sin acuerdo", "Clima y medio ambiente", 4, [1]),
              Tema("Dron en Polonia", "Internacional", 4, [2]),
+             Tema("Debate electoral a cuatro", "España", 4, [3]),
              Tema("Reserva", "Internacional", 2, [3])]
 
     class BackendMemoria:
@@ -316,10 +317,14 @@ def test_archivista(tmp_path):
             self.mensaje = mensaje
             vacio = {"novedad": "", "titular_previo": ""}
             return {"veredictos": [
-                {"tema": 1, "estado": "repetido", **vacio},
+                {"tema": 1, "estado": "repetido", "novedad": "",
+                 "titular_previo": "Huang vuelve a Nvidia"},         # cita un titular real
                 {"tema": 2, "estado": "inventado", **vacio},        # estado inválido → nuevo
                 {"tema": 3, "estado": "actualizacion", "novedad": "Polonia protesta ante Moscú",
                  "titular_previo": "Un dron ruso entra en Polonia"},
+                {"tema": 4, "estado": "repetido", "novedad": "",    # cita inventada (caso del
+                 "titular_previo": "Debate a cuatro entre los candidatos"},  # 27/11) → se queda
+                {"tema": 5, "estado": "repetido", **vacio},         # sin cita → se queda
                 {"tema": 99, "estado": "repetido", **vacio},        # tema inexistente → ignorado
             ]}
 
@@ -328,14 +333,19 @@ def test_archivista(tmp_path):
     assert previos == [("2026-11-20", [])], "días previos sin la de hoy ni la ya incluida entera"
     previos = [("2026-11-23", ["La COP31 arranca en Antalya"])]
     quedan, descartados = agentes.filtrar_repetidos(backend, temas, articulos, anterior,
-                                                    {**CFG, "num_temas": 3}, previos)
-    assert descartados == ["Huang y el Congreso"]
+                                                    {**CFG, "num_temas": 4}, previos)
+    assert descartados == ["Huang y el Congreso"], "solo descarta si cita un titular publicado"
     assert "Huang vuelve a Nvidia" in backend.mensaje, "recibe la edición anterior"
     assert '<titulares_edicion fecha="2026-11-23">' in backend.mensaje and \
         "La COP31 arranca" in backend.mensaje, "y los titulares de días previos"
     assert "*Fuentes" not in backend.mensaje, "sin líneas de fuentes (ahorra tokens)"
-    assert [t.titulo for t in quedan] == ["COP31 sin acuerdo", "Dron en Polonia", "Reserva"], \
+    assert [t.titulo for t in quedan] == ["COP31 sin acuerdo", "Dron en Polonia",
+                                          "Debate electoral a cuatro", "Reserva"], \
         "descarta el repetido y entra el tema de reserva"
+    assert "COMPARA ACONTECIMIENTOS, NO ASUNTOS" in agentes.PROMPT_ARCHIVISTA
+    assert agentes._titular_publicado("Huang vuelve a Nvidia tras la crisis",
+                                      ["Huang vuelve a Nvidia"])
+    assert not agentes._titular_publicado("", ["Huang vuelve a Nvidia"])
     assert quedan[1].seguimiento == "Polonia protesta ante Moscú"
 
     # el redactor recibe los seguimientos con el titular anterior
@@ -435,6 +445,13 @@ def test_tope_por_zona():
                                                                  "Autónomos"]
     assert "Sin zona" in [x.titulo for x in quedan] and "Kenia" in [x.titulo for x in quedan]
 
+    # topes propios por zona: como mucho 1 de Oriente Próximo (el más importante)
+    quedan = agentes.limitar_por_zona(temas, 2, ["España"], {"Oriente Próximo": 1})
+    assert [x.titulo for x in quedan if x.zona == "Oriente Próximo"] == ["Irán 1"]
+    assert len([x for x in quedan if x.zona == "España"]) == 4, "España sigue sin tope"
+    texto = agentes._texto_topes_zona({"max_temas_por_zona": 2, "topes_por_zona": {"África": 1}})
+    assert "como mucho 1 de África" in texto and "como mucho 2 de cada una" in texto
+
     # integrado en el editor jefe: la reserva entra en lugar del tema que se pasa del tope
     from gaceta.modelos import Articulo
     articulos = [Articulo(i, "M", "X", f"T{i}", "R", f"https://{i}.test", None) for i in range(5)]
@@ -442,6 +459,7 @@ def test_tope_por_zona():
     class BackendEditor:
         def estructurado(self, sistema, mensaje, modelo, schema, nombre):
             assert "Oriente Próximo" in sistema and "como mucho 2" in sistema
+            assert "ESPAÑA PRIMERO" in sistema and "debate" in sistema, "España tiene prioridad"
             z = "Oriente Próximo"
             return {"temas": [{"titulo": f"OP{i}", "seccion": "Internacional", "zona": z,
                                "importancia": 5, "ids": [i]} for i in range(3)] +

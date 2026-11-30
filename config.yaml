@@ -49,8 +49,8 @@ breves:
   activar: true
   seccion: "Euskadi"           # debe estar en `secciones:` (marca dónde van en la gaceta)
   regiones: ["País Vasco"]     # el campo `region` de las fuentes
-  num: 3
-  palabras: 70                 # 2–3 frases con una de contexto (dentro del presupuesto)
+  num: 2                       # (27/11/2026: de 3 a 2 al recortar la gaceta al 60 %)
+  palabras: 60                 # 2–3 frases con una de contexto (dentro del presupuesto)
 
 # Buenas noticias: un subeditor busca entre todos los titulares hechos positivos y verificables
 # (ciencia, naturaleza, logros sociales, solidaridad…). Es una EXTENSIÓN: va al final y sus
@@ -59,7 +59,7 @@ buenas_noticias:
   activar: true
   seccion: "Buenas noticias"   # debe estar en `secciones:`
   num: 2                       # al menos dos
-  palabras: 110                # por noticia, con contexto
+  palabras: 80                 # por noticia, con contexto
 
 # Fotos: cada noticia lleva la foto principal de una de sus fuentes (la del RSS o la og:image
 # de la página), con crédito «Foto: Medio» y enlace al artículo. Se enlaza desde el medio: no se
@@ -93,17 +93,25 @@ juez: true
 modelo_juez: "claude-sonnet-5-5"
 
 # Variedad geográfica: el editor etiqueta la zona de cada tema y el código deja como mucho
-# `max_temas_por_zona` por zona (los más importantes). España no tiene tope: tiene su sección.
+# `max_temas_por_zona` por zona (los más importantes), salvo las de `topes_por_zona`, que
+# tienen el suyo. España no tiene tope. (27/11/2026, Hodei: como mucho UNA noticia por
+# continente que no sea Europa ni EE. UU.; Oriente Próximo cuenta aparte de Asia y Pacífico)
 zonas: ["España", "Europa", "Oriente Próximo", "América del Norte",
         "América Latina", "África", "Asia y Pacífico", "Global"]
-max_temas_por_zona: 3
+max_temas_por_zona: 2          # Europa, América del Norte y Global
+topes_por_zona:
+  "Oriente Próximo": 1
+  "América Latina": 1
+  "África": 1
+  "Asia y Pacífico": 1
 zonas_sin_tope: ["España"]
-num_temas: 12                 # temas que entran en la gaceta (~11 min de lectura)
-palabras_min: 1700             # longitud mínima del texto (sin contar las líneas de fuentes)
-palabras_max: 2200             # techo que el redactor reparte entre los temas (~160 palabras por
+num_temas: 8                  # temas principales (27/11/2026: de 12 a 8, solo lo más importante)
+palabras_min: 1000             # longitud mínima del texto (sin contar las líneas de fuentes)
+palabras_max: 1300             # techo que el redactor reparte entre los temas (~140 palabras por
                                # noticia): hecho + contexto de fondo para el lector general.
-                               # + 2 buenas noticias × 110 ≈ 2.420 palabras = 11 min de lectura
-                               # (220/min) y ~15 min de audio con la voz a +10 % (~165/min)
+                               # + 2 buenas noticias × 80 ≈ 1.460 palabras = ~7 min de lectura
+                               # (220/min): el 60 % de la edición del 27/11 (2.435), a petición
+                               # de Hodei, y ~9 min de audio
 margen_longitud: 0.05          # si la edición pasa del techo más este margen, el verificador
                                # la recorta en la misma llamada (sin gastar una llamada más)
 candidatos_por_tema: 5         # se intenta leer 5 medios por tema (regiones distintas primero)…
@@ -112,10 +120,10 @@ palabras_minimas_texto: 80     # …y se prefieren los que dan texto completo (�
 articulos_por_tema: 3         # cuántas fuentes distintas se leen a fondo por tema
 palabras_por_articulo: 600     # recorte del texto completo de cada artículo
 
-secciones:
+secciones:                 # orden en la gaceta: España primero (27/11/2026)
+  - "España"
   - "Internacional"
   - "Europa"
-  - "España"
   - "Euskadi"          # solo breves (ver `breves:`); el editor jefe no la usa
   - "Economía"
   - "Ciencia y tecnología"
@@ -125,12 +133,10 @@ secciones:
 
 # Variedad de secciones: el editor propone candidatos y el código elige los num_temas finales
 # garantizando estos mínimos (si hay candidatos) y sin pasar del tope por sección.
+# (27/11/2026: con 8 temas solo se garantiza España; el resto entra por importancia. El editor
+# propone el doble de candidatos de España por si el archivista descarta alguno)
 minimo_por_seccion:
-  "España": 2
-  "Europa": 1
-  "Economía": 1
-  "Ciencia y tecnología": 1
-  "Sociedad y cultura": 1
+  "España": 3
 max_temas_por_seccion: 4
 # Secciones que solo salen si ha pasado algo grave o de gran alcance (sin mínimo garantizado)
 secciones_solo_si_grave: ["Clima y medio ambiente"]

@@ -1,7 +1,7 @@
 # 🗞️ Gaceta Marañón
 
 Agente de IA que cada mañana lee unos 60 medios gratuitos y fiables de distintos países y te
-envía un resumen en español de lo que pasa en el mundo (unos 11 minutos de lectura), con
+envía un resumen en español de lo que pasa en el mundo (unos 7 minutos de lectura, con España primero), con
 enlaces a las fuentes.
 
 ## Cómo funciona (pipeline multiagente)
@@ -9,7 +9,7 @@ enlaces a las fuentes.
 ```
  Recolector ─► Dedup ─► Editor jefe ─► Archivista ─► Lector ─► Analista de sesgo
   (RSS,        (sin      (Haiku: elige   (Haiku: quita  (lee 5     (Sonnet: lenguaje
-  ~700 tit.)   LLM)      12+4 temas)     lo publicado   medios,    cargado, encuadre,
+  ~700 tit.)   LLM)      8+10 temas)     lo publicado   medios,    cargado, encuadre,
                                          sin novedad)   se queda   omisiones → alertas)
                                                         con 3)
      ─► Redactor ─► Verificador ─► Guardarraíl ─► Corrector ─► Repartidor ─► Juez
@@ -23,14 +23,14 @@ enlaces a las fuentes.
 |---|---|---|
 | Recolector | `gaceta/recolector.py` | Descarga los feeds en paralelo y filtra las últimas 26 h. Si una fuente cae, sigue con el resto. |
 | Deduplicador | `gaceta/dedup.py` | Quita URLs repetidas y titulares casi idénticos (Jaccard) para no gastar tokens. |
-| Editor jefe | `gaceta/agentes.py` | Agrupa titulares del mismo hecho y elige los 12 temas más relevantes. Devuelve JSON validado contra un schema. Elige 4 de reserva por si el archivista descarta alguno. |
-| Archivista | `gaceta/agentes.py` | **Agente.** Lee la edición anterior (`archivo/`) y los titulares de los días previos, y descarta los temas ya publicados sin novedad. Si hay una actualización real (decisión, desenlace, giro), el tema pasa como *seguimiento* y el redactor lo titula por la novedad. |
+| Editor jefe | `gaceta/agentes.py` | Agrupa titulares del mismo hecho y elige los 8 temas más relevantes, con prioridad para España (mínimo 3) y como mucho 1 noticia por continente fuera de Europa y EE. UU. Devuelve JSON validado contra un schema. Elige 10 de reserva por si el archivista descarta alguno. |
+| Archivista | `gaceta/agentes.py` | **Agente.** Lee la edición anterior (`archivo/`) y los titulares de los días previos, y descarta los temas ya publicados sin novedad: compara *acontecimientos*, no asuntos (un debate es nuevo aunque la campaña ya saliera) y, para descartar, tiene que citar el titular publicado que ya lo contó (el código comprueba que existe). Si hay una actualización real (decisión, desenlace, giro), el tema pasa como *seguimiento* y el redactor lo titula por la novedad. |
 | Lector | `gaceta/extractor.py` | Para cada tema, intenta leer 5 artículos **de medios y regiones distintos** y se queda con los 3 que dan texto completo (los de muro de pago quedan de reserva). |
 | Analista de sesgo | `gaceta/agentes.py` | **Agente.** Compara cómo cuenta cada medio el mismo hecho y detecta lenguaje cargado, encuadre, omisiones, atribución asimétrica y opinión presentada como hecho. Sus alertas pasan al redactor. |
 | Redactor | `gaceta/agentes.py` | Escribe la gaceta con los hechos del dossier y aclara el contexto que un lector general puede no conocer (dónde está un lugar, qué es un grupo): tono neutro, discrepancias señaladas, fuentes enlazadas. Evita reproducir el sesgo señalado por el analista. |
 | Verificador | `gaceta/agentes.py` | Contrasta cifras, nombres y fechas con las fuentes y corrige lo que no esté respaldado. Conserva el contexto de fondo si es correcto y quita el dudoso o que pueda haber cambiado. Si la edición se pasa de longitud, la recorta en la misma llamada. |
 | Guardarraíl de neutralidad | `gaceta/agentes.py` | **Guardarraíl.** Audita el texto final. No reescribe ni bloquea: si ve problemas, avisa en el log. |
-| Editor de breves | `gaceta/agentes.py` | Mira solo los medios vascos y elige 3 breves para la sección **Euskadi** (sin repetir la portada; también pasan por el archivista). |
+| Editor de breves | `gaceta/agentes.py` | Mira solo los medios vascos y elige 2 breves para la sección **Euskadi** (sin repetir la portada; también pasan por el archivista). |
 | Editor de buenas noticias | `gaceta/agentes.py` | Busca entre todos los titulares al menos 2 hechos positivos y verificables (ciencia, naturaleza, logros sociales). Van al final como **extensión**: no quitan palabras a las demás noticias. |
 | Corrector de neutralidad | `gaceta/agentes.py` | Convierte los avisos del guardarraíl en sustituciones frase a frase. El código solo aplica las seguras: no puede añadir cifras, enlaces ni tocar las fuentes. |
 | Juez | `gaceta/juez.py` | **Evaluador.** Tras enviar, mide la edición: métricas (fuentes, regiones, % de texto completo, repetidos, sesgo…) y nota de 1 a 5 en claridad, contexto, neutralidad y variedad. Histórico en `archivo/metricas.jsonl`. |

@@ -4,7 +4,7 @@ Contexto para Claude Code. Léelo antes de tocar nada.
 
 ## Qué es
 Agente de IA en Python que cada mañana lee ~60 medios gratuitos (RSS), elige los temas más
-importantes del día, detecta el sesgo político de las fuentes y envía un resumen en español (~11 min de lectura, 1700–2200 palabras + buenas noticias; cada noticia explica el contexto que un lector general puede no conocer) por
+importantes del día, detecta el sesgo político de las fuentes y envía un resumen en español (~7 min de lectura, 1000–1300 palabras + buenas noticias; 8 temas, España primero; cada noticia explica el contexto que un lector general puede no conocer) por
 email/Telegram. Se ejecuta a diario en GitHub Actions y guarda cada edición en `archivo/`.
 
 **El autor (Hodei) está aprendiendo a construir agentes.** Cuando hagas cambios, explica
@@ -72,10 +72,15 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   las del mundo, así que un subeditor ve solo las fuentes de `regiones`, evita lo que ya va en
   portada y elige `num` breves (1–2 frases, ~40 palabras, fuera del reparto de las principales).
   Su sección está en `secciones:` para el orden, pero el editor jefe no la usa.
-- **Tope de temas por zona geográfica** (`max_temas_por_zona: 3`, 25/11/2026, a raíz del juez:
-  6 de 7 internacionales eran Ucrania/Rusia + Oriente Próximo). El editor etiqueta `zona` (lista
+- **Tope de temas por zona geográfica** (`max_temas_por_zona: 2` + `topes_por_zona`, 25/11/2026,
+  a raíz del juez: 6 de 7 internacionales eran Ucrania/Rusia + Oriente Próximo; 27/11/2026, Hodei:
+  como mucho 1 por continente fuera de Europa y EE. UU.; Oriente Próximo cuenta aparte de Asia). El editor etiqueta `zona` (lista
   `zonas:`; Rusia/Ucrania = Europa) y `limitar_por_zona()` hace cumplir el tope en código; la
   reserva (`temas_reserva: 6`) cubre los huecos. España no tiene tope (tiene su sección).
+- **España primero** (27/11/2026, Hodei: «sobre todo que haya más noticias españolas»). Sección
+  la primera, `minimo_por_seccion` solo para España (3 de 8) y el editor debe proponer el doble de
+  candidatos españoles: ese día el archivista quitó los 4 que había y España se quedó a cero.
+  Los grandes hechos de la política española (debates, elecciones, votaciones…) entran siempre.
 - **Equilibrio de secciones** (`minimo_por_seccion`, `max_temas_por_seccion: 4`). El editor propone
   `num_temas + temas_reserva` candidatos; tras el archivista, `equilibrar_secciones()` elige los
   finales: primero los mínimos (si hay candidatos), luego por importancia sin pasar del tope y,
@@ -100,7 +105,7 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   escribe titulares que no afirman más que el cuerpo. El verificador lo repasa y arregla frases
   rotas. El test comprueba que esas reglas siguen en los prompts.
 - **Longitud: el código mide, el verificador recorta** (26/11/2026: salió de 2.644 palabras;
-  Hodei quiere ~11 min de lectura y ~15 de audio). `agentes.presupuesto()` da el tope por noticia
+  27/11/2026: Hodei pide recortar al 60 % → 8 temas, `palabras_max: 1300`, ~1.460 en total). `agentes.presupuesto()` da el tope por noticia
   y el total (`palabras_max` + buenas noticias); el redactor recibe «como máximo». Si el borrador
   pasa del total + `margen_longitud`, el verificador recibe `<longitud>` y recorta en la MISMA
   llamada (sin llamada extra). Si aun así sigue largo, solo avisa: nunca se bloquea una gaceta.
@@ -160,7 +165,10 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
   última edición de `archivo/` entera y los titulares de los días previos (≤ `memoria_dias`) y marca cada candidato como nuevo,
   actualización o repetido. Los repetidos salen y entran los de reserva; las actualizaciones
   llegan al redactor en `<seguimientos>` para titular por la novedad. Reacciones, análisis o
-  bolsa sobre un hecho ya contado = repetido; en caso de duda, repetido. Si falla o no hay
+  bolsa sobre un hecho ya contado = repetido; en caso de duda, repetido. **Compara acontecimientos,
+  no asuntos** y **para descartar debe citar el titular publicado** que ya lo contó; el código lo
+  comprueba (`_titular_publicado`) y si no existe, el tema se queda (27/11/2026: descartó el
+  último debate electoral porque la campaña ya había salido, sin que nadie hubiera contado el debate). Si falla o no hay
   edición anterior, la gaceta sigue sin filtrar. `entrega.edicion_anterior()` busca el archivo.
 - **Diversidad de fuentes**: `elegir_articulos` toma artículos de medios distintos por tema. Las fuentes
   mezclan a propósito líneas editoriales (izquierda–derecha) y países, con el País Vasco incluido.

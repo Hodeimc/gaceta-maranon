@@ -8,6 +8,7 @@ import logging
 import re
 from datetime import datetime
 
+from .dedup import _tokens
 from .modelos import AlertaSesgo, Articulo, Tema
 
 log = logging.getLogger(__name__)
@@ -25,23 +26,27 @@ Tu trabajo:
 1. Agrupa los titulares que tratan el MISMO acontecimiento. UN TEMA = UN ASUNTO: no juntes \
 hechos distintos aunque estén relacionados (p. ej. un ataque y un debate político en otro país \
 sobre ese conflicto son dos temas; elige el más importante o ponlos por separado).
-2. Elige los {n} temas más relevantes según: impacto real en mucha gente, novedad \
-(hechos nuevos, no seguimientos sin cambios), relevancia para Europa/España \
-(incluido el País Vasco) y \
-diversidad geográfica y temática. Descarta deportes, famosos, sucesos aislados, \
+2. Elige los {n} temas más relevantes según: impacto real en mucha gente, trascendencia \
+(lo que se recordará dentro de unos días, no lo anecdótico), novedad (hechos nuevos, no \
+seguimientos sin cambios) y relevancia para España. La gaceta es corta: solo entran las \
+noticias claramente más importantes del día. Descarta deportes, famosos, sucesos aislados, \
 opinión y contenido promocional salvo que sean de enorme trascendencia.
-3. Prefiere temas cubiertos por varias fuentes distintas.
-4. Asigna cada tema a una de estas secciones: {secciones}.
-5. Asigna a cada tema la zona geográfica del hecho, una de: {zonas}. Una noticia sobre un \
+3. ESPAÑA PRIMERO. El lector vive en España: una noticia de España (política nacional, \
+Gobierno, Congreso, tribunales, economía, sociedad) pesa más que una extranjera de \
+importancia parecida. Los grandes acontecimientos de la política española (un debate \
+electoral, unas elecciones, una votación clave en el Congreso, una sentencia del Supremo o del \
+Constitucional, una dimisión) entran SIEMPRE, con importancia 5. Entre los {n} candidatos \
+incluye al menos {candidatos_espana} temas de España.
+4. Prefiere temas cubiertos por varias fuentes distintas.
+5. Asigna cada tema a una de estas secciones: {secciones}.
+6. Asigna a cada tema la zona geográfica del hecho, una de: {zonas}. Una noticia sobre un \
 país va en la zona de ese país aunque la publique un medio extranjero (p. ej. un ciudadano \
 de EE. UU. que se muda a España: América del Norte). Rusia y Ucrania cuentan como Europa; \
-Irán, Israel, Gaza, Yemen y el Golfo, como Oriente Próximo. Busca variedad: como mucho {max_zona} \
-temas de la misma zona (salvo {sin_tope}).
-6. Variedad de secciones: entre los {n} temas incluye, si hay noticias que lo merezcan, al \
-menos estos por sección: {minimos}; y no más de {max_seccion} en una misma sección. No todo \
-tienen que ser guerras: ciencia, salud, educación, economía doméstica o cultura también son \
-noticia. Estas secciones solo si ha pasado algo grave o de gran alcance: {solo_si_grave}.
-7. Marca `conflicto: true` si el tema trata de una guerra, conflicto armado, ataque, terrorismo \
+Irán, Israel, Gaza, Yemen y el Golfo, como Oriente Próximo. Variedad geográfica: {topes_zona}.
+7. Variedad de secciones: entre los {n} temas incluye, si hay noticias que lo merezcan, al \
+menos estos por sección: {minimos}; y no más de {max_seccion} en una misma sección. Estas \
+secciones solo si ha pasado algo grave o de gran alcance: {solo_si_grave}.
+8. Marca `conflicto: true` si el tema trata de una guerra, conflicto armado, ataque, terrorismo \
 o una consecuencia directa de uno (víctimas, bajas, sanciones de guerra, ataques, negociaciones \
 de paz, crisis humanitaria por la guerra), aunque se cuente desde la salud o los derechos. Como \
 mucho {max_conflicto} temas de conflicto: prioriza los más importantes.
@@ -91,17 +96,21 @@ ZONAS_POR_DEFECTO = ["España", "Europa", "Oriente Próximo", "América del Nort
                      "América Latina", "África", "Asia y Pacífico", "Global"]
 
 
-def limitar_por_zona(temas: list[Tema], maximo: int, sin_tope: list[str]) -> list[Tema]:
-    """Como mucho `maximo` temas por zona geográfica, quedándose con los más importantes
-    (`temas` ya viene ordenado). El editor etiqueta la zona; el código hace cumplir el tope,
-    porque una regla dentro de un prompt con ~700 titulares no siempre se respeta.
+def limitar_por_zona(temas: list[Tema], maximo: int, sin_tope: list[str],
+                     topes: dict[str, int] | None = None) -> list[Tema]:
+    """Como mucho `maximo` temas por zona geográfica (o el tope propio de `topes`, p. ej. 1
+    para África), quedándose con los más importantes (`temas` ya viene ordenado). El editor
+    etiqueta la zona; el código hace cumplir el tope, porque una regla dentro de un prompt con
+    ~700 titulares no siempre se respeta.
     Los temas sin zona no cuentan (mejor dejar pasar uno que perderlo)."""
+    topes = topes or {}
     cuenta: dict[str, int] = {}
     quedan = []
     for t in temas:
         if t.zona and t.zona not in sin_tope:
-            if cuenta.get(t.zona, 0) >= maximo:
-                log.info("  Tope por zona (%s, máx. %d): fuera «%s»", t.zona, maximo, t.titulo)
+            tope = topes.get(t.zona, maximo)
+            if cuenta.get(t.zona, 0) >= tope:
+                log.info("  Tope por zona (%s, máx. %d): fuera «%s»", t.zona, tope, t.titulo)
                 continue
             cuenta[t.zona] = cuenta.get(t.zona, 0) + 1
         quedan.append(t)
@@ -173,14 +182,16 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
     """Elige `num_temas` + `reserva` temas, ordenados por importancia. La reserva cubre los
     huecos que deja el archivista al descartar temas ya publicados."""
     n = cfg["num_temas"] + reserva
+    minimos = cfg.get("minimo_por_seccion", {})
     sistema = PROMPT_EDITOR.format(
         nombre=cfg["nombre"], fecha=hoy.strftime("%d/%m/%Y"), n=n,
         secciones=", ".join(_secciones_portada(cfg)),
         zonas=", ".join(cfg.get("zonas", ZONAS_POR_DEFECTO)),
-        max_zona=cfg.get("max_temas_por_zona", 3),
-        sin_tope=", ".join(cfg.get("zonas_sin_tope", ["España"])) or "ninguna",
-        minimos=", ".join(f"{s}: {m}" for s, m in cfg.get("minimo_por_seccion", {}).items())
-        or "ninguno",
+        topes_zona=_texto_topes_zona(cfg),
+        # El doble del mínimo: el archivista descarta a veces varios del mismo país (el 27/11
+        # quitó los 4 de España y la sección se quedó vacía aunque tenía mínimo 2).
+        candidatos_espana=2 * minimos.get("España", 2),
+        minimos=", ".join(f"{s}: {m}" for s, m in minimos.items()) or "ninguno",
         max_seccion=cfg.get("max_temas_por_seccion", cfg["num_temas"]),
         solo_si_grave=", ".join(cfg.get("secciones_solo_si_grave", [])) or "ninguna",
         max_conflicto=cfg.get("max_temas_conflicto", cfg["num_temas"]),
@@ -216,8 +227,21 @@ def seleccionar_temas(backend, articulos: list[Articulo], cfg: dict, hoy: dateti
     temas.sort(key=lambda t: -t.importancia)
     log.info("Editor jefe: %d temas seleccionados", len(temas))
     temas = limitar_por_zona(temas, cfg.get("max_temas_por_zona", 3),
-                             cfg.get("zonas_sin_tope", ["España"]))
+                             cfg.get("zonas_sin_tope", ["España"]), cfg.get("topes_por_zona"))
     return temas[:n]
+
+
+def _texto_topes_zona(cfg: dict) -> str:
+    """La regla de zonas en palabras, para el prompt del editor (el código la hace cumplir
+    igualmente en `limitar_por_zona`)."""
+    maximo = cfg.get("max_temas_por_zona", 3)
+    sin_tope = cfg.get("zonas_sin_tope", ["España"])
+    propios = ", ".join(f"{m} de {z}" for z, m in (cfg.get("topes_por_zona") or {}).items())
+    texto = (f"como mucho {propios} y como mucho {maximo} de cada una de las demás zonas"
+             if propios else f"como mucho {maximo} temas de la misma zona")
+    if sin_tope:
+        texto += f" ({', '.join(sin_tope)}, sin tope)"
+    return texto
 
 
 # ───────────────────────── Agente 2b: archivista (memoria entre días) ─────────────────────────
@@ -232,12 +256,18 @@ gaceta de hoy repita lo que ya contaron las ediciones recientes.
 
 Recibes la edición anterior ({fecha_previa}) completa, los titulares de las ediciones de días \
 previos (si los hay) y los temas candidatos de hoy, cada uno con sus titulares. Para cada tema \
-candidato decide su estado:
-- nuevo: no apareció en ninguna de esas ediciones.
+candidato decide su estado.
+
+COMPARA ACONTECIMIENTOS, NO ASUNTOS. Una campaña electoral, una guerra, un juicio o una crisis \
+duran semanas y cada día traen acontecimientos distintos: un debate entre candidatos, un mitin \
+con un anuncio, la jornada electoral, un ataque nuevo, una sentencia. Un acontecimiento que las \
+ediciones anteriores NO contaron es nuevo aunque su asunto ya saliera (p. ej. si ayer se \
+publicaron las encuestas de la campaña, el debate electoral de anoche es nuevo).
+- nuevo: ese acontecimiento no apareció en ninguna de esas ediciones.
 - actualizacion: ya apareció, pero hoy ha cambiado la situación: una decisión o un resultado \
 nuevo, un giro, nuevas víctimas o detenciones, una respuesta oficial que cambia el curso de los \
 hechos, el desenlace de algo que estaba abierto.
-- repetido: ya apareció y hoy no ha cambiado nada sustancial. Cuentan como repetido las \
+- repetido: ese mismo acontecimiento ya apareció y hoy no ha cambiado nada sustancial. Cuentan como repetido las \
 reacciones, análisis, opiniones, polémicas o movimientos de bolsa sobre un hecho ya contado, y \
 el mismo hecho contado con otras palabras. También son repetido: investigaciones o pesquisas \
 que se abren o se comentan, declaraciones, comparecencias, preguntas de periodistas o \
@@ -249,8 +279,11 @@ aprobada o en vigor, el fin o el inicio de una operación militar, o un cambio d
 sería noticia de portada por sí solo.
 En caso de duda entre actualizacion y repetido, elige SIEMPRE repetido.
 
-Para actualizacion: `novedad` es una frase con lo que ha cambiado respecto a la edición \
-publicada, y `titular_previo` el titular que llevó la última vez que salió. Para los demás, deja ambos vacíos.
+`titular_previo`: para repetido y actualizacion, copia EXACTO el titular publicado (en negrita \
+en la edición anterior o de la lista de titulares) que contó ESTE MISMO acontecimiento. Si no \
+encuentras ninguno que lo cuente, es que el tema es nuevo. Para nuevo, déjalo vacío.
+`novedad`: para actualizacion, una frase con lo que ha cambiado respecto a lo publicado. Para \
+los demás, vacío.
 `tema` es el número del candidato. Devuelve un veredicto por cada candidato.
 Devuelve el resultado SOLO en el formato estructurado `registrar_memoria`."""
 
@@ -285,6 +318,23 @@ def _candidatos(temas: list[Tema], articulos: list[Articulo], por_tema: int = 5)
                               f"{por_id[i].resumen[:200]}" for i in t.ids[:por_tema])
         partes.append(f"CANDIDATO {n}: {t.titulo}\n{titulares}")
     return "\n\n".join(partes)
+
+
+_TITULAR_MD = re.compile(r"^\*\*(.+?)\*\*", re.M)
+
+
+def _titular_publicado(citado: str, publicados: list[str], umbral: float = 0.6) -> bool:
+    """¿El titular que cita el archivista es (casi) uno de los publicados? Se tolera que lo
+    copie con algún cambio menor: basta con que comparta el 60 % de las palabras con
+    significado (`dedup._tokens`) del más corto de los dos."""
+    tc = _tokens(citado)
+    if not tc:
+        return False
+    for p in publicados:
+        tp = _tokens(p)
+        if tp and len(tc & tp) / min(len(tc), len(tp)) >= umbral:
+            return True
+    return False
 
 
 def filtrar_repetidos(backend, temas: list[Tema], articulos: list[Articulo],
@@ -325,9 +375,18 @@ def filtrar_repetidos(backend, temas: list[Tema], articulos: list[Articulo],
         n = v.get("tema")
         if isinstance(n, int) and 1 <= n <= len(temas) and v.get("estado") in ESTADOS_MEMORIA:
             veredictos[n] = v
+    # «Pruébalo»: para descartar, el archivista debe citar el titular que ya contó ese hecho, y
+    # el código comprueba que existe. Si se lo inventa o no cita nada, el tema se queda (el
+    # 27/11 descartó el debate electoral sin que ninguna edición lo hubiera contado).
+    publicados = _TITULAR_MD.findall(md_previo) + [t for _, ts in previos for t in ts]
     quedan, descartados = [], []
     for n, t in enumerate(temas, 1):
         v = veredictos.get(n, {"estado": "nuevo"})
+        if v["estado"] == "repetido" and not _titular_publicado(v.get("titular_previo", ""),
+                                                                publicados):
+            log.info("  Archivista dice repetido sin citar un titular publicado (%r): se queda «%s»",
+                     v.get("titular_previo", ""), t.titulo)
+            v = {"estado": "nuevo"}
         if v["estado"] == "repetido":
             log.info("  Archivista descarta (ya publicado): %s", t.titulo)
             descartados.append(t.titulo)
