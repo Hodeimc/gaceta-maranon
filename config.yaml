@@ -6,6 +6,8 @@ zona_horaria: "Europe/Madrid"
 
 # Recolección
 ventana_horas: 26              # noticias publicadas en las últimas N horas
+                               # (una fuente puede llevar su propia `ventana_horas`: revistas que
+                               # publican pocas veces por semana; ver Ciencia y clima en `fuentes:`)
 max_items_por_fuente: 15       # tope por feed antes de deduplicar (~60 fuentes → ~600 titulares;
                                # con 25 el editor jefe llegaba a ~200k tokens, cerca de su límite)
 timeout_segundos: 15
@@ -212,16 +214,17 @@ fuentes:
   - { nombre: "El Correo",       url: "https://www.elcorreo.com/rss/2.0/portada",               region: "País Vasco" }
   - { nombre: "Diario Vasco",    url: "https://www.diariovasco.com/rss/2.0/portada",            region: "País Vasco" }
   - { nombre: "Berria",          url: "https://www.berria.eus/uploads/feeds/feed_berria_eu.xml", region: "País Vasco" }  # en euskera
-  # Ciencia, clima y tecnología
-  - { nombre: "Nature News",     url: "https://www.nature.com/nature.rss",                      region: "Ciencia" }
-  - { nombre: "Science",         url: "https://www.science.org/rss/news_current.xml",           region: "Ciencia" }
-  - { nombre: "Quanta Magazine", url: "https://www.quantamagazine.org/feed/",                   region: "Ciencia" }
+  # Ciencia, clima y tecnología (30/11/2026: Nature, Science, Quanta y Carbon Brief daban 0 casi
+  # todos los días con 26 h porque publican poco; con 72 h entran. El archivista evita repetir)
+  - { nombre: "Nature News",     url: "https://www.nature.com/nature.rss",                      region: "Ciencia", ventana_horas: 72 }
+  - { nombre: "Science",         url: "https://www.science.org/rss/news_current.xml",           region: "Ciencia", ventana_horas: 72 }
+  - { nombre: "Quanta Magazine", url: "https://www.quantamagazine.org/feed/",                   region: "Ciencia", ventana_horas: 168 }  # ~2 por semana, no caducan
   - { nombre: "Phys.org",        url: "https://phys.org/rss-feed/",                             region: "Ciencia" }
   - { nombre: "The Conversation", url: "https://theconversation.com/es/articles.atom",          region: "Ciencia" }
   - { nombre: "NASA",            url: "https://www.nasa.gov/news-release/feed/",                region: "Ciencia" }
   - { nombre: "Inside Climate News", url: "https://insideclimatenews.org/feed/",                region: "Clima" }
   - { nombre: "MIT Technology Review", url: "https://www.technologyreview.com/feed/",           region: "Tecnología" }
-  - { nombre: "Carbon Brief",    url: "https://www.carbonbrief.org/feed/",                      region: "Clima" }
+  - { nombre: "Carbon Brief",    url: "https://www.carbonbrief.org/feed/",                      region: "Clima", ventana_horas: 72 }
   - { nombre: "Ars Technica",    url: "https://feeds.arstechnica.com/arstechnica/index",        region: "Tecnología" }
 
 # Entrega (las credenciales van en .env o en los secrets de GitHub, nunca aquí)

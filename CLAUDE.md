@@ -40,7 +40,7 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 | `gaceta/__main__.py` | Orquestador: CLI (argparse), carga config/.env, guardas de franja y "ya existe", crea el backend y llama a cada etapa | No |
 | `gaceta/llm.py` | Adaptador: `BackendSuscripcion` (`claude -p`) y `BackendAPI` (SDK) con `texto()` y `estructurado()` | — |
 | `gaceta/modelos.py` | Dataclasses `Articulo`, `Tema` y `AlertaSesgo` — el contrato de datos entre etapas | No |
-| `gaceta/recolector.py` | Descarga RSS en paralelo (con reintentos y backoff), fuente `tipo: guardian_api` (API oficial con texto completo), filtra por `ventana_horas`, limpia HTML | No |
+| `gaceta/recolector.py` | Descarga RSS en paralelo (con reintentos y backoff), fuente `tipo: guardian_api` (API oficial con texto completo), filtra por `ventana_horas` (global o propia de la fuente: revistas de ciencia/clima con 72–168 h), limpia HTML | No |
 | `gaceta/dedup.py` | Quita URLs repetidas y titulares casi iguales (Jaccard ≥ 0,8); renumera ids 0..n | No |
 | `gaceta/agentes.py` | `seleccionar_temas`, `filtrar_repetidos` (archivista), `elegir_articulos`, `quedarse_con_legibles`, `construir_dossier`, `analizar_sesgo`, `redactar`, `verificar`, `auditar_neutralidad`, `corregir_neutralidad` + prompts y schemas | Sí |
 | `gaceta/extractor.py` | Texto completo con trafilatura, recortado a `palabras_por_articulo`; fallback al resumen RSS; se salta artículos que ya traen `texto` | No |
@@ -173,6 +173,7 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 - **Diversidad de fuentes**: `elegir_articulos` toma artículos de medios distintos por tema. Las fuentes
   mezclan a propósito líneas editoriales (izquierda–derecha) y países, con el País Vasco incluido.
   **Sin medios con sede en Oriente Medio** (decisión de Hodei: no reintroducir Al Jazeera, etc.).
+- **Ventana por fuente** (30/11/2026): las revistas que publican poco (Nature, Science, Quanta, Carbon Brief) daban 0 noticias casi a diario con 26 h; llevan su propia `ventana_horas` en `fuentes:`. El archivista evita repetir lo ya contado.
 - **Reintentos con backoff en la descarga de feeds** (`reintentos_feed`): hay servidores intermitentes.
 - **Reintentos en el LLM con un decorador** (`llm.ConReintentos`, envuelve cualquier backend):
   20 s y 40 s (`reintentos_llm`, `espera_llm_segundos`). Solo para lo pasajero: credenciales,

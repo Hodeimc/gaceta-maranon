@@ -959,6 +959,22 @@ def test_audio(tmp_path):
     assert entrega.mensaje_email("A", "a", "b", md, "h").get_content_type() == "multipart/alternative"
 
 
+def test_ventana_por_fuente():
+    """Una fuente con su propia `ventana_horas` (revistas que publican poco) acepta noticias
+    más antiguas que la ventana global; las demás siguen con la global."""
+    from datetime import timedelta
+    from gaceta.recolector import desde_para, parsear
+    ahora = datetime.now(timezone.utc)
+    hace_2_dias = format_datetime(ahora - timedelta(hours=48))
+    rss = (f'<rss version="2.0"><channel><item><title>Un hallazgo</title>'
+           f'<link>https://revista.org/a</link><pubDate>{hace_2_dias}</pubDate></item>'
+           f'</channel></rss>').encode()
+    cfg = {"ventana_horas": 26}
+    diaria, revista = {"nombre": "Diario"}, {"nombre": "Revista", "ventana_horas": 72}
+    assert parsear(diaria, rss, desde_para(diaria, cfg, ahora), 10) == []
+    assert len(parsear(revista, rss, desde_para(revista, cfg, ahora), 10)) == 1
+
+
 if __name__ == "__main__":
     import tempfile
     with tempfile.TemporaryDirectory() as d:
@@ -984,4 +1000,5 @@ if __name__ == "__main__":
     test_editor_plan_b()
     test_backend_suscripcion()
     test_fotos()
+    test_ventana_por_fuente()
     print("OK")

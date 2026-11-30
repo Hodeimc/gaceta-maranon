@@ -42,8 +42,7 @@ def fecha_larga(d: datetime) -> str:
 
 
 def check_feeds(cfg: dict) -> int:
-    from datetime import timedelta, timezone
-    desde = datetime.now(timezone.utc) - timedelta(hours=cfg["ventana_horas"])
+    from .recolector import desde_para
     malos = 0
     for f in cfg["fuentes"]:
         fuente, contenido, error = descargar_feed(f, cfg["timeout_segundos"],
@@ -52,8 +51,9 @@ def check_feeds(cfg: dict) -> int:
             malos += 1
             print(f"  ✗ {f['nombre']:<18} {error[:80]}")
         else:
-            n = len(parsear(fuente, contenido, desde, 999))
-            print(f"  {'✓' if n else '!'} {f['nombre']:<18} {n} noticias recientes")
+            n = len(parsear(fuente, contenido, desde_para(fuente, cfg), 999))
+            horas = fuente.get("ventana_horas", cfg["ventana_horas"])
+            print(f"  {'✓' if n else '!'} {f['nombre']:<18} {n} noticias en {horas} h")
     return 1 if malos else 0
 
 

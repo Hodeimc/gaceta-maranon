@@ -161,9 +161,17 @@ def parsear(fuente: dict, contenido: bytes, desde: datetime, max_items: int,
     return items
 
 
+def desde_para(fuente: dict, cfg: dict, ahora: datetime | None = None) -> datetime:
+    """Fecha de corte de una fuente: su propia `ventana_horas` si la tiene, si no la global.
+    Las revistas que publican pocas veces por semana (Quanta, Science…) casi nunca tienen
+    algo en las últimas 26 h; con una ventana más larga entran sin inflar las demás."""
+    ahora = ahora or datetime.now(timezone.utc)
+    return ahora - timedelta(hours=fuente.get("ventana_horas", cfg["ventana_horas"]))
+
+
 def recolectar(cfg: dict) -> tuple[list[Articulo], dict[str, str]]:
     """Devuelve (artículos, errores_por_fuente)."""
-    desde = datetime.now(timezone.utc) - timedelta(hours=cfg["ventana_horas"])
+    ahora = datetime.now(timezone.utc)
     errores: dict[str, str] = {}
     brutos: list[dict] = []
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -175,7 +183,7 @@ def recolectar(cfg: dict) -> tuple[list[Articulo], dict[str, str]]:
                 errores[fuente["nombre"]] = error
                 log.warning("Fuente %s falló: %s", fuente["nombre"], error)
                 continue
-            n = parsear(fuente, contenido, desde, cfg["max_items_por_fuente"],
+            n = parsear(fuente, contenido, desde_para(fuente, cfg, ahora), cfg["max_items_por_fuente"],
                         cfg.get("palabras_por_articulo", 600))
             log.info("%-16s %3d noticias", fuente["nombre"], len(n))
             brutos.extend(n)
