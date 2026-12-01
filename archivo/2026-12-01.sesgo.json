@@ -1,0 +1,55 @@
+{
+  "fecha": "2026-12-01",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Pedro Sánchez dimite como líder del PSOE y no recogerá su acta de diputado",
+      "fuente": "BBC News",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "It's about time there was a change after eight years of misrule,",
+      "explicacion": "Cita valorativa contra el gobierno de Sánchez sin identificar al autor en el fragmento; debería atribuirse o equilibrarse con otras voces."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Pedro Sánchez dimite como líder del PSOE y no recogerá su acta de diputado",
+      "fuente": "BBC News",
+      "tipo": "encuadre",
+      "fragmento": "Spain's right wing seeks coalition as PM resigns as party leader over election loss",
+      "explicacion": "El encuadre se centra en la victoria y los planes de la derecha y Vox, con la dimisión de Sánchez en segundo plano."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Bruselas da un visto bueno parcial al último pago de fondos europeos a España",
+      "fuente": "Expansión",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Esa revisión pone en jaque la meta de alcanzar los 100.000 millones",
+      "explicacion": "«Pone en jaque» es dramatizador; lo neutro sería «podría impedir alcanzar la meta»."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Bruselas da un visto bueno parcial al último pago de fondos europeos a España",
+      "fuente": "Expansión",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "el crecimiento macroeconómico que ahora deslumbra al continente",
+      "explicacion": "Valoración presentada como hecho sin datos ni atribución."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "con retenciones por siete compromisos incumplidos",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "con retenciones por siete compromisos que Bruselas considera incumplidos"
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "con retenciones por siete compromisos incumplidos",
+        "reemplazo": "con retenciones por siete compromisos que Bruselas considera incumplidos",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

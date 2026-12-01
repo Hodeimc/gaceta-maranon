@@ -1,0 +1,40 @@
+{
+  "fecha": "2026-12-01",
+  "metricas": {
+    "palabras": 1456,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 0,
+    "titulares_recogidos": 703,
+    "fuentes_usadas": 18,
+    "regiones_usadas": 10,
+    "texto_completo_pct": 95,
+    "repetidos_descartados": [
+      "El PP y Vox logran la mayoría absoluta en las elecciones generales del 29N",
+      "Israel autoriza el primer despliegue piloto de una fuerza internacional de estabilización en Gaza",
+      "Comienza en La Haya el juicio contra el expresidente filipino Rodrigo Duterte por crímenes contra la humanidad",
+      "Ucrania lanza más de 2.000 drones contra Rusia y se intensifican los ataques",
+      "Estonia cierra sus pasos fronterizos con Rusia por al menos seis meses"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 4,
+    "problemas_neutralidad": 1,
+    "correcciones_aplicadas": 1,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 3,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "La noticia de infoLibre sobre cáncer queda sin conclusión: acaba en «el radiólogo firmó el informe al día siguiente» sin explicar qué falló ni qué pasó con Luis. El lector no entiende la noticia a la primera; añade el fallo concreto o recórtala.",
+      "Contexto insuficiente en varias piezas: en la de Sánchez no se explica qué pasa con el Gobierno ni quién dirige la gestora, y en el Congo no se explica qué es la cepa Bundibugyo ni dónde ocurre el brote. En la de Pujol Ferrusola, «sin que la sentencia aclare el origen del dinero» no es una frase clara en el titular.",
+      "Variedad desequilibrada: hay 4 noticias de Euskadi/economía española y casi nada de Asia, Latinoamérica u Oriente Próximo. Además, la pieza de Zaindoo (una carta al director) pesa poco como noticia. Sustitúyela por una noticia internacional."
+    ]
+  }
+}
