@@ -1,0 +1,46 @@
+{
+  "fecha": "2026-12-02",
+  "metricas": {
+    "palabras": 1690,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 716,
+    "fuentes_usadas": 16,
+    "regiones_usadas": 9,
+    "texto_completo_pct": 100,
+    "repetidos_descartados": [
+      "Elecciones generales del 29N: el PP gana, pero necesita a Vox para gobernar",
+      "Pedro Sánchez dimite como líder del PSOE y el partido busca una gestora",
+      "Kim Jong Un realiza su primera visita de Estado a China y reafirma la alianza con Xi",
+      "Absolución en el caso Pujol: el tribunal no prueba la corrupción sistémica",
+      "Estonia cierra su frontera terrestre con Rusia por sabotajes y la guerra en Ucrania"
+    ],
+    "seguimientos": 0,
+    "alertas_sesgo": 5,
+    "problemas_neutralidad": 2,
+    "correcciones_aplicadas": 2,
+    "fuentes_caidas": [
+      "La Jornada"
+    ],
+    "siglas_sin_explicar": [
+      "ITP",
+      "ML-KEM",
+      "ML-DSA"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 3,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Inconsistencia en el cayuco: el resumen inicial dice «Al menos 224 personas murieron», pero el titular habla de «más de 200 muertos o desaparecidos» y el texto atribuye la cifra a un funcionario de la alcaldía de Bargny. Hay que unificar cifra y atribución, con cautela en las tres frases.",
+      "Falta contexto en varias noticias. El Líbano dice que «entró en la guerra» por un ataque que mató al líder supremo iraní, sin explicar qué guerra es. La noticia de Nvidia da por sabido que Huang dimitió y volvió. «Presunta espía» y «Megaspeed» tampoco se explican bien. En la noticia del PP, «futuro Gobierno de Feijóo» y «bloque de investidura» no se aclaran.",
+      "Hay mucho peso de España y Euskadi, con cuatro noticias sobre el Gobierno de Feijóo. Faltan Asia, África (salvo el naufragio) y temas como ciencia o cultura. Además, se usan encuadres poco neutros, como «a plena luz del día» o «se han disparado un 30 %», y la noticia sobre las empresas vascas es poco informativa y apenas explica por qué importa."
+    ]
+  }
+}

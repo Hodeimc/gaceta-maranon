@@ -1,0 +1,73 @@
+{
+  "fecha": "2026-12-02",
+  "alertas": [
+    {
+      "tema": 3,
+      "titulo_tema": "La ONU afirma que Israel y Hezbolá pueden haber cometido crímenes de guerra en Líbano",
+      "fuente": "DW",
+      "tipo": "encuadre",
+      "fragmento": "The US, Germany and several Sunni Arab countries consider Hezbollah a terrorist organization",
+      "explicacion": "Se añade contexto sobre Hezbolá que no aparece como equivalente sobre Israel y matiza la lectura del informe."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Ataque ruso diurno contra Kiev: cinco muertos y daños en la residencia del embajador británico",
+      "fuente": "Fox News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "the Zelensky regime",
+      "explicacion": "«Regime» aparece dentro de una cita rusa, pero se reproduce sin contexto ni distancia; la versión neutra sería «gobierno de Zelenski» o aclarar que es terminología de Moscú."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Ataque ruso diurno contra Kiev: cinco muertos y daños en la residencia del embajador británico",
+      "fuente": "Fox News",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "Zelenskyy claimed the strike in the capital came after a U.S. military delegation",
+      "explicacion": "Se usa «claimed» para Zelenski y «wrote/said» para otros; lo neutro sería «dijo»."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Naufragio frente a Mauritania de un barco con migrantes rumbo a Canarias: más de 150 muertos",
+      "fuente": "Ara",
+      "tipo": "encuadre",
+      "fragmento": "La trágica muerte de estas personas llega después de semanas de llegadas masivas",
+      "explicacion": "Encuadra la tragedia desde la presión migratoria en España, no desde las víctimas."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "El Gobierno en funciones cesa al presidente de RTVE con un decreto ley exprés",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Los populares quieren frenar una gestión que consideran marcada por la falta de objetividad",
+      "explicacion": "Aunque lo atribuye al PP, adopta su marco y presenta el cese como medida financiera sin recoger la crítica de la oposición."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "los recortes de la USAID, la agencia de cooperación de EE. UU., amenazan los avances en el África subsahariana",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la valoración, por ejemplo: «según organizaciones y expertos del sector, los recortes de la USAID podrían poner en riesgo los avances en el África subsahariana»."
+      },
+      {
+        "frase": "El PP alega los problemas financieros de la corporación",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "«El PP justifica la medida por los problemas financieros de la corporación» o «El PP argumenta que…». El verbo «alega» sugiere un pretexto."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "los recortes de la USAID, la agencia de cooperación de EE. UU., amenazan los avances en el África subsahariana",
+        "reemplazo": "los recortes de la USAID, la agencia de cooperación de EE. UU., afectan al acceso a estos tratamientos en el África subsahariana",
+        "aplicada": true
+      },
+      {
+        "original": "El PP alega los problemas financieros de la corporación",
+        "reemplazo": "El PP argumenta que existen problemas financieros en la corporación",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
