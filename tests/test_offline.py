@@ -162,6 +162,9 @@ def test_flujo_completo(tmp_path):
         # el contexto de fondo está permitido en el redactor y protegido en el verificador
         assert "CONTEXTO DE FONDO" in agentes.PROMPT_REDACTOR
         assert "CONTEXTO DE FONDO" in agentes.PROMPT_VERIFICADOR
+        # 02/12/2026: lo reciente se explica con el dossier y el recorte nunca quita contexto
+        assert "ANTECEDENTES RECIENTES" in agentes.PROMPT_REDACTOR
+        assert "entender va antes que acortar" in agentes.PROMPT_RECORTE.replace("\n", " ")
         # una noticia por asunto y discrepancias menores resueltas, no enumeradas al lector
         assert "UN TEMA = UN ASUNTO" in agentes.PROMPT_EDITOR
         assert "UNA NOTICIA = UN ASUNTO" in agentes.PROMPT_REDACTOR
@@ -597,6 +600,15 @@ def test_juez(tmp_path):
     ev = juez.evaluar(BackendJuez(buenos), "texto", CFG)
     assert ev["puntuaciones"] == buenos and len(ev["mejoras"]) == 3, "máximo 3 mejoras"
     assert juez.evaluar(BackendJuez({**buenos, "variedad": 9}), "texto", CFG) is None, "fuera de 1–5"
+    # el juez recibe la línea editorial (sale del YAML): no castiga «España primero»
+    linea = juez.linea_editorial({**CFG, "num_temas": 8, "minimo_por_seccion": {"España": 3}})
+    assert "<linea_editorial>" in linea and "al menos 3" in linea and "8 noticias" in linea
+
+    class BackendEspia(BackendJuez):
+        def estructurado(self, sistema, *a):
+            assert "<linea_editorial>" in sistema, "la línea editorial va en el prompt"
+            return super().estructurado(sistema, *a)
+    assert juez.evaluar(BackendEspia(buenos), "texto", CFG) is not None
 
     class BackendRoto:
         def estructurado(self, *a, **k):

@@ -159,6 +159,12 @@ Todas las llamadas al LLM pasan por `gaceta/llm.py` (backend `suscripcion` = `cl
 - **Juez = evaluador, no agente ni guardarraíl**: corre DESPUÉS de enviar y no cambia nada.
   Métricas deterministas + puntuaciones 1–5 validadas. `metricas.jsonl` tiene una línea por día
   (regenerar con --forzar la sustituye). Úsalo para comparar antes/después de cada cambio.
+  Recibe `<linea_editorial>` generada desde el YAML (`juez.linea_editorial`, 02/12/2026): sin
+  ella castigaba cada día en «variedad» lo que es decisión de Hodei (España primero, breves vascas).
+- **Contexto antes que longitud** (02/12/2026: contexto 3/5 tres días seguidos; ese día el
+  verificador recibió recortar 220 palabras + 4 siglas y no hizo ninguna de las dos). El redactor
+  explica los ANTECEDENTES RECIENTES con el dossier (pueden ser posteriores a su fecha de corte) y
+  el recorte nunca quita aclaraciones ni deja siglas sin explicar.
 - **El lector lee de más y elige** (`candidatos_por_tema: 5` → `articulos_por_tema: 3`):
   regiones distintas primero y, tras leer, se prefieren los que dan texto completo
   (`completo`, ≥ `palabras_minimas_texto`); los de muro de pago o bloqueados quedan de reserva.

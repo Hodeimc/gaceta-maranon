@@ -718,6 +718,11 @@ juego, de dónde viene), no definiciones de diccionario (qué es una enfermedad 
 dato del dossier explica la situación (p. ej. que una empresa está en concurso de acreedores, \
 por qué alguien ocupa un cargo «en funciones» o «encargado», la zona afectada, la tendencia), \
 inclúyelo.
+  · ANTECEDENTES RECIENTES: si la noticia se apoya en algo que pasó hace días o semanas y que \
+el lector puede no haber seguido (de qué guerra se habla y quién lucha, que alguien dimitió y \
+luego volvió, qué se juzga en un caso), cuéntalo en una frase con lo que digan los textos del \
+dossier. Puede ser posterior a tu fecha de corte: búscalo en las fuentes, no lo des por sabido.
+  · Si tienes que ahorrar palabras, quita detalles secundarios, nunca el contexto.
 - TÉRMINOS TÉCNICOS Y JURÍDICOS: explica en pocas palabras los que un lector no especialista no \
 conoce («el tercer grado, el régimen de semilibertad», «una moción de censura, la votación para \
 derribar al Gobierno»). Si un artículo de una ley no aporta nada al lector, no lo cites.
@@ -891,7 +896,8 @@ PROMPT_RECORTE = """<longitud>
 El borrador tiene {palabras} palabras de texto (sin contar las líneas de *Fuentes*) y el \
 máximo es {limite}. Además de verificarlo, recorta unas {sobran} palabras, sobre todo en las \
 noticias más largas: quita detalles secundarios, citas que repiten lo ya dicho y enumeraciones \
-largas. Conserva en cada noticia el hecho principal y al menos una aclaración de contexto. No \
+largas. Conserva en cada noticia el hecho principal y sus aclaraciones de contexto: entender \
+va antes que acortar, así que si también recibes <siglas>, explícalas aunque sumen palabras. No \
 toques los titulares, los enlaces, las líneas de *Fuentes* ni la sección de buenas noticias.
 </longitud>"""
 

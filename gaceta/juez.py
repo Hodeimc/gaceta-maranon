@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 
-from .agentes import REGLA_ETIQUETAS, contar_palabras, siglas_sin_explicar
+from .agentes import REGLA_ETIQUETAS, _texto_topes_zona, contar_palabras, siglas_sin_explicar
 from .modelos import Tema
 
 log = logging.getLogger(__name__)
@@ -21,7 +21,8 @@ para un lector general español. Puntúa de 1 (muy mal) a 5 (excelente):
 - contexto: explica lo que un lector medio puede no saber (lugares, grupos, antecedentes) sin \
 alargarse; ninguna noticia da por sabido lo esencial.
 - neutralidad: tono factual, valoraciones atribuidas, sin adjetivos cargados ni encuadres.
-- variedad: equilibrio de regiones del mundo y de temas (no todo una guerra o un país).
+- variedad: equilibrio de regiones del mundo y de temas (no todo una guerra o un país), \
+juzgado SEGÚN la <linea_editorial> que recibes: lo que ella prevé no es un defecto.
 Sé severo: un 5 es excepcional. En `mejoras`, como mucho 3 problemas concretos y accionables, \
 citando el fragmento cuando puedas. Lista vacía si no hay nada relevante.
 Devuelve el resultado SOLO en el formato estructurado `registrar_evaluacion`.
@@ -42,6 +43,35 @@ SCHEMA_EVALUACION = {
     "required": ["puntuaciones", "mejoras"],
     "additionalProperties": False,
 }
+
+
+PROMPT_LINEA = """<linea_editorial>
+Decisiones del director, tomadas a propósito. NO las penalices en «variedad»:
+- {n} noticias principales. España va primero y lleva al menos {min_espana} (hasta {max_seccion} \
+por sección): es un periódico para lectores españoles.
+{breves}- Zonas del mundo: {zonas}.
+- Como mucho {conflictos} noticias de conflictos.{grave}
+SÍ penaliza en «variedad»: que se pasen esos límites, que las internacionales se concentren en \
+una sola zona o un solo asunto, varias noticias sobre el mismo acontecimiento, o que todo sea \
+política y conflictos sin ciencia, economía, sociedad o cultura.
+</linea_editorial>"""
+
+
+def linea_editorial(cfg: dict) -> str:
+    """La línea editorial en palabras, sacada de config.yaml (no hardcodeada): así el juez no
+    castiga lo que Hodei decidió (p. ej. «España primero») y, si cambia el YAML, cambia el juez.
+    Sin esto, la «variedad» bajaba a 3 cada día por tener 3–4 noticias españolas."""
+    breves = cfg.get("breves") or {}
+    texto_breves = (f"- {breves.get('num', 0)} breves de «{breves.get('seccion')}» (noticias "
+                    "locales cortas, aparte de las principales).\n" if breves.get("activar") else "")
+    grave = cfg.get("secciones_solo_si_grave") or []
+    return PROMPT_LINEA.format(
+        n=cfg.get("num_temas", 8),
+        min_espana=(cfg.get("minimo_por_seccion") or {}).get("España", 0),
+        max_seccion=cfg.get("max_temas_por_seccion", 4),
+        breves=texto_breves, zonas=_texto_topes_zona(cfg),
+        conflictos=cfg.get("max_temas_conflicto", 3),
+        grave=(f" {', '.join(grave)}: solo si ha pasado algo grave." if grave else ""))
 
 
 def metricas(temas: list[Tema], final: str, *, titulares: int, errores: dict,
@@ -75,7 +105,8 @@ def metricas(temas: list[Tema], final: str, *, titulares: int, errores: dict,
 def evaluar(backend, final: str, cfg: dict) -> dict | None:
     """Valoración del LLM (validada). None si falla: la edición ya está hecha."""
     try:
-        datos = backend.estructurado(PROMPT_JUEZ, final, cfg.get("modelo_juez", cfg["modelo_sesgo"]),
+        datos = backend.estructurado(PROMPT_JUEZ + "\n\n" + linea_editorial(cfg), final,
+                                     cfg.get("modelo_juez", cfg["modelo_sesgo"]),
                                      SCHEMA_EVALUACION, "registrar_evaluacion")
     except Exception as e:  # noqa: BLE001
         log.warning("Juez no disponible (%s); se guardan solo las métricas", e)
