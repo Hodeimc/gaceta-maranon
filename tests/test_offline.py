@@ -164,6 +164,8 @@ def test_flujo_completo(tmp_path):
         assert "CONTEXTO DE FONDO" in agentes.PROMPT_VERIFICADOR
         # 02/12/2026: lo reciente se explica con el dossier y el recorte nunca quita contexto
         assert "ANTECEDENTES RECIENTES" in agentes.PROMPT_REDACTOR
+        # 02/12/2026: buenas noticias que se celebren, no anécdotas
+        assert "CELEBRARÍA" in agentes.PROMPT_BUENAS and "anecdótico" in agentes.PROMPT_BUENAS
         assert "entender va antes que acortar" in agentes.PROMPT_RECORTE.replace("\n", " ")
         # una noticia por asunto y discrepancias menores resueltas, no enumeradas al lector
         assert "UN TEMA = UN ASUNTO" in agentes.PROMPT_EDITOR

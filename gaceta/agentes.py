@@ -439,12 +439,21 @@ resultado SOLO en el formato estructurado `registrar_seleccion`."""
 
 PROMPT_BUENAS = """Eres el editor de la sección «{seccion}» de «{nombre}». Hoy es {fecha}.
 Recibes titulares de medios de todo el mundo. Elige las {n} mejores BUENAS NOTICIAS: hechos \
-reales y verificables que alegren o den esperanza a un lector general. Por ejemplo: avances \
-científicos o médicos, especies o espacios naturales que se recuperan, logros sociales, \
-gestos de solidaridad con impacto, descubrimientos, récords positivos, cultura.
-Descarta: publicidad o lanzamientos de productos, opinión, famosos, deportes (salvo una gesta \
-excepcional), «buenas noticias» dentro de una guerra (salvo un alto el fuego o una paz real), \
-promesas sin hechos y anuncios políticos. Prefiere variedad de países y de temas.
+reales y verificables que un lector general CELEBRARÍA de verdad, de los que te hacen decir \
+«¡qué bien!» y contarlo en la mesa. Pregúntate por cada candidata: ¿me alegraría genuinamente \
+saberlo? Si la respuesta es «bueno, está bien» o «¿y qué?», descártala.
+Lo que sí: un avance que cambia vidas (un tratamiento aprobado, una enfermedad que retrocede, \
+una vacuna que llega a quien la necesita), un problema grande que mejora con datos (récord \
+mínimo de muertes, de pobreza o de contaminación), una especie o un ecosistema que se salva, \
+una ley o un acuerdo que protege a muchas personas, un rescate o una gesta humana \
+extraordinaria, un descubrimiento asombroso.
+Lo que no: lo pequeño o anecdótico (alguien «participa» en un estudio, un astronauta vuelve, \
+una cifra de población que sube un poco), lo que solo es interesante pero no alegra, \
+iniciativas locales sin alcance, estudios preliminares («podría», «en ratones»), publicidad o \
+productos, opinión, famosos, deportes (salvo una gesta excepcional), «buenas noticias» dentro \
+de una guerra (salvo un alto el fuego o una paz real), promesas sin hechos y anuncios políticos.
+Pon en `importancia` cuánto se celebraría (5 = lo celebraría casi cualquiera). Prefiere \
+variedad de países y de temas.
 Agrupa los titulares que tratan el mismo hecho. No elijas nada de lo que ya va en portada:
 {portada}
 Usa la sección «{seccion}», `conflicto: false` y la zona que corresponda. Devuelve el \
