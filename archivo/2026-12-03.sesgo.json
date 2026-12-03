@@ -1,0 +1,93 @@
+{
+  "fecha": "2026-12-03",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide investigar a Pedro Sánchez por su presunta relación con la trama del caso Leire Díez",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "La UCO se lanza contra Sánchez por alusiones de terceros",
+      "explicacion": "«Se lanza contra» presenta la actuación policial como un ataque; lo neutro sería «La UCO pide investigar a Sánchez por indicios basados en...»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide investigar a Pedro Sánchez por su presunta relación con la trama del caso Leire Díez",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "El atestado repleto de inferencias es obra del departamento Anticorrupción",
+      "explicacion": "Valoración sobre la calidad del atestado presentada como hecho, sin atribuirla; la versión neutra citaría las críticas de Sánchez o del PSOE."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide investigar a Pedro Sánchez por su presunta relación con la trama del caso Leire Díez",
+      "fuente": "elDiario.es",
+      "tipo": "encuadre",
+      "fragmento": "dos reuniones en las que pudo estar el presidente sin que haya prueba alguna de ello",
+      "explicacion": "Resume los indicios con un marco exculpatorio y omite que el informe cita audios de Pérez Dolset que sí sitúan la reunión con Sánchez, como recoge Ara."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide investigar a Pedro Sánchez por su presunta relación con la trama del caso Leire Díez",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "seguiría manteniendo ese 'privilegio'",
+      "explicacion": "Calificar el aforamiento de «privilegio» es valorativo; lo neutro sería «fuero» o «aforamiento»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide investigar a Pedro Sánchez por su presunta relación con la trama del caso Leire Díez",
+      "fuente": "Heraldo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "las cloacas del PSOE",
+      "explicacion": "«Cloacas del PSOE» en el titular es una expresión valorativa, sin comillas ni atribución, sobre una trama aún presunta."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "La Fiscalía pide imputar a la secretaria de Estado de Seguridad por la crisis migratoria de Ceuta",
+      "fuente": "La Vanguardia",
+      "tipo": "encuadre",
+      "fragmento": "La causa de Ceuta alimenta las sospechas contra el Gobierno",
+      "explicacion": "El titular da por hecho que hay sospechas generalizadas contra el Gobierno, cuando se trata de la petición de imputar a una persona concreta; sería más neutro «La Fiscalía pide imputar a la secretaria de Estado de Seguridad»."
+    },
+    {
+      "tema": 9,
+      "titulo_tema": "Bildu da su apoyo gratuito a los Presupuestos de PNV y PSE tras intentar tumbarlos",
+      "fuente": "El Correo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "un auténtico filón y, ante un horizonte de 18 meses",
+      "explicacion": "Presenta con tono de cálculo oportunista la estrategia de Bildu, y el término «filón» es valorativo."
+    },
+    {
+      "tema": 9,
+      "titulo_tema": "Bildu da su apoyo gratuito a los Presupuestos de PNV y PSE tras intentar tumbarlos",
+      "fuente": "El Correo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "va a exprimir todo lo posible ese papel",
+      "explicacion": "Atribuye una intención sin citar fuente y con un verbo valorativo."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "que logró una histórica victoria en Euskadi en las generales del 29 de noviembre",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "que fue la fuerza más votada en Euskadi en las generales del 29 de noviembre (añadiendo, si procede, el dato concreto que lo hace inédito)"
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "que logró una histórica victoria en Euskadi en las generales del 29 de noviembre",
+        "reemplazo": "que fue la fuerza más votada en Euskadi en las generales del 29 de noviembre",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": [
+      {
+        "tipo": "titular",
+        "original": "Zapatero, citado como investigado en el caso Plus Ultra",
+        "reemplazo": "El juez cita a Zapatero el 26 de febrero por las joyas incautadas y los cobros por gestiones en Bolivia"
+      }
+    ]
+  }
+}

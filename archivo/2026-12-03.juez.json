@@ -1,0 +1,41 @@
+{
+  "fecha": "2026-12-03",
+  "metricas": {
+    "palabras": 1644,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 715,
+    "fuentes_usadas": 16,
+    "regiones_usadas": 12,
+    "texto_completo_pct": 88,
+    "repetidos_descartados": [
+      "PP y Vox negocian el nuevo Gobierno tras las elecciones generales del 29N",
+      "Más de 100 migrantes mueren en el naufragio de un cayuco frente a las costas de Mauritania",
+      "Muere Warren Buffett a los 96 años, y líderes y gestores le rinden homenaje",
+      "Jensen Huang, de Nvidia, admite desvíos de chips a China ante el Congreso de EE. UU."
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 8,
+    "problemas_neutralidad": 1,
+    "correcciones_aplicadas": 1,
+    "fuentes_caidas": [
+      "Euronews"
+    ],
+    "siglas_sin_explicar": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: las cuatro noticias de España son judiciales o de política partidista (UCO/Sánchez, gestora del PSOE, Zapatero, Ceuta/Calvo), y tres giran en torno al PSOE. Sustituir una por economía, sociedad o cultura. Dos de las ocho principales tratan además la misma guerra («ataques rusos... Kiev» y «La OTAN no logra un acuerdo...»), lo que concentra lo internacional en un solo asunto.",
+      "Contexto: en la noticia de EH Bildu, «Lo justifica por el futuro Gobierno de PP (derecha) y Vox (extrema derecha)» no dice que es el Gobierno de España. Tampoco se explica por qué ese Gobierno afecta a los presupuestos vascos. En la de Israel, partidos como Raam y Judaísmo Unido de la Torá apenas se presentan. La de Ceuta no aclara qué ocurrió en julio para que entraran más de 80.000 personas.",
+      "Claridad: algunas piezas son densas, con muchos nombres y cifras seguidos. La de la UCO encadena Díez, Pérez Dolset, Pedraz, aforamiento y Fiscalía en un solo párrafo. La de Israel mezcla escaños, plazos y tres partidos. Conviene separar lo esencial (qué pasa y por qué importa) de los detalles de procedimiento."
+    ]
+  }
+}
