@@ -1,0 +1,129 @@
+{
+  "fecha": "2026-12-04",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide investigar a Sánchez en el caso Leire Díez; Anticorrupción pide antes declarar a Cerdán, Díez y Dolset",
+      "fuente": "elDiario.es",
+      "tipo": "encuadre",
+      "fragmento": "Las derechas aprovechan el informe de la UCO para redoblar sus ataques contra Sánchez",
+      "explicacion": "Enmarca el informe como munición de la oposición en vez de como un hecho judicial; versión neutra: «PP y Vox reaccionan al informe de la UCO»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide investigar a Sánchez en el caso Leire Díez; Anticorrupción pide antes declarar a Cerdán, Díez y Dolset",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "especulan sobre posibles citas para concluir que Sánchez",
+      "explicacion": "«Especulan» es una valoración del trabajo de la UCO presentada como hecho; neutral sería «plantean hipótesis sobre posibles citas»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox negocian un nuevo Gobierno tras las elecciones del 29-N",
+      "fuente": "Heraldo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "una coreografía milimetrada para desalojar cuanto antes a la izquierda de La Moncloa",
+      "explicacion": "Atribuye a PP y Vox un propósito y un tono de maniobra no sustentados en datos; neutral: «para formar Gobierno cuanto antes»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox negocian un nuevo Gobierno tras las elecciones del 29-N",
+      "fuente": "Heraldo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "con el PSOE desarbolado tras el 29-N y el adiós de Sánchez",
+      "explicacion": "Valoración enfática sobre el estado del PSOE presentada como hecho; neutral: «tras la derrota del PSOE»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox negocian un nuevo Gobierno tras las elecciones del 29-N",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "la salida de los ultras de los gobiernos de coalición autonómicos",
+      "explicacion": "«Ultras» es un término despectivo; la etiqueta neutra sería «Vox» o «extrema derecha»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox negocian un nuevo Gobierno tras las elecciones del 29-N",
+      "fuente": "Ara",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Negacionismo de la violencia machista, ya que reconceptualizan el término",
+      "explicacion": "Califica de «negacionismo» una política cuestionable sin atribuir la valoración; neutral: «cambio de denominación a violencia intrafamiliar, criticado por asociaciones»."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Vox impulsa la 'remigración' y un plan que contempla la expulsión de españoles nacionalizados",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "la palabra con la que la internacional ultraderechista disfraza su plan más ambicioso: una limpieza étnica en Europa",
+      "explicacion": "Presenta como hecho una acusación de intención de «limpieza étnica» sin atribuirla; neutral: atribuir la crítica a quien la formula."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Vox impulsa la 'remigración' y un plan que contempla la expulsión de españoles nacionalizados",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "el propagandista ultra Andrea Ballaratti",
+      "explicacion": "Términos despectivos para un orador; bastaría «activista» o «ideólogo de extrema derecha»."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Llegada récord de migrantes a Canarias: 15.754 en noviembre desde África Occidental",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "llegaron 16.789 con Moncloa \"cerrada por campaña\"",
+      "explicacion": "Encuadra el récord como fallo del Gobierno central y da como titular una cifra no oficial sobre la del Ministerio, usando fuentes cercanas a Clavijo sin contraste."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Llegada récord de migrantes a Canarias: 15.754 en noviembre desde África Occidental",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "El mes terminó con elecciones generales y sin respuesta efectiva del Estado ante la emergencia.",
+      "explicacion": "Valoración sobre la actuación del Estado dada como hecho, sin atribuirla; neutral: «según el Gobierno canario, no hubo respuesta efectiva»."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "La jueza del caso Ceuta cita como investigada a la secretaria de Estado de Interior para el 9 de diciembre",
+      "fuente": "ABC",
+      "tipo": "encuadre",
+      "fragmento": "La número dos de Marlaska imputada por Ceuta fue clave en las pulseras antimaltrato",
+      "explicacion": "El titular lleva a segundo plano el hecho (citación judicial) y pone en primer plano otra polémica previa de la investigada, reforzando un marco negativo."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "La jueza del caso Ceuta cita como investigada a la secretaria de Estado de Interior para el 9 de diciembre",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "la supuesta colaboración marroquí",
+      "explicacion": "El adjetivo «supuesta» insinúa una tesis política sin que la fuente judicial la sostenga; neutral: «la colaboración marroquí»."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Un documento de «remigración» que Vox quiere aplicar propone deportar incluso a nacidos en España",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Atribuir la afirmación y recoger la postura de Vox, por ejemplo: «Según elDiario.es, un documento de «remigración» vinculado al entorno de Vox propone deportar a personas nacidas en España». El titular da como un hecho que Vox quiere aplicar el plan, y el cuerpo no incluye ninguna respuesta del partido."
+      },
+      {
+        "frase": "una presunta trama para torpedear causas judiciales que afectaban al Gobierno o al PSOE",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "Usar un verbo menos valorativo, por ejemplo: «una presunta trama para interferir en causas judiciales que afectaban al Gobierno o al PSOE, según el informe de la UCO»."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Un documento de «remigración» que Vox quiere aplicar propone deportar incluso a nacidos en España",
+        "reemplazo": "Según elDiario.es, un documento de «remigración» vinculado al entorno de Vox propone deportar incluso a nacidos en España",
+        "aplicada": true
+      },
+      {
+        "original": "una presunta trama para torpedear causas judiciales",
+        "reemplazo": "una presunta trama para interferir en causas judiciales",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "fecha": "2026-12-04",
+  "metricas": {
+    "palabras": 1580,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 727,
+    "fuentes_usadas": 17,
+    "regiones_usadas": 10,
+    "texto_completo_pct": 96,
+    "repetidos_descartados": [
+      "Sánchez deja la dirección del PSOE y una gestora encabezada por Armengol preparará la sucesión",
+      "Jensen Huang admite ante el Senado de EE. UU. que chips de Nvidia llegaron de contrabando a China",
+      "El Niño más fuerte desde 1950: la OMM prevé que alcance su pico en diciembre-enero y se prolongue hasta 2027",
+      "Agencias de EE. UU. y grandes tecnológicas piden migrar ya al cifrado poscuántico ante el riesgo de la IA"
+    ],
+    "seguimientos": 3,
+    "alertas_sesgo": 12,
+    "problemas_neutralidad": 2,
+    "correcciones_aplicadas": 2,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "IRIS"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 3,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Faltan antecedentes básicos: Javier Pérez Dolset aparece sin decir quién es ni qué relación tiene con el caso. «Institute for Remigration» y la Fundación Disenso tampoco se presentan. El lector no sabe qué peso tiene el documento ni cuánto lo vincula a Vox.",
+      "Variedad temática y geográfica floja. Las cinco noticias de España son política, justicia o migración, y tres tratan de Vox o del caso Sánchez. Hay dos de migración (Canarias y Ceuta) y ninguna de economía o ciencia entre las principales. Además, Venezuela y Guatemala son dos noticias de América Latina, y la línea editorial fija un máximo de una.",
+      "Algunas frases dan como hecho lo que es valoración o encuadre, sin atribuir. Ejemplos: «un volumen que desborda las defensas aéreas», en la noticia de Kiev, y el titular «Feijóo y Abascal acuerdan negociar en secreto», que subraya el secretismo. En la noticia de la remigración, el resumen se apoya casi solo en elDiario.es y no recoge la respuesta de Vox."
+    ]
+  }
+}
