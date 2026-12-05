@@ -1,0 +1,40 @@
+{
+  "fecha": "2026-12-05",
+  "metricas": {
+    "palabras": 1679,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 3,
+    "titulares_recogidos": 714,
+    "fuentes_usadas": 18,
+    "regiones_usadas": 12,
+    "texto_completo_pct": 100,
+    "repetidos_descartados": [
+      "PP y Vox ganan las elecciones generales del 29-N y negocian su alianza",
+      "Edmundo González regresa a Venezuela tras dos años de exilio",
+      "Escándalo de Jensen Huang y Nvidia: audiencias en el Congreso, investigaciones y retrasos en sus informes"
+    ],
+    "seguimientos": 2,
+    "alertas_sesgo": 4,
+    "problemas_neutralidad": 1,
+    "correcciones_aplicadas": 1,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "CBS"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: las 3 noticias de España son todas política (PSOE, Vox/Supremo, Podemos) y se enlazan con el mismo acontecimiento, la derrota electoral del 29-N. Falta economía, sociedad o cultura en España. Además, el bloque internacional se centra en política y conflictos (F-16/Irán, Pakistán, Bolton, desinformación rusa sobre Ucrania) y deja fuera economía y cultura.",
+      "Contexto: en el F-16 («el acuerdo preliminar de junio para terminarla se rompió semanas después») y en la noticia de Macron y Burnham («Agencia de Diseño Social», «Andy Burnham» como primer ministro) se dan por sabidos antecedentes que el lector puede no conocer. Conviene explicar con una frase por qué es relevante Ormuz y quién es Burnham. La noticia de Bolton no aclara el motivo del caso con Trump ni por qué sus diarios eran secretos.",
+      "Neutralidad y claridad: expresiones como «Nos estamos quedando sin superlativos» y «burdo intento de desinformación» van entrecomilladas, pero se podrían atribuir mejor. En el clima, dos cifras («3,3 °C» y «desde 1950») se dan sin la referencia que las haga comprensibles. Dos apartados (Clima y Buenas noticias) usan datos técnicos con jerga («anomalía en la zona de referencia»). La línea editorial limita el clima a sucesos graves y aquí se justifica poco más allá de la intensidad."
+    ]
+  }
+}

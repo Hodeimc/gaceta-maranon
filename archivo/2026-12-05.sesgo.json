@@ -1,0 +1,55 @@
+{
+  "fecha": "2026-12-05",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Pedro Sánchez deja la secretaría general del PSOE y el partido pasa a una gestora presidida por Armengol",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "la fórmula encontrada por Rebeca Torró para blindar su poder orgánico interno, algo a lo que asisten con estupefacción dirigentes",
+      "explicacion": "Atribuye intención y reacción de estupefacción sin fuente nominal; versión neutra: citar quién critica la composición y atribuirlo."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Pedro Sánchez deja la secretaría general del PSOE y el partido pasa a una gestora presidida por Armengol",
+      "fuente": "La Vanguardia",
+      "tipo": "encuadre",
+      "fragmento": "El PSOE activa hoy una gestora plural que pilotará la transición tras Sánchez",
+      "explicacion": "Adopta el marco de 'unanimidad' y 'pluralidad' que defiende el propio partido, sin recoger las dudas sobre la legalidad de la convocatoria."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Pedro Sánchez deja la secretaría general del PSOE y el partido pasa a una gestora presidida por Armengol",
+      "fuente": "La Vanguardia",
+      "tipo": "omision",
+      "fragmento": "La ejecutiva federal en funciones, reunida ayer en Ferraz, elevó a la comisión de ética y garantías su propuesta",
+      "explicacion": "No menciona las dudas jurídicas internas sobre la convocatoria de la Ejecutiva que otras fuentes recogen."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "El Supremo rechaza tramitar la querella de Vox contra Sánchez y Bolaños por el informe de la UCO",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El partido de extrema derecha tardó pocas horas en anunciar",
+      "explicacion": "La etiqueta es válida, pero no se aplica con igual criterio a otros actores y el 'tardó pocas horas' sugiere oportunismo; versión neutra: 'Vox anunció'."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "investigado por torpedear causas judiciales que afectan al PSOE",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "investigado por presuntamente interferir en causas judiciales que afectan al PSOE (o: por presunta obstrucción, según el informe de la UCO)"
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "investigado por torpedear causas judiciales que afectan al PSOE",
+        "reemplazo": "investigado por presuntamente interferir en causas judiciales que afectan al PSOE",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
