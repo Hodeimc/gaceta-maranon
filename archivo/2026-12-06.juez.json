@@ -1,0 +1,41 @@
+{
+  "fecha": "2026-12-06",
+  "metricas": {
+    "palabras": 1544,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 597,
+    "fuentes_usadas": 20,
+    "regiones_usadas": 10,
+    "texto_completo_pct": 92,
+    "repetidos_descartados": [
+      "PP y Vox suman mayoría absoluta en el Congreso tras las elecciones del 29N",
+      "Ormuz: bloqueo y ataques a buques, y el derribo de un F-16 estadounidense atribuido a fuego amigo",
+      "La UCO y el caso Leire Díez: la Fiscalía quiere interrogar a los implicados antes de valorar la imputación de Sánchez",
+      "El superepisodio de El Niño, el más intenso desde 1950, causa muertes en Ecuador y récords de calor",
+      "Llegadas de cayucos a Canarias se disparan un 73% en lo que va de año",
+      "Gipuzkoa celebra la llegada del nuevo Topo y se marca como próximo reto conectar por tren al 80% de la población"
+    ],
+    "seguimientos": 2,
+    "alertas_sesgo": 3,
+    "problemas_neutralidad": 2,
+    "correcciones_aplicadas": 2,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 3,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Estructura y límites editoriales: España solo lleva 2 noticias principales (mínimo 3) y la economía española aparece en «Economía» pero con una entrada dominada por un pasaje especulativo. Además hay 2 noticias de Estados Unidos (Hasan y Trump/Nvidia) y 2 de conflictos/seguridad rusa; conviene añadir una noticia más de España y diversificar zonas (África, América Latina apenas aparecen).",
+      "Neutralidad: en la noticia de la economía, «un eventual Gobierno de PP y Vox» y la lista de asuntos pendientes (atribuida a infoLibre) mezcla análisis con un dato económico y desvía el tema; el titular habla del PIB pero el cuerpo es opinión sobre un gobierno hipotético. Además «poner pie en pared» y «frenar cualquier recorte de derechos» se reproducen sin enmarcar claramente como promesa/discurso, y «ataque inspirado por Al Qaeda» o «presunta espía china» merecen atribución clara.",
+      "Contexto: la noticia de García Ortiz no explica que el «Gobierno en funciones» surge tras la derrota electoral, ni de qué trata el caso (revelación de secretos sobre la pareja de Ayuso); en Nvidia se dice «restituido hace poco en el cargo» sin explicar por qué fue apartado, y no se aclara quién es Megaspeed ni por qué Trump habla de «colapso financiero»."
+    ]
+  }
+}

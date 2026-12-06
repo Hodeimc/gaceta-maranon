@@ -1,0 +1,57 @@
+{
+  "fecha": "2026-12-06",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Sánchez deja la primera línea del PSOE y Armengol encabeza una gestora de transición",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "una figura política que trasciende al mero papel transitorio de simple líder de una gestora",
+      "explicacion": "Presenta como hecho una valoración sobre el peso político de Armengol que no se atribuye a nadie; sería neutral decir que dirigentes territoriales la ven como algo más que una líder transitoria."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Escándalo de Nvidia y Jensen Huang: retraso de informes ante el regulador y respaldo de Trump",
+      "fuente": "CNBC",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "lawmakers are fed up with Huang and his apparent close ties to America's chief adversary",
+      "explicacion": "Atribuye a los legisladores un estado de ánimo y define a China como «principal adversario» sin citar a nadie; lo neutral sería citar las críticas concretas de los legisladores."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "La economía española crece un 2,7% en el segundo trimestre",
+      "fuente": "infoLibre",
+      "tipo": "encuadre",
+      "fragmento": "¿Se pueden pagar los servicios públicos con menos impuestos? El dilema económico de PP y Vox",
+      "explicacion": "Un dato económico positivo (crecimiento del 2,7%) se enmarca como problema para un futuro Gobierno de PP y Vox; la versión neutra informaría del dato y de los retos sin esa orientación política."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "lo que aleja la abstención en la investidura de Alberto Núñez Feijóo que algunos planteaban",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la valoración («según analistas/fuentes de X, esto aleja…») o limitar el texto a lo declarado: Armengol dijo que frenará recortes de derechos y defenderá el legado de Sánchez."
+      },
+      {
+        "frase": "Al eventual Gobierno de PP y Vox le esperan retos como el acceso a la vivienda, el encarecimiento de la cesta de la compra, la inversión en infraestructuras y la financiación de las pensiones, además de bajar impuestos si cumple sus programas electorales.",
+        "tipo": "encuadre",
+        "sugerencia": "Atribuir la lista de retos a la fuente (p. ej. «según infoLibre») o presentarla como el contexto de los programas anunciados. Evitar presentar como «reto» la bajada de impuestos, que es un objetivo programático."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": ", lo que aleja la abstención en la investidura de Alberto Núñez Feijóo que algunos planteaban",
+        "reemplazo": "",
+        "aplicada": true
+      },
+      {
+        "original": "Al eventual Gobierno de PP y Vox le esperan retos como el acceso a la vivienda, el encarecimiento de la cesta de la compra, la inversión en infraestructuras y la financiación de las pensiones, además de bajar impuestos si cumple sus programas electorales.",
+        "reemplazo": "Según infoLibre, entre los asuntos pendientes para un eventual Gobierno de PP y Vox están el acceso a la vivienda, el encarecimiento de la cesta de la compra, la inversión en infraestructuras y la financiación de las pensiones, además de las bajadas de impuestos recogidas en sus programas electorales.",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
