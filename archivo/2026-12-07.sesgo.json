@@ -1,0 +1,26 @@
+{
+  "fecha": "2026-12-07",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Eisenkot anuncia que puede formar gobierno en Israel y desbancar a Netanyahu",
+      "fuente": "France 24",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "the relentless war in Gaza in response to Hamas's unprecedented October 7, 2023 attack",
+      "explicacion": "«Relentless» es un adjetivo valorativo sobre la guerra sin atribuir; la versión neutra sería «la guerra en Gaza»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "Sánchez entrega el poder a Feijóo entre tensiones por el traspaso y la despedida en el Congreso",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "ensalzó el presidente, que presumió de la “estabilidad institucional”",
+      "explicacion": "«Ensalzó» y «presumió» valoran las declaraciones de Sánchez; lo neutro sería «destacó» o «afirmó»."
+    }
+  ],
+  "auditoria": {
+    "neutral": true,
+    "problemas": [],
+    "repeticiones": []
+  }
+}

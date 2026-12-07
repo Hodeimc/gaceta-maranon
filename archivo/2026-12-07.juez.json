@@ -1,0 +1,44 @@
+{
+  "fecha": "2026-12-07",
+  "metricas": {
+    "palabras": 1488,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 611,
+    "fuentes_usadas": 20,
+    "regiones_usadas": 11,
+    "texto_completo_pct": 100,
+    "repetidos_descartados": [
+      "Feijóo busca cerrar con Vox una coalición y un acuerdo programático antes de la investidura",
+      "El caso Leire Díez: la UCO, el juez Pedraz y la posible imputación de Sánchez",
+      "María Corina Machado y Edmundo González regresan a Venezuela tras dos años de exilio",
+      "El escándalo de Nvidia y Jensen Huang se convierte en investigación del Departamento de Justicia",
+      "El Gobierno en funciones estudia un indulto al exfiscal general García Ortiz",
+      "Pakistán acusa a la inteligencia india de un ataque a una mina que causó muertes de rehenes",
+      "Liberado tras 18 años preso en Dubái un empresario británico"
+    ],
+    "seguimientos": 0,
+    "alertas_sesgo": 2,
+    "problemas_neutralidad": 0,
+    "correcciones_aplicadas": 0,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "CBD"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: solo hay 1 noticia de España en la sección principal más 2 en Economía y 1 en Sociedad (4 en total, aceptable), pero las internacionales se concentran en política y conflictos (Israel, Congo, Ucrania, Le Pen) y hay tres de ellas ligadas a guerra; faltan ciencia, cultura y otras zonas como Asia o América Latina fuera de «Buenas noticias».",
+      "Contexto: «Fagor Ederlan» y «Yashar» o «Judaísmo Unido de la Torá» se mencionan sin explicar apenas qué son; en la noticia de Le Pen, «Atreju» y la presencia prevista de Abascal se dan sin aclarar por qué importa. En la de Sánchez/Feijóo, falta explicar quién es García Ortiz y por qué se habla de indulto.",
+      "Neutralidad: en Le Pen se reproducen sin contraste las expresiones «locura ecológica» y «organización tecnocrática» (aunque atribuidas); y en Netanyahu, «en aparente alusión a los partidos árabes» es una interpretación no atribuida a una fuente concreta."
+    ]
+  }
+}
