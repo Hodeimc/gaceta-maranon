@@ -1,0 +1,95 @@
+{
+  "fecha": "2026-12-08",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide al juez investigar al presidente en funciones, Pedro Sánchez",
+      "fuente": "infoLibre",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Una coincidencia temporal que solo puede generar cautelas.",
+      "explicacion": "Insinúa motivación política en el momento del informe como si fuera un hecho; la versión neutra sería atribuir esa valoración o limitarse a la fecha."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "La UCO pide al juez investigar al presidente en funciones, Pedro Sánchez",
+      "fuente": "infoLibre",
+      "tipo": "encuadre",
+      "fragmento": "Sánchez a prisión",
+      "explicacion": "El titular en tono de opinión pone en duda la actuación de la UCO y no presenta el contenido del informe de forma neutra."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "PP y Vox impulsan una comisión de investigación sobre el sistema electoral y los votos de Melilla y CERA",
+      "fuente": "La Vanguardia",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El fantasma del pucherazo planeó sobre la campaña electoral.",
+      "explicacion": "Presenta las sospechas de PP y Vox como un «fantasma» que «resucitan», con un tono despectivo; lo neutro sería decir que cuestionan el voto y exponer sus motivos."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "PP y Vox impulsan una comisión de investigación sobre el sistema electoral y los votos de Melilla y CERA",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "la subida inaudita del PSOE un 96% en estos últimos comicios",
+      "explicacion": "Califica de «inaudita» una subida del voto exterior sin atribuirlo a nadie y sin contrastarlo con otras explicaciones, como el aumento de inscritos por la ley de nietos."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "PP y Vox impulsan una comisión de investigación sobre el sistema electoral y los votos de Melilla y CERA",
+      "fuente": "El Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "el polémico añadido publicado en el BOE a espaldas del Parlamento",
+      "explicacion": "La expresión «a espaldas del Parlamento» sugiere ocultación y se presenta como un hecho; lo neutro sería «instrucción publicada en el BOE»."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "PP y Vox impulsan una comisión de investigación sobre el sistema electoral y los votos de Melilla y CERA",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "PP y Vox reformarán la Ley Electoral si la comisión de investigación detecta trampas",
+      "explicacion": "Da por hecho que hay «trampas» y que habrá reforma, aunque el texto reconoce que el documento no recoge ese compromiso."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Marlaska renuncia a su acta de diputado y volverá a la carrera judicial en el Supremo",
+      "fuente": "El Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "La invasión de Ceuta El asalto a la frontera de Ceuta es una de las llagas sangrantes",
+      "explicacion": "«Invasión» y «llagas sangrantes» son términos valorativos para describir una entrada masiva de inmigrantes; lo neutro sería «entrada masiva»."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Marlaska renuncia a su acta de diputado y volverá a la carrera judicial en el Supremo",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "El ministro tuvo informaciones que le advertían de la amenaza. Nada se hizo.",
+      "explicacion": "Afirma sin atribuir una omisión total del ministro, cuando el propio texto dice que Interior consideró suficiente el dispositivo."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Marlaska renuncia a su acta de diputado y volverá a la carrera judicial en el Supremo",
+      "fuente": "Ara",
+      "tipo": "encuadre",
+      "fragmento": "tras la derrota de la izquierda española",
+      "explicacion": "Presenta el resultado electoral como una derrota de un bloque ideológico y no como del PSOE, lo que añade un marco partidista."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Teherán ataca a los barcos que cruzan sin su permiso, y EE. UU. responde con un bloqueo naval de los puertos iraníes y dice haber limpiado de minas las rutas principales.",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Dar el mismo tratamiento a ambas partes: «Según EE. UU., Teherán ataca a los barcos que cruzan sin su permiso; Irán lo atribuye a minas. EE. UU. mantiene un bloqueo naval de los puertos iraníes y afirma haber limpiado de minas las rutas principales.»"
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Teherán ataca a los barcos que cruzan sin su permiso, y EE. UU. responde con un bloqueo naval de los puertos iraníes y dice haber limpiado de minas las rutas principales.",
+        "reemplazo": "Según EE. UU., Teherán ataca a los barcos que cruzan sin su permiso, mientras que Irán atribuye los incidentes a minas. EE. UU. mantiene un bloqueo naval de los puertos iraníes y afirma haber limpiado de minas las rutas principales.",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

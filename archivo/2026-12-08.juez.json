@@ -1,0 +1,36 @@
+{
+  "fecha": "2026-12-08",
+  "metricas": {
+    "palabras": 1651,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 697,
+    "fuentes_usadas": 19,
+    "regiones_usadas": 10,
+    "texto_completo_pct": 97,
+    "repetidos_descartados": [
+      "Tras el 29N, Sánchez deja el liderazgo del PSOE y arranca un traspaso de poderes tenso con el PP"
+    ],
+    "seguimientos": 0,
+    "alertas_sesgo": 9,
+    "problemas_neutralidad": 1,
+    "correcciones_aplicadas": 1,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: hay 3 noticias de España, pero las tres son política y judicial (UCO/Sánchez, PP-Vox/Melilla, Marlaska) y giran en torno al mismo contexto del 29-N. Además, 3 de las 8 principales tratan de la guerra de Ucrania o de conflictos (Irán, Trump-Ucrania, Reino Unido-Ucrania), y dos de ellas son sobre el mismo asunto, la ayuda a Ucrania. Sustituir una por economía, sociedad o cultura.",
+      "Contexto/claridad: en la noticia de Irán, la frase «El Pentágono dejará de usar ese término» queda sin explicar y parece ajena al asunto. Hay que aclarar por qué o quitarla. En la de Ucrania con Reino Unido, el «paquete significativo» y el G20 apenas se explican, y en el resumen de la noticia de Irán el origen de las minas queda difuso.",
+      "Neutralidad: «Se va como el titular de Interior más duradero, tras ocho años y medio y con seis reprobaciones parlamentarias» y la alusión a siete altos cargos investigados encuadran la salida de Marlaska de forma negativa. Conviene atribuir esos datos y equilibrar. En la noticia de la AfD, «Siegmund promete limitar los derechos de las televisiones públicas, con vistas a suprimirlas» necesita atribución clara de la fuente."
+    ]
+  }
+}
