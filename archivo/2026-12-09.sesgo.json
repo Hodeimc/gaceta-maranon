@@ -1,0 +1,82 @@
+{
+  "fecha": "2026-12-09",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "PP y Vox negocian el nuevo Gobierno tras las elecciones del 29N",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Feijóo está descubriendo que no ha ganado las elecciones",
+      "explicacion": "Titular de opinión presentado como afirmación factual y que contradice el resultado electoral; la versión neutra atribuiría la tesis al autor o hablaría de la dimensión de la victoria."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "El Gobierno en funciones prepara un decreto para que el Estado asuma 1.000 millones del IVA de RTVE",
+      "fuente": "El Confidencial",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Sánchez es quien más ha abusado de esta fórmula legislativa",
+      "explicacion": "«Abusado» es una valoración no atribuida; lo neutro sería «ha utilizado más» y citar los datos."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "El Gobierno en funciones prepara un decreto para que el Estado asuma 1.000 millones del IVA de RTVE",
+      "fuente": "El Confidencial",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Unos términos que no han sido respetados durante la presidencia de Sánchez.",
+      "explicacion": "Afirma como hecho que se incumplió el requisito constitucional de urgencia, algo discutible que debería atribuirse."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "El Gobierno en funciones prepara un decreto para que el Estado asuma 1.000 millones del IVA de RTVE",
+      "fuente": "Ara",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "No es un regalo de despedida desinteresado: el PP quiere forzar el relevo rápido en la cúpula del ente",
+      "explicacion": "Atribuye intenciones a Sánchez y al PP como si fueran hechos, en un texto de opinión que no lo señala como tal."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "El Gobierno en funciones prepara un decreto para que el Estado asuma 1.000 millones del IVA de RTVE",
+      "fuente": "Ara",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "motosierras castradoras",
+      "explicacion": "Metáfora despectiva hacia PP y Vox donde bastaría hablar de recortes o injerencia política."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "El Gobierno en funciones prepara un decreto para que el Estado asuma 1.000 millones del IVA de RTVE",
+      "fuente": "El Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "el decreto que perdonará a Radio Televisión Española (RTVE) el pago de 1.000 millones",
+      "explicacion": "«Perdonará» y «salvavidas» encuadran como favor del Gobierno lo que es una asunción del IVA por el Estado."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Dos informes policiales apuntan a que Rajoy pudo conocer la Operación Kitchen, sin que nadie proponga investigarlo",
+        "tipo": "encuadre",
+        "sugerencia": "Dos informes policiales sitúan a Rajoy como posible conocedor de la Operación Kitchen, según elDiario.es. Ni la unidad policial ni la Fiscalía Anticorrupción han propuesto imputarlo. El titular asume sin atribuir el planteamiento comparativo de elDiario.es."
+      },
+      {
+        "frase": "El PSE (el PSOE vasco) y el PP se oponen a la decisión y defienden que el evento daría prestigio a la ciudad.",
+        "tipo": "omision",
+        "sugerencia": "Añadir los motivos que da el alcalde para la renuncia y la posición de su gobierno. Ahora solo se exponen los argumentos de la oposición y de un artículo de opinión, así que el encuadre queda desequilibrado."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Dos informes policiales apuntan a que Rajoy pudo conocer la Operación Kitchen, sin que nadie proponga investigarlo",
+        "reemplazo": "Dos informes policiales sitúan a Rajoy como posible conocedor de la Operación Kitchen, según elDiario.es",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": [
+      {
+        "tipo": "titular",
+        "original": "Sajonia-Anhalt elige a Ulrich Siegmund, primer jefe de Gobierno ultraderechista de un estado alemán desde 1945",
+        "reemplazo": "Siegmund, de la AfD, sale elegido con cinco votos ajenos a su partido y Merz habla de un «profundo punto de inflexión»"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "fecha": "2026-12-09",
+  "metricas": {
+    "palabras": 1717,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 3,
+    "titulares_recogidos": 733,
+    "fuentes_usadas": 17,
+    "regiones_usadas": 9,
+    "texto_completo_pct": 100,
+    "repetidos_descartados": [
+      "La UCO pide investigar a Pedro Sánchez por las 'cloacas' del PSOE",
+      "Trump amenaza con retirar tropas de Europa y cortar la ayuda a Ucrania si hay cierre del Gobierno",
+      "Brote de ébola en el Congo con violencia que dificulta la respuesta sanitaria"
+    ],
+    "seguimientos": 2,
+    "alertas_sesgo": 6,
+    "problemas_neutralidad": 2,
+    "correcciones_aplicadas": 1,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "RTVE"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 2
+    },
+    "mejoras": [
+      "Se pasan los límites de la línea editorial. Hay 10 noticias principales en lugar de 8. Oriente Próximo aparece dos veces (el ataque hutí a Riad y el regreso de sirios) y Asia y Pacífico también dos (Afganistán-Pakistán y la ley de aire limpio de Tailandia). Hay que quitar o fusionar dos noticias y dejar un solo asunto por zona.",
+      "La breve «Donostia renuncia a ser sede del Mundial de 2030» es vieja: la decisión se comunicó el jueves 3 y no hay novedad hoy. Además se apoya solo en un artículo de opinión de Berria, que se presenta como si fuera un hecho («obligaría a suspender el Jazzaldia»). Conviene sustituirla por una noticia de hoy, o basarla en una fuente informativa y recoger también los argumentos del Ayuntamiento.",
+      "Faltan antecedentes en algunas noticias. «el caso de la exmilitante socialista Leire Díez» y «caso Tándem» se citan sin explicar de qué tratan. De Reko Diq solo se dice que es una mina. En Alemania, «Según los Verdes, hay que suponer que votos de la CDU ayudaron a elegirlo» es una frase confusa. Habría que explicarlo en una línea o prescindir de esos detalles."
+    ]
+  }
+}
