@@ -1,0 +1,40 @@
+{
+  "fecha": "2026-12-10",
+  "metricas": {
+    "palabras": 1623,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 0,
+    "titulares_recogidos": 748,
+    "fuentes_usadas": 21,
+    "regiones_usadas": 11,
+    "texto_completo_pct": 86,
+    "repetidos_descartados": [
+      "Tras el 29N, Feijóo negocia con Vox un gobierno y Sánchez y Feijóo se reunirán el lunes para el traspaso de poderes",
+      "Vox y PP recurren el voto CERA del 29N y bloquean la entrega de credenciales a los diputados en el Congreso",
+      "La OMS pide una tregua humanitaria de seis meses en el Congo para contener el mayor brote de ébola"
+    ],
+    "seguimientos": 2,
+    "alertas_sesgo": 5,
+    "problemas_neutralidad": 4,
+    "correcciones_aplicadas": 3,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "FC"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 3,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: hay dos noticias de Oriente Próximo (Knéset/Eisenkot y «Miles de sirios celebran...»), y la línea editorial permite como mucho una. Además, Fed y Nvidia son dos noticias de economía de EE. UU. Sustituye la de Siria por otra zona (África, Asia o América Latina) o por ciencia o cultura.",
+      "Contexto: faltan explicaciones clave. Del Plus Ultra no se dice qué es («aerolínea» no basta para el rescate de 53 millones). En la noticia de Siegmund no se explica quién es Mike Mohring ni por qué su nombramiento resulta llamativo. La noticia de Nvidia es muy densa: la mezcla de relaciones extramatrimoniales, Megaspeed y restricciones a China se entiende con dificultad.",
+      "Claridad y neutralidad: la breve fiscal vasca es confusa en «calificó de «total imprudencia» en cuanto a que Bizkaia tramitara un texto propio». El titular de Siegmund destaca «solo de hombres» y «visitas escolares a campos nazis» como encuadre, cuando lo central es el primer gobierno regional de la AfD. «Esconde programa radical» aparece en la fuente enlazada y conviene no heredar ese tono."
+    ]
+  }
+}

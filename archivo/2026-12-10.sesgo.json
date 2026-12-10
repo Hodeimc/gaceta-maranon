@@ -1,0 +1,94 @@
+{
+  "fecha": "2026-12-10",
+  "alertas": [
+    {
+      "tema": 4,
+      "titulo_tema": "La AfD toma el poder en Sajonia-Anhalt con Ulrich Siegmund, primer gobierno de ultraderecha en un land desde 1945",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "el etnonacionalista radical cuya imagen pública proyecta lo contrario",
+      "explicacion": "Calificativos valorativos y la insinuación de que oculta su programa («esconde un programa radical») se presentan con voz propia; sería más neutro atribuirlos a servicios de inteligencia y críticos."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "La Policía sitúa en Líbano el origen de las joyas de Zapatero, investigado por presuntos delitos fiscal y de contrabando",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "acerca la investigación al entorno del chavismo venezolano",
+      "explicacion": "Presenta como hecho una conexión con el chavismo basada en fuentes de la oposición venezolana y no en el informe policial, que solo sitúa el fabricante en Líbano; lo neutral sería atribuirlo como hipótesis."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "La Policía sitúa en Líbano el origen de las joyas de Zapatero, investigado por presuntos delitos fiscal y de contrabando",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "desmonta la tesis de que fueron un regalo del rey Abdalá",
+      "explicacion": "Afirma que el origen libanés refuta la versión de Zapatero, cuando el propio informe policial recoge minoristas en Arabia Saudí y otras fuentes dicen que la avalaría."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "La Policía sitúa en Líbano el origen de las joyas de Zapatero, investigado por presuntos delitos fiscal y de contrabando",
+      "fuente": "El Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "el régimen venezolano",
+      "explicacion": "«Régimen» es un término valorativo; la versión neutra sería «gobierno venezolano»."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "La Policía sitúa en Líbano el origen de las joyas de Zapatero, investigado por presuntos delitos fiscal y de contrabando",
+      "fuente": "El Español",
+      "tipo": "omision",
+      "fragmento": "La Policía Nacional ha informado al juez José Luis Calama de que las alhajas proceden de una joyería de Líbano",
+      "explicacion": "Omite que la UDEF reconoce minoristas en Arabia Saudí, dato que La Vanguardia recoge y que matiza la lectura de que se contradice a Zapatero."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "una exejecutiva de Megaspeed, cliente de Nvidia en Singapur y sospechosa de espiar para China",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la sospecha a su fuente: «a la que [fuente] sospecha de espiar para China»."
+      },
+      {
+        "frase": "El consejo lo restituyó el 23 de noviembre, tras presiones de Trump.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la causalidad o reformularla: «según [medio/fuente], tras presiones de Trump», o «tras las declaraciones de Trump a favor de su regreso»."
+      },
+      {
+        "frase": "Siria celebra dos años sin Al Asad",
+        "tipo": "encuadre",
+        "sugerencia": "«Miles de sirios celebran el segundo aniversario de la caída de Al Asad», ya que el titular generaliza a todo el país y el texto menciona pobreza y tensiones sectarias."
+      },
+      {
+        "frase": "las joyas sin declarar halladas en el despacho de José Luis Rodríguez Zapatero",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "«las joyas que, según la investigación, no fueron declaradas» o «las joyas halladas en el despacho de Zapatero, que el juez investiga por no declararlas»."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "y sospechosa de espiar para China",
+        "reemplazo": "a la que se acusa de espiar para China",
+        "aplicada": true
+      },
+      {
+        "original": "El consejo lo restituyó el 23 de noviembre, tras presiones de Trump.",
+        "reemplazo": "El consejo lo restituyó el 23 de noviembre, después de que Trump presionara a favor de su regreso.",
+        "aplicada": true
+      },
+      {
+        "original": "Siria celebra dos años sin Al Asad",
+        "reemplazo": "Miles de sirios celebran el segundo aniversario de la caída de Al Asad",
+        "aplicada": true
+      },
+      {
+        "original": "las joyas sin declarar halladas en el despacho de José Luis Rodríguez Zapatero",
+        "reemplazo": "las joyas halladas en el despacho de José Luis Rodríguez Zapatero, que el juez investiga por no haberlas declarado",
+        "aplicada": false,
+        "motivo": "no se tocan fuentes, encabezados ni el resumen"
+      }
+    ],
+    "repeticiones": []
+  }
+}
