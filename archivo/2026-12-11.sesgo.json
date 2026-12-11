@@ -1,0 +1,61 @@
+{
+  "fecha": "2026-12-11",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Gadi Eisenkot es investido primer ministro de Israel y desplaza a Netanyahu",
+      "fuente": "DW Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "la violencia desenfrenada de los colonos extremistas",
+      "explicacion": "«Desenfrenada» es valorativo y se presenta sin atribuir; sería más neutro «violencia de colonos contra palestinos» con datos o atribución."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Gadi Eisenkot es investido primer ministro de Israel y desplaza a Netanyahu",
+      "fuente": "DW Español",
+      "tipo": "encuadre",
+      "fragmento": "incesantes ataques de represalia por el 7 de octubre de 2023 que redujeron a escombros a Gaza",
+      "explicacion": "Presenta la guerra solo como causa de la crítica internacional, con lenguaje enfático y sin otras perspectivas; sería más neutro describir la ofensiva y su impacto con datos."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Gadi Eisenkot es investido primer ministro de Israel y desplaza a Netanyahu",
+      "fuente": "DW Español",
+      "tipo": "encuadre",
+      "fragmento": "cientos de israelíes de tendencia liberal celebraron la caída de Netanyahu, su histórico adversario; algunos incluso descorcharon botellas de champán",
+      "explicacion": "Recoge sobre todo la celebración de un solo bando, con detalles festivos, sin reflejar la reacción de los partidarios de Netanyahu."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "El juez Pedraz mantiene la investigación que señala a Sánchez y cita a Cerdán y Leire Díez",
+      "fuente": "elDiario.es",
+      "tipo": "encuadre",
+      "fragmento": "El juez Pedraz prolonga la sospecha sobre Pedro Sánchez y deja su futuro en manos de Santos Cerdán",
+      "explicacion": "El titular dramatiza la decisión judicial como una sospecha prolongada y atribuye el futuro de Sánchez a Cerdán, cuando el juez solo cita a los investigados antes de decidir."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "que aplica mano dura frente a la «Paz Total» de su predecesor",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "Describir la política sin calificativos: «que prioriza la respuesta militar frente a la política de «Paz Total» de su predecesor», o atribuir «mano dura» a quien lo diga."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "que aplica mano dura frente a la «Paz Total» de su predecesor",
+        "reemplazo": "que prioriza la respuesta militar frente a la política de «Paz Total» de su predecesor",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": [
+      {
+        "tipo": "titular",
+        "original": "Pedraz citará en enero a Cerdán y Leire Díez antes de decidir si pide investigar a Sánchez",
+        "reemplazo": "El juez Pedraz cita a Pérez Dolset, Leire Díez y Cerdán en enero y quiere oírlos antes de dar el paso con Sánchez"
+      }
+    ]
+  }
+}

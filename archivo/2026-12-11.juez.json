@@ -1,0 +1,41 @@
+{
+  "fecha": "2026-12-11",
+  "metricas": {
+    "palabras": 1635,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 3,
+    "titulares_recogidos": 741,
+    "fuentes_usadas": 20,
+    "regiones_usadas": 9,
+    "texto_completo_pct": 96,
+    "repetidos_descartados": [
+      "Pedro Sánchez deja la secretaría general del PSOE y se abre la sucesión",
+      "Nvidia y Jensen Huang: salario de un dólar, nuevos controles de exportación y escrutinio en el Congreso",
+      "La bronca entre PNV y PSE deja en el aire la reforma fiscal de Bizkaia"
+    ],
+    "seguimientos": 2,
+    "alertas_sesgo": 4,
+    "problemas_neutralidad": 1,
+    "correcciones_aplicadas": 1,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "PSC",
+      "FARC"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: la línea editorial pide 8 noticias principales con al menos 3 de España. Hay 3 de España, pero las internacionales (Israel, Colombia, Ucrania, UE, Sudán del Sur) y las «Buenas noticias» están cargadas de conflicto y violencia; faltan ciencia, cultura o deporte. Tres noticias son de conflictos (Israel/Eisenkot, Colombia, Ucrania), en el límite del tope.",
+      "Contexto: en la noticia de Pedraz se da por sabido quiénes son Pérez Dolset, Leire Díez y Cerdán y cuál es la «trama para desestabilizar causas judiciales». En la de PP-Vox, «el acuerdo del PPE con socialistas y liberales» queda sin explicar. El titular dice que Pedraz quiere oírlos «antes de dar el paso con Sánchez», lo que implica una decisión no confirmada.",
+      "Neutralidad y claridad: en la noticia del órix y la de Julieta hay frases emotivas («sonríe», «cabían en la palma de mi mano»). En PP y Vox, «de derecha y extrema derecha» es correcto, pero en Puigdemont solo se etiqueta a Aliança Catalana como «de derecha», sin etiquetar a Vox ni a otros de forma coherente. El texto sobre Pedraz mezcla la postura del juez con valoraciones («está amparado») sin dejar claro quién las hace."
+    ]
+  }
+}
