@@ -1,0 +1,42 @@
+{
+  "fecha": "2026-12-12",
+  "metricas": {
+    "palabras": 1596,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 3,
+    "titulares_recogidos": 717,
+    "fuentes_usadas": 17,
+    "regiones_usadas": 12,
+    "texto_completo_pct": 96,
+    "repetidos_descartados": [
+      "Gadi Eisenkot asume como primer ministro de Israel y pone fin a la era Netanyahu",
+      "PP y Vox avanzan en la negociación para formar gobierno con Feijóo",
+      "Carles Puigdemont regresa a Cataluña nueve años después de huir a Bélgica",
+      "La UDEF detalla el origen de las joyas intervenidas a Zapatero en el caso Plus Ultra",
+      "Accidente paraliza el tren Madrid-Andalucía sin fecha de reapertura antes de Navidad",
+      "Educación inicia el periodo de matrícula «sin seguridad jurídica»",
+      "La Paz realiza con éxito un trasplante bipulmonar a dos bebés, en lo que describe como el receptor más joven del mundo"
+    ],
+    "seguimientos": 0,
+    "alertas_sesgo": 4,
+    "problemas_neutralidad": 4,
+    "correcciones_aplicadas": 2,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 2
+    },
+    "mejoras": [
+      "Variedad: España solo lleva 1 noticia (Ceuta) y la línea editorial exige al menos 3. Además, dos noticias (treguas y ataque en Zaporiyia/Kiev) tratan la misma guerra, y con Cuba y el ébola hay mucho conflicto. Faltan ciencia, cultura y economía españolas o europeas.",
+      "Neutralidad: «el Gobierno en funciones de Pedro Sánchez sostiene que no hay pruebas de ella» no se atribuye a una fuente concreta. Las citas «absolutamente demencial» y la afirmación de que el ataque fue «deliberado» se dan solo desde la versión de Zelenski, sin equilibrio claro. El titular «invasión» de la fuente ABC se refleja de forma indirecta.",
+      "Contexto/claridad: el titular de Myanmar suena confuso («la sentencia no cuenta con mecanismo propio de ejecución») y el texto dice que el fallo es del 19 de noviembre, pero se presenta como actualidad. En la sección Economía, la prórroga presupuestaria de EE. UU. es política más que economía. En «Buenas noticias», la noticia de la Polinesia no dice cuántas víctimas ni qué cambia exactamente."
+    ]
+  }
+}

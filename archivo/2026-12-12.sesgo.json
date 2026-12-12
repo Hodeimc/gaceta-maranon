@@ -1,0 +1,75 @@
+{
+  "fecha": "2026-12-12",
+  "alertas": [
+    {
+      "tema": 4,
+      "titulo_tema": "Estados Unidos presiona a la cúpula cubana con una oferta de exilio y amenaza de intervención",
+      "fuente": "Fox News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Cuba’s communist regime leaders are turning to Washington to help get them out of the country",
+      "explicacion": "Presenta como hecho que los dirigentes cubanos buscan huir, cuando solo lo afirma un funcionario anónimo y La Habana lo desmiente; versión neutra: atribuirlo al funcionario y usar «gobierno»."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Estados Unidos presiona a la cúpula cubana con una oferta de exilio y amenaza de intervención",
+      "fuente": "Fox News",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "as the threat of U.S. military intervention grows and the Caribbean island grapples with a deepening economic and humanitarian crisis",
+      "explicacion": "Presenta la crisis como efecto interno sin atribuir y omite que las sanciones y restricciones de EE. UU. son una causa citada en el propio texto."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Ceuta: la Policía señala a altos cargos marroquíes en la entrada masiva de julio",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "dinamizador de la invasión a Ceuta",
+      "explicacion": "«Invasión» es un término cargado para una entrada masiva de migrantes; la versión neutra sería «entrada masiva»."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Ceuta: la Policía señala a altos cargos marroquíes en la entrada masiva de julio",
+      "fuente": "Africanews",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "An estimated 10,000 illegal migrants have been stranded",
+      "explicacion": "«Illegal migrants» es una etiqueta valorativa; sería más neutro «migrantes en situación irregular»."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "con la amenaza de una invasión de fondo",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir al medio: «con la amenaza, según The New York Times, de una posible acción militar»."
+      },
+      {
+        "frase": "Su prórroga para 2027 debe convalidarse, previsiblemente el 22 de diciembre, en la Diputación Permanente del Congreso, el órgano que funciona entre legislaturas. Depende del PNV, que aún no ha decidido su voto.",
+        "tipo": "omision",
+        "sugerencia": "Indicar también la posición de otros grupos con voto decisivo, o precisar que depende de varios grupos además del PNV."
+      },
+      {
+        "frase": "La condena a Myanmar por genocidio de los rohingyas choca con la falta de medios para hacerla cumplir",
+        "tipo": "encuadre",
+        "sugerencia": "Titular de forma descriptiva: «La CIJ declara a Myanmar responsable de genocidio; la sentencia no cuenta con mecanismo propio de ejecución»."
+      },
+      {
+        "frase": "Muchas más víctimas de las pruebas nucleares francesas en la Polinesia recibirán previsiblemente una compensación",
+        "tipo": "encuadre",
+        "sugerencia": "Ubicar la noticia en una sección informativa neutral, no en «Buenas noticias», y mantener la atribución a Science."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "con la amenaza de una invasión de fondo",
+        "reemplazo": "con la amenaza, según el diario, de una posible acción militar",
+        "aplicada": true
+      },
+      {
+        "original": "La condena a Myanmar por genocidio de los rohingyas choca con la falta de medios para hacerla cumplir",
+        "reemplazo": "La Corte Internacional de Justicia declara a Myanmar responsable de genocidio contra los rohingyas; la sentencia no cuenta con mecanismo propio de ejecución",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
