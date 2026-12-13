@@ -1,0 +1,45 @@
+{
+  "fecha": "2026-12-13",
+  "metricas": {
+    "palabras": 1556,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 0,
+    "titulares_recogidos": 611,
+    "fuentes_usadas": 15,
+    "regiones_usadas": 7,
+    "texto_completo_pct": 95,
+    "repetidos_descartados": [
+      "PP y Vox negocian el nuevo Gobierno tras las elecciones generales del 29N",
+      "El Supremo absuelve a Dani Alves de la agresión sexual denunciada en Barcelona",
+      "Gadi Eisenkot asume como primer ministro de Israel tras la caída de Netanyahu",
+      "Trump presiona a Rusia y Ucrania para lograr treguas navideñas e intercambio de prisioneros",
+      "Cuba se prepara ante los indicios de una posible operación militar de EE. UU.",
+      "Un muerto en un ataque armado contra una mezquita de Milwaukee con motivación antimusulmana",
+      "El PSOE afronta su sucesión y la fecha de su congreso tras la derrota del 29N",
+      "Ucrania y Rusia aceptan treguas navideñas y de Año Nuevo impulsadas por Trump"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 13,
+    "problemas_neutralidad": 5,
+    "correcciones_aplicadas": 4,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "PSC"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: la edición no cumple el reparto previsto. Hay 2 breves de Euskadi, pero las principales de España (Puigdemont, GAL, Plus Ultra, Maragall, narcotráfico gallego, Memoria) son demasiadas y repiten asuntos políticos catalanes y del PP‑Vox. Casi no hay noticias de Asia, África u Oriente Próximo, y el G20 y Canadá‑India son las únicas internacionales de peso aparte de Serbia.",
+      "Neutralidad: «Plus Ultra confía en un rescate… mientras negocia el despido de toda su plantilla» y «Víctimas del franquismo lamentan volver a la casilla de salida» adoptan el encuadre de una parte. Además, «una situación descontrolada», «punta del iceberg» y «hito histórico» son valoraciones que conviene atribuir con más claridad o recortar.",
+      "Contexto: Maragall aparece «en estado grave» en el titular, pero el texto lo describe «en casa, tranquilo», lo que confunde. Tampoco se explica qué es la «autopista regulatoria» más allá de los plazos. En Puigdemont, «el PP y Vox, con mayoría» no aclara si hay Gobierno ya formado, y se llama «Gobierno» a algo todavía futuro."
+    ]
+  }
+}

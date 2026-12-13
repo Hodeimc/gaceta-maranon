@@ -1,0 +1,162 @@
+{
+  "fecha": "2026-12-13",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Carles Puigdemont regresa a Cataluña tras nueve años de exilio y reclama reactivar el independentismo",
+      "fuente": "BBC News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "fiercely criticising Spain's democratic institutions",
+      "explicacion": "«Fiercely» es valorativo y el texto no cita ejemplos; la versión neutra sería «criticando las instituciones españolas»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Carles Puigdemont regresa a Cataluña tras nueve años de exilio y reclama reactivar el independentismo",
+      "fuente": "France 24",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "fled the country under the cover of darkness, concealed in the back of a car",
+      "explicacion": "La narración dramatizada de la huida de 2017 da un tono novelesco que no aporta datos sobre el hecho de hoy; la versión neutra sería «salió de España en 2017 hacia Bélgica»."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Nuevos documentos del archivo de Mitterrand vinculan a Felipe González con el conocimiento de las acciones de los GAL",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Los archivos de Mitterrand revelan que Felipe González conocía las acciones de los GAL",
+      "explicacion": "El titular presenta como hecho probado lo que los documentos solo «apuntan» según Mediapart y González lo niega; lo neutro sería «según documentos, el Elíseo apuntaba a que González conocía…»."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Nuevos documentos del archivo de Mitterrand vinculan a Felipe González con el conocimiento de las acciones de los GAL",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "sembró el terror en el País Vasco francés",
+      "explicacion": "Expresión valorativa y dramática; bastaría decir «atentados en el País Vasco francés»."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Cumbre del G20 en Miami: Trump como anfitrión, ausencia de Sudáfrica y participación de Xi y Putin",
+      "fuente": "The Hindu",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "amid the chandeliers and gold decor at Doral",
+      "explicacion": "El detalle ornamental sobre la sede, junto a la estatua dorada, tiene tono despectivo hacia Trump; lo neutro sería describir el lugar sin adornos."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Cumbre del G20 en Miami: Trump como anfitrión, ausencia de Sudáfrica y participación de Xi y Putin",
+      "fuente": "The Guardian",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "a defiant Donald Trump hosts an international summit overshadowed",
+      "explicacion": "«Embattled» y «defiant» son calificativos valorativos sobre Trump que no se sustentan con datos en la frase."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Cumbre del G20 en Miami: Trump como anfitrión, ausencia de Sudáfrica y participación de Xi y Putin",
+      "fuente": "The Guardian",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "US claims of discrimination against white Afrikaners",
+      "explicacion": "Presentar la postura de EE. UU. como «claims» sin matices ni la posición sudafricana inclina el marco; sería más neutro recoger ambas posturas con la misma atribución."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Cumbre del G20 en Miami: Trump como anfitrión, ausencia de Sudáfrica y participación de Xi y Putin",
+      "fuente": "The Guardian",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "snubbed G20 member South Africa",
+      "explicacion": "«Snubbed» implica desprecio intencionado; lo neutro sería «no invitó»."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Cumbre del G20 en Miami: Trump como anfitrión, ausencia de Sudáfrica y participación de Xi y Putin",
+      "fuente": "The Guardian",
+      "tipo": "omision",
+      "fragmento": "Vladimir Putin, who was invited to the summit, will not attend.",
+      "explicacion": "No menciona que Putin participará por Zoom, dato que otra fuente recoge y que cambia la lectura de su participación."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Plus Ultra, con riesgo de cierre, fía su continuidad a un rescate de la SEPI",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "Los dueños de Plus Ultra lo fían todo a un rescate de última hora de la SEPI antes de que llegue Feijóo",
+      "explicacion": "El titular introduce la llegada de Feijóo como referencia temporal del rescate sin respaldo claro en el texto, y añade un marco político a un asunto empresarial."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Plus Ultra, con riesgo de cierre, fía su continuidad a un rescate de la SEPI",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Para nadie es un misterio que la compañía ya no volverá a levantar el vuelo",
+      "explicacion": "Es una valoración o predicción presentada como hecho sin atribuir, y se contradice con que todo sigue «en el aire»."
+    },
+    {
+      "tema": 5,
+      "titulo_tema": "Plus Ultra, con riesgo de cierre, fía su continuidad a un rescate de la SEPI",
+      "fuente": "El Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Parece imposible, pero se agarran a este clavo ardiendo.",
+      "explicacion": "Juicio del redactor sobre los gestores; la versión neutra sería «los gestores confían en un rescate de la SEPI»."
+    },
+    {
+      "tema": 12,
+      "titulo_tema": "Canadá e India sellan la reconciliación con un acuerdo comercial que reduce o elimina la mayoría de aranceles",
+      "fuente": "The Guardian",
+      "tipo": "encuadre",
+      "fragmento": "the olive branch Carney has extended",
+      "explicacion": "El artículo encuadra la visita como un mitin de Modi y como controversia, y deja el acuerdo comercial en segundo plano."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "tras la cual huyó a Bélgica",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "tras la cual se trasladó a Bélgica (o: salió de España hacia Bélgica para evitar la acción judicial)"
+      },
+      {
+        "frase": "Los papeles apuntan además a la responsabilidad directa de Felipe González",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Según Mediapart, los papeles apuntan además a una responsabilidad directa de Felipe González"
+      },
+      {
+        "frase": "Documentos del archivo de Mitterrand apuntan a que Felipe González conocía las acciones de los GAL",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Según Mediapart, documentos del archivo de Mitterrand apuntan a que Felipe González conocía las acciones de los GAL"
+      },
+      {
+        "frase": "Estos grupos atentaron entre 1983 y 1987 en el País Vasco francés contra presuntos miembros de ETA y contra personas ajenas a la banda.",
+        "tipo": "encuadre",
+        "sugerencia": "Mantener el dato, pero precisar la fuente de la cronología y las víctimas sin ambigüedad (p. ej. «según las investigaciones judiciales»)"
+      },
+      {
+        "frase": "Los gestores confían en un nuevo rescate, al que los técnicos de la SEPI se han negado.",
+        "tipo": "omision",
+        "sugerencia": "Atribuir la negativa de los técnicos de la SEPI a la fuente (El Español) e incluir, si existe, la versión de la SEPI o del Gobierno"
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "tras la cual huyó a Bélgica",
+        "reemplazo": "tras la cual se trasladó a Bélgica",
+        "aplicada": true
+      },
+      {
+        "original": "Los papeles apuntan además a la responsabilidad directa de Felipe González",
+        "reemplazo": "Según Mediapart, los papeles apuntan además a una responsabilidad directa de Felipe González",
+        "aplicada": true
+      },
+      {
+        "original": "**Documentos del archivo de Mitterrand apuntan a que Felipe González conocía las acciones de los GAL**.",
+        "reemplazo": "**Según Mediapart, documentos del archivo de Mitterrand apuntan a que Felipe González conocía las acciones de los GAL**.",
+        "aplicada": true
+      },
+      {
+        "original": "Los gestores confían en un nuevo rescate, al que los técnicos de la SEPI se han negado.",
+        "reemplazo": "Los gestores confían en un nuevo rescate, al que, según El Español, los técnicos de la SEPI se han negado.",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
