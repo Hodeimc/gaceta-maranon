@@ -1,0 +1,42 @@
+{
+  "fecha": "2026-12-14",
+  "metricas": {
+    "palabras": 1561,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 612,
+    "fuentes_usadas": 18,
+    "regiones_usadas": 12,
+    "texto_completo_pct": 92,
+    "repetidos_descartados": [
+      "Cumbre del G20 en Miami: Putin participa por videoconferencia, Zelenski excluido y Burnham promete plantarle cara",
+      "Crisis entre Marruecos y España tras la entrada masiva de migrantes en Ceuta",
+      "Puigdemont regresa a Cataluña tras nueve años de exilio",
+      "El Congreso de EE.UU. aprueba la ley de gasto que evita el cierre del Gobierno y frena la reforma científica de la Casa Blanca"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 12,
+    "problemas_neutralidad": 7,
+    "correcciones_aplicadas": 6,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "PSE",
+      "USGS"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 3,
+      "contexto": 3,
+      "neutralidad": 3,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Titular y primera frase de la noticia de la Audiencia Nacional: «sin analizar, según elDiario.es, al menos diez indicios, según elDiario.es» repite la atribución y es confuso. Además, el texto presenta con tono de tesis del diario que la trama actuó «a las órdenes del Gobierno del PP». Reescribe con una sola atribución y más sobriedad.",
+      "La noticia del TJUE (ERE y votos particulares) es opaca para un lector medio: no se entiende qué decidió el TJUE ni qué consecuencia tiene. Se apoya solo en infoLibre, y su titular («hunde», en la URL) tiñe el encuadre. Explica qué cuestión se planteó y qué resolvió el tribunal, con una fuente más neutral.",
+      "Variedad: el terremoto de China (Gansu) está en «Sociedad y cultura» y el de Ecuador en «Clima». Hay además 3 noticias de conflicto o relacionadas (Irán, Ucrania y Serbia) y el bloque de España es muy político (Sánchez-Feijóo, TJUE y espionaje, y Euskadi también político). Falta economía, ciencia o cultura entre las principales, y los cinco temas de España son de política y justicia. Reubica el terremoto y diversifica."
+    ]
+  }
+}

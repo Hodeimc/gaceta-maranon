@@ -1,0 +1,174 @@
+{
+  "fecha": "2026-12-14",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Ofensiva de EE.UU. contra Irán: Trump no descarta una acción ofensiva y crece el pulso por el Estrecho de Ormuz",
+      "fuente": "The Independent",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "continuing the unpopular war he started against Iran",
+      "explicacion": "Califica la guerra de impopular y atribuye su inicio a Trump como hecho sin citar encuesta ni fuente."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Sánchez y Feijóo se reúnen para el traspaso de poderes mientras PP y Vox negocian un gobierno",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "actúan como si Feijóo llegara tres años tarde a su cita con la historia de España",
+      "explicacion": "Atribuye sin fuente intenciones y mentalidad al PP con tono irónico; la versión neutra describiría las exigencias del PP sin juicio."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Sánchez y Feijóo se reúnen para el traspaso de poderes mientras PP y Vox negocian un gobierno",
+      "fuente": "elDiario.es",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "Lo que defienden en La Moncloa es que la transición se está llevando a cabo con total normalidad democrática",
+      "explicacion": "Las tesis de Moncloa se asumen y se desarrollan con detalle, mientras al PP se le atribuyen 'ataques' y 'ofensiva'; habría que tratar ambas versiones con el mismo criterio."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Sánchez y Feijóo se reúnen para el traspaso de poderes mientras PP y Vox negocian un gobierno",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Sánchez se tomó las indicaciones al pie de la letra. Demasiado, para el gusto del PP.",
+      "explicacion": "Presenta como hecho que Sánchez cumplió las indicaciones y construye una narrativa de culpa del PP sin atribuir ni contrastar."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Ecuador declara emergencia nacional de 90 días por los daños del El Niño, el más fuerte desde 1950",
+      "fuente": "La Jornada",
+      "tipo": "encuadre",
+      "fragmento": "A pesar de las advertencias y alertas de Unicef y varios organismos locales, el gobierno de Daniel Noboa afronta ya más de un centenar de víctimas",
+      "explicacion": "Presenta el hecho como fallo del Gobierno ante advertencias y da una cifra (más de 100 víctimas) distinta de las fuentes oficiales (63 muertes) sin atribuirla."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "El TJUE frena el intento de tres jueces conservadores del Constitucional de socavar la autoridad del tribunal",
+      "fuente": "infoLibre",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El TJUE hunde el intento de tres jueces de derechas del Constitucional de socavar la autoridad de su tribunal",
+      "explicacion": "«Hunde» y «socavar» son valorativos y atribuyen una intención a los jueces; lo neutro sería «el TJUE rechaza la vía planteada en los votos particulares»."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "El TJUE frena el intento de tres jueces conservadores del Constitucional de socavar la autoridad del tribunal",
+      "fuente": "infoLibre",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "La argumentación tenía una finalidad clara. Socavar la estructura institucional del Estado",
+      "explicacion": "Presenta como hecho una intención atribuida a los magistrados, sin citar fuente que la respalde."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "El TJUE frena el intento de tres jueces conservadores del Constitucional de socavar la autoridad del tribunal",
+      "fuente": "infoLibre",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "cerró de un portazo ese camino a la deslegitimación del máximo intérprete de la Constitución, fomentado tanto desde la derecha política",
+      "explicacion": "Atribuye sin pruebas una campaña de deslegitimación a PP, Vox y parte de la judicatura con lenguaje coloquial y valorativo."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "La Audiencia Nacional rechaza investigar el presunto espionaje ilegal a Pedro Sánchez",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "policías integrantes de las cloacas del Estado",
+      "explicacion": "«Cloacas del Estado» es una expresión valorativa; lo neutro sería «policías que trabajaron a las órdenes de Interior»."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "La Audiencia Nacional rechaza investigar el presunto espionaje ilegal a Pedro Sánchez",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "La Audiencia Nacional rechazó investigar el espionaje ilegal a Pedro Sánchez",
+      "explicacion": "Da por probado el «espionaje ilegal» cuando los tribunales rechazaron investigarlo; sería «presunto espionaje»."
+    },
+    {
+      "tema": 9,
+      "titulo_tema": "La mayoría PP-Vox frena la reforma del Estatuto tras dos años de negociación",
+      "fuente": "El Correo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "La mayoría PP-Vox aborta la reforma del Estatuto",
+      "explicacion": "«Aborta» presenta como acción deliberada de PP-Vox algo que es consecuencia aritmética del resultado electoral; sería «impide» o «dificulta»."
+    },
+    {
+      "tema": 10,
+      "titulo_tema": "EH Bildu lidera entre los jóvenes y el PSE entre los mayores",
+      "fuente": "Naiz",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "EH Bildu arrasó entre los jóvenes",
+      "explicacion": "«Arrasó» es un término valorativo; lo neutro sería «obtuvo los mejores resultados» o «lideró»."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "El tribunal de la UE cierra la vía planteada por tres magistrados para cuestionar sentencias del Constitucional",
+        "tipo": "encuadre",
+        "sugerencia": "El TJUE rechaza la vía que planteaban los votos particulares de tres magistrados del Constitucional."
+      },
+      {
+        "frase": "tres magistrados conservadores del Tribunal Constitucional",
+        "tipo": "encuadre",
+        "sugerencia": "Aplicar la misma etiqueta a todos los magistrados o suprimirla; por ejemplo, «tres magistrados del Tribunal Constitucional que firmaron votos particulares»."
+      },
+      {
+        "frase": "la trama policial del excomisario José Manuel Villarejo que, según el diario, actuó entre 2012 y 2017 a las órdenes del Gobierno del PP contra sus adversarios",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Describir el caso Tándem con una referencia judicial neutra y atribuir con claridad cada acusación, indicando si el PP lo niega."
+      },
+      {
+        "frase": "Medios afines al PP publicaron resultados de ese seguimiento antes de las elecciones de diciembre de 2015.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Según elDiario.es, algunos medios publicaron resultados de ese seguimiento antes de las elecciones de diciembre de 2015."
+      },
+      {
+        "frase": "sin analizar al menos diez indicios",
+        "tipo": "encuadre",
+        "sugerencia": "Atribuir la valoración al diario y recoger la versión de la Audiencia, que desestimó los recursos."
+      },
+      {
+        "frase": "Trump calificó de «antipatrióticos» a sus promotores y aseguró que el Congreso nunca cortó fondos para la guerra de Vietnam, aunque lo hizo en 1971 y 1973.",
+        "tipo": "encuadre",
+        "sugerencia": "Separar la cita de Trump de la verificación y atribuir esta a una fuente; o ceñirse a las afirmaciones de Trump."
+      },
+      {
+        "frase": "La Administración Trump intentó cancelar la misión dos veces, y el Congreso la salvó.",
+        "tipo": "encuadre",
+        "sugerencia": "Presentar el dato con neutralidad y atribuirlo: «Según Phys.org, la Administración Trump propuso cancelar la misión en dos ocasiones, y el Congreso mantuvo su financiación»."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "tres magistrados conservadores del Tribunal Constitucional",
+        "reemplazo": "tres magistrados del Tribunal Constitucional",
+        "aplicada": true
+      },
+      {
+        "original": "Medios afines al PP publicaron resultados de ese seguimiento",
+        "reemplazo": "Según elDiario.es, algunos medios publicaron resultados de ese seguimiento",
+        "aplicada": true
+      },
+      {
+        "original": "sin analizar al menos diez indicios",
+        "reemplazo": "sin analizar, según elDiario.es, al menos diez indicios",
+        "aplicada": true
+      },
+      {
+        "original": "El tribunal de la UE cierra la vía planteada por tres magistrados para cuestionar sentencias del Constitucional",
+        "reemplazo": "El TJUE rechaza la vía que planteaban los votos particulares de tres magistrados del Constitucional",
+        "aplicada": true
+      },
+      {
+        "original": "aunque lo hizo en 1971 y 1973",
+        "reemplazo": "si bien The Independent recuerda que el Congreso sí lo hizo en 1971 y 1973",
+        "aplicada": true
+      },
+      {
+        "original": "La Administración Trump intentó cancelar la misión dos veces, y el Congreso la salvó.",
+        "reemplazo": "Según Phys.org, la Administración Trump propuso cancelar la misión en dos ocasiones, y el Congreso mantuvo su financiación.",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
