@@ -1,0 +1,177 @@
+{
+  "fecha": "2026-12-15",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Feijóo acepta una «remigración» limitada y Vox condiciona su entrada en el Gobierno",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "Vox tensa la cuerda: dice que no entrará en el Gobierno si Feijóo sigue la línea del PPE",
+      "explicacion": "Presenta a Vox como quien fuerza la situación y le atribuye intenciones tácticas; una versión neutra sería «Vox advierte de que no entrará en el Gobierno si el PPE decide las políticas del PP»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Feijóo acepta una «remigración» limitada y Vox condiciona su entrada en el Gobierno",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Vox, además, ha salido al paso de unas palabras que nadie en el PPE ha pronunciado en público.",
+      "explicacion": "Afirma como hecho una valoración sobre la reacción de Vox sin atribuirla, y contradice la noticia de El Mundo que él mismo cita; lo neutro sería atribuir a fuentes del PPE."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Feijóo acepta una «remigración» limitada y Vox condiciona su entrada en el Gobierno",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Vox amenaza a Feijóo",
+      "explicacion": "«Amenaza» es más valorativo que «advierte», verbo que usa Europa Press para el mismo hecho."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Feijóo acepta una «remigración» limitada y Vox condiciona su entrada en el Gobierno",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Nadie contempla que el PP y Vox no lleguen a un acuerdo para desalojar del poder a Pedro Sánchez.",
+      "explicacion": "Afirmación categórica sin atribución, y «desalojar» es un verbo cargado; lo neutro sería «para formar gobierno» o atribuir la previsión a fuentes."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "Sánchez mantiene el indulto al ex fiscal general García Ortiz pese a las objeciones de Feijóo",
+      "fuente": "ABC",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Si algo volvió a quedar en evidencia es que Sánchez está de salida y eso se notó en su actitud. La tensa espera y la sonrisa forzada",
+      "explicacion": "Interpreta la actitud de Sánchez como hecho, sin atribuirla; ofrece valoración subjetiva en lugar de crónica descriptiva."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "Sánchez mantiene el indulto al ex fiscal general García Ortiz pese a las objeciones de Feijóo",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Pero Feijóo ha convertido esta exigencia en una bandera propia.",
+      "explicacion": "Atribuye a Feijóo un motivo político con lenguaje valorativo en lugar de describir su petición."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "Sánchez mantiene el indulto al ex fiscal general García Ortiz pese a las objeciones de Feijóo",
+      "fuente": "ABC",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "la nula ... interlocución que Pedro Sánchez y Alberto Núñez Feijóo han mantenido",
+      "explicacion": "Valoración presentada como hecho sin datos ni atribución."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "Sánchez mantiene el indulto al ex fiscal general García Ortiz pese a las objeciones de Feijóo",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Sánchez ignora la exigencia de Feijóo",
+      "explicacion": "«Ignora» y «exigencia» encuadran la decisión como desprecio; mejor «mantiene el indulto pese a la petición de Feijóo»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "Sánchez mantiene el indulto al ex fiscal general García Ortiz pese a las objeciones de Feijóo",
+      "fuente": "elDiario.es",
+      "tipo": "encuadre",
+      "fragmento": "mientras en público tanto Ayuso como su equipo defendían que estaba siendo víctima de una persecución de los poderes del Estado",
+      "explicacion": "Inserta contexto contra Ayuso y su pareja en una pieza sobre el indulto, desviando el foco y reforzando una lectura favorable al indultado."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Detenidos dos cargos del PSOE por presunto cobro de mordidas en permisos renovables de Forestalia",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Dos cargos del PSOE cobraron 3,2 millones en mordidas a nombre de sus mujeres",
+      "explicacion": "El titular da por probado lo que son presuntos delitos bajo investigación, sin condicional; además es un término coloquial y cargado («mordidas»)."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Detenidos dos cargos del PSOE por presunto cobro de mordidas en permisos renovables de Forestalia",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "Los socios de Cerdán y Leire Díez inflaron una empresa de Forestalia con 5,2 M para pagar los amaños del alto cargo de Ribera",
+      "explicacion": "Enlaza el caso con otros escándalos del PSOE y afirma sin cautela hechos no probados («inflaron», «amaños»)."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Detenidos dos cargos del PSOE por presunto cobro de mordidas en permisos renovables de Forestalia",
+      "fuente": "Heraldo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Nuevo golpe judicial al presunto amaño de permisos ambientales",
+      "explicacion": "«Golpe judicial» es una expresión valorativa; más neutro sería «nueva fase de la investigación»."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "El Gobierno en funciones aprueba la subida de las pensiones de 2027 del 3,5%",
+      "fuente": "Expansión",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "tras la contundente victoria electoral del bloque de la derecha el pasado 29-N",
+      "explicacion": "«Contundente» es una valoración sin datos y resta neutralidad al contexto electoral."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Muere Pasqual Maragall, exalcalde de Barcelona y expresidente de la Generalitat",
+      "fuente": "Ara",
+      "tipo": "encuadre",
+      "fragmento": "en un contexto de auge de los proyectos políticos xenófobos",
+      "explicacion": "Califica de «xenófobos» a proyectos políticos sin atribuir; es una valoración del medio que debería nombrar a los partidos o atribuirla."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "Venezuela indulta a más de mil personas en la mayor amnistía de su historia",
+      "fuente": "France 24",
+      "tipo": "omision",
+      "fragmento": "Thousands of opposition supporters and ordinary citizens were imprisoned",
+      "explicacion": "Aunque aporta contexto, no menciona la acusación de fraude a Maduro de forma neutral; el texto presenta como hecho la «ola de represión» sin atribución."
+    },
+    {
+      "tema": 8,
+      "titulo_tema": "Guterres se despide de la ONU sin sucesor elegido para el cargo de secretario general",
+      "fuente": "BBC News",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "calling it a \"waste of taxpayer dollars\"",
+      "explicacion": "Es una observación menor; la atribución a EE. UU. es correcta."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "El representante de EE. UU., cuyo país se niega a pagar sus cuotas",
+        "tipo": "encuadre",
+        "sugerencia": "El representante de EE. UU., país que mantiene impagadas parte de sus cuotas (o atribuir el motivo a Washington o a sus críticos)"
+      },
+      {
+        "frase": "La ONG Foro Penal, que defiende a presos políticos",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "La ONG Foro Penal, que defiende a personas detenidas por motivos políticos según su criterio (o simplemente: la ONG venezolana Foro Penal)"
+      },
+      {
+        "frase": "Redsys no lo comunicó antes porque la normativa de protección de datos lo permite cuando el riesgo para los afectados ya no es probable.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Según Redsys, no lo comunicó antes porque la normativa de protección de datos lo permite cuando el riesgo para los afectados ya no es probable."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "cuyo país se niega a pagar sus cuotas",
+        "reemplazo": "cuyo país mantiene impagadas parte de sus cuotas",
+        "aplicada": true
+      },
+      {
+        "original": "La ONG Foro Penal, que defiende a presos políticos,",
+        "reemplazo": "La ONG venezolana Foro Penal",
+        "aplicada": true
+      },
+      {
+        "original": "Redsys no lo comunicó antes porque la normativa",
+        "reemplazo": "Según Redsys, no lo comunicó antes porque la normativa",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": [
+      {
+        "tipo": "resumen",
+        "original": "Pasqual Maragall, alcalde de la Barcelona olímpica y expresidente de la Generalitat, ha muerto tras casi dos décadas con alzhéimer, y Cataluña ha decretado cuatro días de luto.",
+        "reemplazo": "El Gobierno en funciones prevé indultar al ex fiscal general Álvaro García Ortiz antes de que acabe la legislatura, pese a que Feijóo pidió a Sánchez que no tome decisiones contrarias al resultado electoral."
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "fecha": "2026-12-15",
+  "metricas": {
+    "palabras": 1682,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 0,
+    "titulares_recogidos": 679,
+    "fuentes_usadas": 19,
+    "regiones_usadas": 10,
+    "texto_completo_pct": 100,
+    "repetidos_descartados": [
+      "Sánchez y Feijóo inician el traspaso de poderes con Vox incluido en el equipo",
+      "Putin niega la invasión de Ucrania en el G20 y los líderes europeos le replican",
+      "Terremoto en la provincia china de Gansu deja más de 60 muertos"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 16,
+    "problemas_neutralidad": 3,
+    "correcciones_aplicadas": 3,
+    "fuentes_caidas": [
+      "Diario Vasco",
+      "El Correo"
+    ],
+    "siglas_sin_explicar": [
+      "ELA"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: la línea editorial pide 8 noticias principales con al menos 3 de España. Aquí hay 3 de España, 2 internacionales, 1 economía de pensiones, 1 de ciberataque, 1 de Maragall, y además 2 «Buenas noticias». El reparto es difuso y la internacional se reduce a Venezuela y la ONU, sin África, Asia ni Europa. Además, 4 noticias de España son política y las pensiones también dependen del Gobierno en funciones.",
+      "Neutralidad/claridad: el titular «Cataluña le despide con cuatro días de luto» y la frase «Es la primera vez que se despide a un presidente catalán elegido en democracia» son afirmaciones sin atribuir. «Clave en la investigación» sí se atribuye, pero de forma vaga («según neurólogos»). En Forestalia, «habrían cobrado hasta 3,2 millones» procede de fuentes de la investigación, pero el titular dice «presuntos sobornos» y no aclara que los detenidos no han sido imputados ni condenados.",
+      "Contexto: Vox se describe como «extrema derecha», lo cual está bien, pero la noticia no explica el acuerdo del PPE con socialistas y liberales, que es la causa del aviso. Tampoco se explica por qué hay un Gobierno en funciones con Sánchez tras las elecciones del 29 de noviembre, y la frase de «Desde el Ejecutivo replican que la ley no impide...» queda sin concretar. La noticia de Guterres no explica quién bloquea la elección del sucesor."
+    ]
+  }
+}
