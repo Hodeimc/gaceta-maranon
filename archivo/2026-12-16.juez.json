@@ -1,0 +1,44 @@
+{
+  "fecha": "2026-12-16",
+  "metricas": {
+    "palabras": 1657,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 724,
+    "fuentes_usadas": 16,
+    "regiones_usadas": 9,
+    "texto_completo_pct": 100,
+    "repetidos_descartados": [
+      "Sánchez y Feijóo pactan un comité para el traspaso de poderes tras las elecciones del 29-N",
+      "Ciberataque a Redsys deja bloqueos de tarjetas y dudas sobre los pagos en España",
+      "Muere Pasqual Maragall y Cataluña despide al expresident",
+      "Delcy Rodríguez indulta a más de 1.000 presos políticos en Venezuela",
+      "El Parlamento Vasco aprobará una ley para acelerar los proyectos de energía renovable",
+      "Venezuela libera a presos políticos tras el indulto a más de mil personas y familias se reencuentran con ellos"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 3,
+    "problemas_neutralidad": 2,
+    "correcciones_aplicadas": 2,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "FCC",
+      "GMSM"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 3,
+      "neutralidad": 4,
+      "variedad": 2
+    },
+    "mejoras": [
+      "Incumple la línea editorial: España lleva solo 2 noticias principales (Kitchen y AVE Madrid-Sevilla) y debería llevar al menos 3. Se podría pasar a España alguna noticia de Euskadi o de las «Buenas noticias» con alcance nacional, como Wegovy.",
+      "Se repiten acontecimientos: tres noticias salen del G20 de Miami (declaración final, IA y Trump-Xi) y dos tratan la guerra de Ucrania (G20 y canje de prisioneros). Eso concentra lo internacional en Trump, el G20 y Rusia-Ucrania. No hay ninguna noticia de América Latina y casi no hay economía ni cultura.",
+      "Falta contexto en la noticia de Irán: «guerras de Ucrania e Irán», «tras el fracaso de las conversaciones de paz de Islamabad» y «27 marinos fallecidos desde febrero» dan por sabido cómo empezó la guerra entre EE. UU. e Irán. «Según un calendario predeterminado» es vago. Basta una frase que explique el origen del conflicto."
+    ]
+  }
+}

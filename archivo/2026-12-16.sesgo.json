@@ -1,0 +1,57 @@
+{
+  "fecha": "2026-12-16",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Condenado a 12 años de cárcel el exministro Jorge Fernández Díaz por la operación Kitchen",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "los tribunales consagran la guerra sucia del Partido Popular",
+      "explicacion": "«Guerra sucia del PP» es una calificación valorativa y presenta como acreditada la implicación del partido, cuando la sentencia condena a individuos; sería más neutro «operación parapolicial»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Condenado a 12 años de cárcel el exministro Jorge Fernández Díaz por la operación Kitchen",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "el juez instructor, Manuel García Castellón, se negó en reiteradas ocasiones a seguir los numerosos indicios que conducían a ella",
+      "explicacion": "Atribuye sin matices al juez una protección a Cospedal; es una valoración de parte (de los fiscales) presentada como hecho."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Condenado a 12 años de cárcel el exministro Jorge Fernández Díaz por la operación Kitchen",
+      "fuente": "elDiario.es",
+      "tipo": "encuadre",
+      "fragmento": "la sombra del presidente ha sobrevolado todo el caso, pero ni Mariano Rajoy",
+      "explicacion": "Insinúa la implicación de Rajoy y Cospedal, a quienes la sentencia no atribuye participación, y equipara el caso con los GAL."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "el caso Gürtel, una trama de corrupción del PP",
+        "tipo": "encuadre",
+        "sugerencia": "el caso Gürtel, una trama de corrupción en la que se investigó a cargos y personas vinculadas al PP, o bien: el caso Gürtel, investigación por corrupción que afectó al partido"
+      },
+      {
+        "frase": "los intercambios son casi el único terreno de cooperación entre ambos países",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la valoración (p. ej. «según analistas/mediadores, los intercambios son uno de los pocos ámbitos de cooperación») o eliminarla."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "el caso Gürtel, una trama de corrupción del PP",
+        "reemplazo": "el caso Gürtel, una investigación por corrupción que afectó al partido",
+        "aplicada": true
+      },
+      {
+        "original": "y los intercambios son casi el único terreno de cooperación entre ambos países",
+        "reemplazo": "y los intercambios son uno de los pocos ámbitos de cooperación entre ambos países",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
