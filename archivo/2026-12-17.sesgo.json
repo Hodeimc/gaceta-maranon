@@ -1,0 +1,83 @@
+{
+  "fecha": "2026-12-17",
+  "alertas": [
+    {
+      "tema": 6,
+      "titulo_tema": "Cuba anuncia la liberación de más de 700 presos en medio de la presión de EE. UU.",
+      "fuente": "NPR",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "They've starved the government of money, so it can no longer provide the social services that it once did.",
+      "explicacion": "Lenguaje valorativo y causal dicho en voz propia del corresponsal; la versión neutra atribuiría la valoración o diría que las sanciones han reducido los ingresos del Gobierno."
+    },
+    {
+      "tema": 6,
+      "titulo_tema": "Cuba anuncia la liberación de más de 700 presos en medio de la presión de EE. UU.",
+      "fuente": "El Tiempo",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "han fracasado en el cometido de Washington de derrocar al régimen",
+      "explicacion": "«Régimen» y el marco de «fracaso» en voz propia del medio; lo neutro sería «gobierno cubano» y atribuir el objetivo de derrocarlo."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "Fiscalía Europea pide levantar la inmunidad de Jorge Buxadé",
+      "fuente": "Ara",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "atribuye sin pruebas la investigación a “una última pataleta” del gobierno de Pedro Sánchez",
+      "explicacion": "Añade un juicio propio («sin pruebas») a la versión de Vox; bastaría con atribuirla al partido."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "Fiscalía Europea pide levantar la inmunidad de Jorge Buxadé",
+      "fuente": "Ara",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "La política ultra francesa fue inhabilitada",
+      "explicacion": "«Ultra» es un término despectivo frente a la etiqueta habitual «de extrema derecha»."
+    },
+    {
+      "tema": 7,
+      "titulo_tema": "Fiscalía Europea pide levantar la inmunidad de Jorge Buxadé",
+      "fuente": "La Vanguardia",
+      "tipo": "encuadre",
+      "fragmento": "Bajo la sombra de la corrupción",
+      "explicacion": "El subtítulo presenta como corrupción una investigación aún sin pruebas y que el partido niega; lo neutro sería «investigación por contratos de asistentes»."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Asistieron los enviados estadounidenses Steve Witkoff y Jared Kushner, a quienes se acusa de estar del lado de Rusia.",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Indicar quién lo acusa («según críticos/X, ...») o eliminar la frase si no es relevante."
+      },
+      {
+        "frase": "Los indultos coinciden con la presión de Washington, que bloquea envíos de petróleo a la isla y agrava los apagones.",
+        "tipo": "encuadre",
+        "sugerencia": "Atribuir la relación causal y la descripción («según el Gobierno cubano/analistas...») o redactar de forma descriptiva: «EE. UU. ha restringido los envíos de petróleo a Cuba, y la isla sufre apagones»."
+      },
+      {
+        "frase": "Esa cumbre se aplazó a enero a petición del presidente saliente, Pedro Sánchez, que dijo no tener ya autoridad para negociar.",
+        "tipo": "omision",
+        "sugerencia": "Aclarar el contexto (p. ej. que está en funciones tras qué circunstancia) y atribuir la declaración con una fuente clara, o describirlo como «presidente en funciones» si procede."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Asistieron los enviados estadounidenses Steve Witkoff y Jared Kushner, a quienes se acusa de estar del lado de Rusia.",
+        "reemplazo": "Asistieron los enviados estadounidenses Steve Witkoff y Jared Kushner.",
+        "aplicada": true
+      },
+      {
+        "original": "Los indultos coinciden con la presión de Washington, que bloquea envíos de petróleo a la isla y agrava los apagones.",
+        "reemplazo": "Los indultos coinciden con la presión de Washington, que ha bloqueado envíos de petróleo a la isla, donde hay apagones.",
+        "aplicada": true
+      },
+      {
+        "original": "del presidente saliente, Pedro Sánchez, que dijo no tener ya autoridad para negociar",
+        "reemplazo": "del presidente del Gobierno español, Pedro Sánchez, que dijo no tener ya autoridad para negociar",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

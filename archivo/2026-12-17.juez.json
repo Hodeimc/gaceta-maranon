@@ -1,0 +1,45 @@
+{
+  "fecha": "2026-12-17",
+  "metricas": {
+    "palabras": 1499,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 725,
+    "fuentes_usadas": 17,
+    "regiones_usadas": 11,
+    "texto_completo_pct": 100,
+    "repetidos_descartados": [
+      "Condena de 12 años a Jorge Fernández Díaz en el caso Kitchen",
+      "Negociaciones de PP y Vox para la investidura y el traspaso de poderes",
+      "Homenaje y despedida a Pasqual Maragall",
+      "El Consejo de Seguridad de la ONU sigue bloqueado para elegir sucesor de Guterres",
+      "Las pensiones subirán un 3,5% en 2027",
+      "Reapertura de la alta velocidad Andalucía-Madrid tras el accidente de Urda",
+      "Venezuela libera a más de 220 presos políticos y quedan menos de 100, según denuncias"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 5,
+    "problemas_neutralidad": 3,
+    "correcciones_aplicadas": 3,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "NBC",
+      "PSE"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: España solo lleva 1 noticia principal en la sección España (más la compraventa en Economía), por debajo del mínimo de 3 de la línea editorial. Además, hay dos noticias de política ligadas a Vox/Le Pen (fraude con asistentes europeos) y poca ciencia o cultura entre las principales.",
+      "Contexto/claridad: la noticia de Cuba mezcla indultos, petróleo, apagones y ejercicios en Guantánamo sin explicar el vínculo. Esa última frase, atribuida a NBC, es especulativa y parece añadida. Tampoco se aclara el «proceso pactado con EE. UU. y el Vaticano en 2025».",
+      "Claridad: «Con la segunda fase del canje, Rusia y Ucrania suman ya 2.004 prisioneros» es un titular confuso. El texto habla de 502 por bando y la fuente cita 1.004 en este intercambio. Conviene aclarar cuántos se liberaron hoy y cuántos en total. En la noticia de Le Pen, «el recurso contra la ley» y la «sentencia en un mes» necesitan una explicación más sencilla."
+    ]
+  }
+}
