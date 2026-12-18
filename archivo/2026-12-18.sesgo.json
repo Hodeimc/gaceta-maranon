@@ -1,0 +1,84 @@
+{
+  "fecha": "2026-12-18",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Registro de la UDEF y la Fiscalía Europea en la sede de Vox por presunto fraude con fondos de la Eurocámara",
+      "fuente": "elDiario.es",
+      "tipo": "atribucion_asimetrica",
+      "fragmento": "Lo que Vox definió como un sorprendente “despliegue” para “solicitar dos contratos",
+      "explicacion": "Se abre contraponiendo la versión de Vox con lo que «fue en realidad», dando por cierta la versión de fuentes de la investigación; la versión neutra atribuiría ambas versiones."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox negocian el traspaso de poderes y la investidura de Feijóo, con el Gobierno en funciones",
+      "fuente": "Ara",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "el PP y Vox ya actúan de facto como una coalición de gobierno",
+      "explicacion": "Valoración del medio presentada como hecho, cuando no hay pacto cerrado; debería atribuirse o matizarse."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox negocian el traspaso de poderes y la investidura de Feijóo, con el Gobierno en funciones",
+      "fuente": "elDiario.es",
+      "tipo": "encuadre",
+      "fragmento": "tenía más que ver con un intento de “vigilar” los movimientos de las representantes del PP",
+      "explicacion": "Interpretación basada en fuentes del Gobierno saliente que presenta como sensación general, sin contrastar con Vox."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox negocian el traspaso de poderes y la investidura de Feijóo, con el Gobierno en funciones",
+      "fuente": "infoLibre",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "La regeneración democrática tiene su primera prueba de fuego para el Partido Popular y Vox",
+      "explicacion": "Encuadre valorativo que presenta la negociación como «terreno pantanoso» de escándalos propios, sin atribuir; la versión neutra describiría la negociación y los casos concretos."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Nuevas revelaciones en el caso Leire Díez: Dolset sitúa a Antonio Hernando y Óscar López en el foco",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Pero, pretendiendo exonerar a Sánchez, las afirmaciones de Dolset vienen en realidad a apuntalar la conexión con Moncloa",
+      "explicacion": "Atribuye intenciones e interpreta como hecho una conexión que el propio escrito niega; debería presentarse como valoración atribuida."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Washington mantiene un bloqueo petrolero sobre el país para presionarle a aceptar un acuerdo que ponga fin al conflicto.",
+        "tipo": "encuadre",
+        "sugerencia": "Atribuir la finalidad a quien la declara: «Washington mantiene un bloqueo petrolero sobre el país, que según la Casa Blanca busca presionarle a aceptar un acuerdo...»."
+      },
+      {
+        "frase": "Duterte era la favorita para las presidenciales de 2028.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir a la fuente: «Según las encuestas, Duterte encabezaba la intención de voto para las presidenciales de 2028»."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Washington mantiene un bloqueo petrolero sobre el país para presionarle a aceptar un acuerdo que ponga fin al conflicto.",
+        "reemplazo": "Washington mantiene un bloqueo petrolero sobre el país.",
+        "aplicada": true
+      },
+      {
+        "original": "Duterte era la favorita para las presidenciales de 2028.",
+        "reemplazo": "Duterte aspiraba a las presidenciales de 2028.",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": [
+      {
+        "tipo": "resumen",
+        "original": "El Congreso de EE. UU. ha anulado el veto de Donald Trump, y la ley que obliga a publicar más archivos del caso Epstein ya está en vigor.",
+        "reemplazo": "El Congreso de EE. UU. ha aprobado prohibir los coches vinculados a China hasta al menos 2042, con una ley que el Senado había respaldado por unanimidad."
+      },
+      {
+        "tipo": "titular",
+        "original": "El Congreso de EE. UU. tumba el veto de Trump y la nueva ley sobre Epstein entra en vigor",
+        "reemplazo": "Dos tercios de ambas cámaras anulan el veto y la ley para publicar más archivos de Epstein pasa a estar vigente"
+      }
+    ]
+  }
+}

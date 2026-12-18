@@ -1,0 +1,40 @@
+{
+  "fecha": "2026-12-18",
+  "metricas": {
+    "palabras": 1598,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 1,
+    "titulares_recogidos": 722,
+    "fuentes_usadas": 19,
+    "regiones_usadas": 10,
+    "texto_completo_pct": 89,
+    "repetidos_descartados": [
+      "Sentencia del caso Kitchen: condenados exmandos policiales y el exministro del Interior de Rajoy",
+      "EE.UU. intensifica la presión sobre Cuba entre temores de una operación militar",
+      "Zelenski acusa a Trump de ponerse del lado de Rusia tras sus declaraciones en la cumbre del G20",
+      "Sin acuerdo en la ONU para elegir al sucesor de Guterres a dos semanas de que deje el cargo",
+      "Colombianos indultados en Venezuela regresan a casa tras más de un año detenidos"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 5,
+    "problemas_neutralidad": 2,
+    "correcciones_aplicadas": 2,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 3,
+      "neutralidad": 4,
+      "variedad": 4
+    },
+    "mejoras": [
+      "La noticia de Pérez Dolset da por sabido lo esencial: «caso Leire Díez», «caso de las cloacas», Villarejo, Pedraz y Antonio Hernando aparecen sin explicar. Faltan una o dos frases sobre qué se investiga y quién es cada uno. Lo mismo pasa con «Montserrat Lluis», un detalle menor que ocupa espacio sin aportar.",
+      "La noticia de Irán supone que el lector conoce la guerra de EE. UU. e Israel contra Irán, el bloqueo petrolero y la importancia del estrecho de Ormuz. Hay que explicar en una frase el estado del conflicto y por qué Ormuz importa. En la de EE. UU. y los coches chinos, «lo que beneficia a Mercedes-Benz» es una valoración sin atribuir y el dato de la enmienda es demasiado técnico.",
+      "La estructura no encaja del todo con la línea editorial. La noticia de Hacienda, que es de ciberseguridad y de España, está en «Ciencia y tecnología» pese a ser una noticia nacional. La sección «Buenas noticias» añade dos más sobre las 8 principales y las 2 de Euskadi. El titular de Epstein («Dos tercios de ambas cámaras anulan el veto y la ley… pasa a estar vigente») es largo y torpe."
+    ]
+  }
+}
