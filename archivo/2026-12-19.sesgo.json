@@ -1,0 +1,91 @@
+{
+  "fecha": "2026-12-19",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "PP y Vox negocian el nuevo Gobierno mientras el Ejecutivo en funciones entrega documentación para el traspaso de poderes",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "PP y Vox salen de Moncloa \"sin información para preparar el Consejo Europeo\" ni garantías de que no habrá indulto al fiscal",
+      "explicacion": "Resalta las quejas del PP y el indulto a García Ortiz con un tono de reproche al Gobierno, y añade que fue condenado «por haber difundido información confidencial sobre la pareja de Ayuso» sin contexto equilibrado."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "La secretaria de Estado de Interior declara ante la jueza por la crisis de Ceuta",
+      "fuente": "El Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "la invasión de Ceuta",
+      "explicacion": "«Invasión» es un término valorativo no atribuido; la versión neutra sería «entrada masiva» de migrantes, como usan otras fuentes."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "La secretaria de Estado de Interior declara ante la jueza por la crisis de Ceuta",
+      "fuente": "El Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "una avalancha de inmigrantes ilegales se dirigió en tromba a la ciudad autónoma",
+      "explicacion": "Lenguaje dramatizado («avalancha», «en tromba», «ilegales») donde bastaría «entrada masiva de migrantes»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "La secretaria de Estado de Interior declara ante la jueza por la crisis de Ceuta",
+      "fuente": "El Español",
+      "tipo": "encuadre",
+      "fragmento": "¿El ministro no pudo sacar cinco minutos para la situación en Ceuta?",
+      "explicacion": "Centra el relato en el reproche de la jueza a Marlaska y en las «alertas desoídas», dejando en segundo plano la defensa de Calvo y el resto de su declaración."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "La secretaria de Estado de Interior declara ante la jueza por la crisis de Ceuta",
+      "fuente": "El Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "las alertas desoídas —o, al menos, minusvaloradas— por parte de Interior",
+      "explicacion": "Presenta como hecho que Interior desoyó alertas, algo que la investigada niega y que está en investigación."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "Ola de ciberataques en España: Renfe, Agencia Tributaria y otras empresas afectadas",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "La guerra digital ya no se libra con ejércitos de programadores tras pantallas oscuras en sótanos lejanos.",
+      "explicacion": "Introducción dramatizada y bélica («trincheras», «terremoto», «asedio») que no corresponde a un relato factual neutro."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "a las que acusa de financiar al régimen cubano",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "a las que acusa de financiar al Gobierno cubano"
+      },
+      {
+        "frase": "tras derrocar al presidente venezolano, aliado clave de La Habana",
+        "tipo": "encuadre",
+        "sugerencia": "tras la operación estadounidense que sacó del poder al presidente venezolano (describir el hecho de forma descriptiva y, si se califica, atribuir la calificación)"
+      },
+      {
+        "frase": "detener la avalancha habría provocado «una masacre»",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "detener la entrada masiva habría provocado «una masacre»"
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "a las que acusa de financiar al régimen cubano",
+        "reemplazo": "a las que acusa de financiar al Gobierno cubano",
+        "aplicada": true
+      },
+      {
+        "original": "tras derrocar al presidente venezolano, aliado clave de La Habana,",
+        "reemplazo": "tras la operación estadounidense que sacó del poder al presidente venezolano, aliado de La Habana,",
+        "aplicada": true
+      },
+      {
+        "original": "detener la avalancha habría provocado",
+        "reemplazo": "detener la entrada masiva habría provocado",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

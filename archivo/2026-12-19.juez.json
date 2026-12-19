@@ -1,0 +1,38 @@
+{
+  "fecha": "2026-12-19",
+  "metricas": {
+    "palabras": 1512,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 0,
+    "titulares_recogidos": 720,
+    "fuentes_usadas": 22,
+    "regiones_usadas": 10,
+    "texto_completo_pct": 93,
+    "repetidos_descartados": [
+      "La UDEF registra la sede de Vox en una investigación de la Fiscalía Europea por fondos comunitarios",
+      "El Congreso de EE. UU. anula el veto de Trump a la ley de archivos Epstein",
+      "Una empresa estadounidense intenta corregir las mutaciones de la anemia falciforme directamente en los pacientes"
+    ],
+    "seguimientos": 0,
+    "alertas_sesgo": 6,
+    "problemas_neutralidad": 3,
+    "correcciones_aplicadas": 3,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: hay 3 noticias de España, pero las tres son política; de las ocho principales, la sección «Sociedad y cultura» incluye la de Mangione (EE. UU.) y «Buenas noticias» suma Francia y EE. UU. (Glossip). Tres noticias de EE. UU. (Cuba/Trump, Mangione, Glossip) y dos de justicia penal estadounidense concentran el peso; faltan África, América Latina propia, ciencia, economía o cultura reales.",
+      "Contexto: Ceuta («entraron más de 80.000 personas el 30 de julio») y la salida de Guterres o el «traspaso» (Feijóo en funciones de investidura) dan por sabido el antecedente. En Cuba, «la operación estadounidense que sacó del poder al presidente venezolano» es demasiado elíptica; conviene nombrar a Maduro y explicar qué pasó.",
+      "Neutralidad/claridad: en Euskadi, el titular sobre Osakidetza se apoya en una sola fuente (Naiz) y el dato de 2023 es antiguo, sin matiz sobre cómo se mide la «privatización». El titular de Mangione («matar al jefe») y el tono de «Buenas noticias» para Glossip sin contexto del caso son valorativos; Puigdemont: «No nos han doblegado» sin ofrecer la otra versión (amnistía, causas pendientes)."
+    ]
+  }
+}
