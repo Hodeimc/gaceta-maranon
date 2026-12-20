@@ -1,0 +1,117 @@
+{
+  "fecha": "2026-12-20",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "PP y Vox ultiman el reparto de poder en las Cortes antes de la constitución del nuevo Congreso",
+      "fuente": "La Vanguardia",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Lejos de lo que llevan en la cabeza los ultras cuando piensan en la “remigración”.",
+      "explicacion": "«Ultras» es un término despectivo para referirse a Vox y sus votantes; la versión neutra sería «extrema derecha» o «Vox»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "PP y Vox ultiman el reparto de poder en las Cortes antes de la constitución del nuevo Congreso",
+      "fuente": "ABC",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "los últimos resquicios del sanchismo",
+      "explicacion": "«Sanchismo» y «resquicios» son términos valorativos para designar al Gobierno saliente; lo neutro sería «Gobierno en funciones»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "El PSOE debate el relevo de Pedro Sánchez y la fecha de un congreso extraordinario",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "una concatenación de durísimos mazazos para la derecha y la ultraderecha",
+      "explicacion": "Presenta como «mazazos» y oportunidad política desaprovechada hechos judiciales aún en curso; sería más neutro describir las actuaciones judiciales sin la lectura partidista."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "La Audiencia Nacional condena al exministro Fernández Díaz en la sentencia del caso Kitchen",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "La guerra sucia del PP contra el independentismo catalán y Podemos sigue impune",
+      "explicacion": "Afirma como hecho una «guerra sucia» y su impunidad en capítulos no juzgados ni condenados; debería atribuirse como tesis o investigación en curso."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "La Audiencia Nacional condena al exministro Fernández Díaz en la sentencia del caso Kitchen",
+      "fuente": "infoLibre",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Ninguna sentencia declara probado ese acoso; sí que decía la verdad.",
+      "explicacion": "Afirma sin atribuir que un testigo decía la verdad pese a reconocer que no consta probado; es una valoración del autor, que además firma con implicación personal en el caso."
+    },
+    {
+      "tema": 3,
+      "titulo_tema": "La Audiencia Nacional condena al exministro Fernández Díaz en la sentencia del caso Kitchen",
+      "fuente": "La Vanguardia",
+      "tipo": "encuadre",
+      "fragmento": "La UCO propone investigar a Sánchez sin haber pruebas directas que le incriminen",
+      "explicacion": "El subtítulo introduce una valoración a favor de Sánchez sobre el alcance de las pruebas; lo neutro sería exponer los indicios que cita la UCO sin calificarlos."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "El Gobierno en funciones prepara el indulto al exfiscal general García Ortiz",
+      "fuente": "Infobae",
+      "tipo": "encuadre",
+      "fragmento": "pese a que varios periodistas declararon haber tenido acceso al contenido del correo",
+      "explicacion": "Presenta la condena con un marco favorable a García Ortiz, destacando solo los argumentos de la defensa y el voto particular; lo neutro sería recoger también los fundamentos de la mayoría."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "El Gobierno en funciones prepara el indulto al exfiscal general García Ortiz",
+      "fuente": "infoLibre",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Al Gobierno en funciones no le queda otra que conceder el indulto",
+      "explicacion": "Presenta como obligación el indulto, que es una decisión discrecional y polémica; debería atribuirse como opinión del entrevistado."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Decenas de policías heridos en la mayor protesta contra el Gobierno de Eisenkot, alentada por Netanyahu",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Decenas de policías heridos en una protesta contra el Gobierno de Eisenkot en Tel Aviv. El ministro Golan acusa a Netanyahu de avivar el odio, y Netanyahu pidió continuar las protestas."
+      },
+      {
+        "frase": "El deterioro de Cercanías complica el día a día de sus usuarios",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Naiz señala un aumento de incidencias y retrasos en Renfe Cercanías (atribuir la valoración en el titular)."
+      },
+      {
+        "frase": "Hego Euskal Herria, es decir, el País Vasco y Navarra",
+        "tipo": "encuadre",
+        "sugerencia": "Usar una denominación institucional neutra: «la Comunidad Autónoma del País Vasco y Navarra», o indicar que «Hego Euskal Herria» es el término que usa Naiz."
+      },
+      {
+        "frase": "La sentencia de Kitchen deja abierta la pregunta sobre qué sabía Rajoy",
+        "tipo": "encuadre",
+        "sugerencia": "La sentencia de Kitchen no investiga a Rajoy, aunque varios acusados aseguran que conocía el plan."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Decenas de policías heridos en la mayor protesta contra el Gobierno de Eisenkot, alentada por Netanyahu",
+        "reemplazo": "Decenas de policías heridos en una protesta contra el Gobierno de Eisenkot en Tel Aviv",
+        "aplicada": true
+      },
+      {
+        "original": "El deterioro de Cercanías complica el día a día de sus usuarios",
+        "reemplazo": "Naiz señala un aumento de incidencias y retrasos en Renfe Cercanías",
+        "aplicada": true
+      },
+      {
+        "original": "Hego Euskal Herria, es decir, el País Vasco y Navarra,",
+        "reemplazo": "la Comunidad Autónoma del País Vasco y Navarra (lo que Naiz denomina Hego Euskal Herria)",
+        "aplicada": true
+      },
+      {
+        "original": "La sentencia de Kitchen deja abierta la pregunta sobre qué sabía Rajoy",
+        "reemplazo": "Varios acusados en Kitchen aseguran que Rajoy conocía el plan, aunque nadie pidió investigarlo",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "fecha": "2026-12-20",
+  "metricas": {
+    "palabras": 1511,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 596,
+    "fuentes_usadas": 16,
+    "regiones_usadas": 9,
+    "texto_completo_pct": 96,
+    "repetidos_descartados": [
+      "Trump amenaza con una acción militar en Cuba y Díaz-Canel responde con advertencias",
+      "Japón aprueba su mayor expansión militar desde la Segunda Guerra Mundial y China protesta",
+      "Muere Pasqual Maragall, exalcalde de Barcelona y expresidente catalán"
+    ],
+    "seguimientos": 0,
+    "alertas_sesgo": 8,
+    "problemas_neutralidad": 4,
+    "correcciones_aplicadas": 4,
+    "fuentes_caidas": [
+      "Euronews"
+    ],
+    "siglas_sin_explicar": [
+      "GLS"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: hay 2 noticias sobre Rusia (drones en Rumanía y explosión en Serbia) en Europa, ambas de conflicto y con el mismo actor, más Israel; y la sección de Euskadi y las «Buenas noticias» aportan poca economía, cultura o sociedad. Sustituir una de las dos por economía, cultura o sociedad.",
+      "Neutralidad: el titular «choca con un criterio del propio Gobierno» y «Naiz señala un aumento de incidencias» encuadran. Además, «Moncloa califica esa interpretación de claramente errónea» queda sin contraste. Usar formulaciones más descriptivas y equilibrar. En Tel Aviv, «manifestantes de derecha» y la cita de Netanyahu sobre «mayoría judía» necesitan más contexto.",
+      "Contexto: el titular de Kitchen dice «aunque nadie pidió investigarlo», difícil de entender sin explicar el caso. La noticia de Naiz sobre Cercanías no da datos concretos (cifras de retrasos) y usa «Hego Euskal Herria» sin aclarar bien. En Serbia, «presidente interino Čupić» no se explica."
+    ]
+  }
+}
