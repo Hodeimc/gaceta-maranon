@@ -1,0 +1,44 @@
+{
+  "fecha": "2026-12-21",
+  "metricas": {
+    "palabras": 1535,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 3,
+    "titulares_recogidos": 573,
+    "fuentes_usadas": 21,
+    "regiones_usadas": 14,
+    "texto_completo_pct": 96,
+    "repetidos_descartados": [
+      "Constitución de las nuevas Cortes y negociación PP-Vox tras las elecciones del 29N",
+      "La Audiencia Nacional condena a Jorge Fernández Díaz y Francisco Martínez en el caso Kitchen",
+      "La ONU sin relevo: el Consejo de Seguridad debate una salida provisional al bloqueo sobre el próximo secretario general",
+      "Melania Trump acusa de mentir a Thomas Massie por sus alegaciones sobre Epstein",
+      "Oleada de ciberataques potenciados por IA que afecta a grandes empresas y servicios, también en España"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 11,
+    "problemas_neutralidad": 6,
+    "correcciones_aplicadas": 3,
+    "fuentes_caidas": [
+      "Euronews"
+    ],
+    "siglas_sin_explicar": [
+      "ASML"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: España solo lleva 1 de las 8 noticias principales, y la línea editorial exige al menos 3. Dos de las ocho (puente de Crimea y treguas navideñas) tratan de la misma guerra de Ucrania. Habría que cambiar una de ellas por una noticia de España o de economía.",
+      "Claridad: en el indulto, «el Gobierno que se espera no sería el que podría volver a nombrarlo fiscal general» es confuso. En Martutene, «cuyo liderazgo se atribuye a Alberto Núñez Feijóo (PP)» no deja claro si ya hay un gobierno nuevo. Conviene decir quién gobernará y por qué.",
+      "Neutralidad y tono: «fue apartado en noviembre por una aventura con una directiva de Megaspeed» es un detalle de cotilleo, y la causa del apartamiento no está atribuida a ninguna fuente. En la noticia de Ormuz se cita a Fox News como fuente del dato de CENTCOM sin indicar que es una cifra de una de las partes. Habría que decir «según CENTCOM» cerca de la acusación de Teherán, para equilibrar."
+    ]
+  }
+}

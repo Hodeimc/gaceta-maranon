@@ -1,0 +1,146 @@
+{
+  "fecha": "2026-12-21",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta al ex fiscal general García Ortiz, condenado por revelación de datos reservados",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "respondieron a la noticia difundiendo falsedades que implicaban a la Fiscalía en una maniobra de extorsión",
+      "explicacion": "Atribuye falsedad e intención sin atribución a una fuente; la versión neutra sería «Ayuso y Rodríguez sostuvieron que... lo que la Fiscalía desmintió»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta al ex fiscal general García Ortiz, condenado por revelación de datos reservados",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "maniobras de intoxicación y manipulación informativa que publicaron sin contraste medios de comunicación afines al PP",
+      "explicacion": "Lenguaje valorativo y acusatorio presentado como hecho; sería neutro describir las declaraciones y su desmentido."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta al ex fiscal general García Ortiz, condenado por revelación de datos reservados",
+      "fuente": "elDiario.es",
+      "tipo": "encuadre",
+      "fragmento": "todos ellos promocionados en su día a ese puesto por vocales del Poder Judicial elegidos por el Partido Popular",
+      "explicacion": "Encuadra la condena como producto de una afinidad política de los jueces, destacando su origen solo en los de la mayoría y no el fundamento de la sentencia."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta al ex fiscal general García Ortiz, condenado por revelación de datos reservados",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "el exfiscal general del Estado ordenó difundir una nota pública con la verdad de los hechos",
+      "explicacion": "Presenta como «la verdad» la versión de una parte; lo neutro sería «una nota pública con su versión de los hechos»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta al ex fiscal general García Ortiz, condenado por revelación de datos reservados",
+      "fuente": "Ara",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "todas las traiciones a España que hasta el último día continuará perpetrando este gobierno",
+      "explicacion": "Aunque va entre comillas de Vox, se reproduce sin contraste ni equilibrio frente a la versión del Gobierno, que se cita parcialmente."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta al ex fiscal general García Ortiz, condenado por revelación de datos reservados",
+      "fuente": "Ara",
+      "tipo": "encuadre",
+      "fragmento": "una condena que incluso enmarcaron en la guerra judicial",
+      "explicacion": "Adopta el marco del lawfare del PSOE sin contrapeso; la versión neutra atribuiría esta tesis claramente a los socialistas."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta al ex fiscal general García Ortiz, condenado por revelación de datos reservados",
+      "fuente": "Heraldo",
+      "tipo": "encuadre",
+      "fragmento": "De poco le ha servido a Alberto Núñez Feijóo pedirle personalmente a Pedro Sánchez que no indultara al hombre que él mismo situó al frente de la Fiscalía General del Estado y que después mantuvo contra viento y marea",
+      "explicacion": "Abre con un marco de pulso político y juicio implícito sobre Sánchez, en lugar de los hechos del indulto."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta al ex fiscal general García Ortiz, condenado por revelación de datos reservados",
+      "fuente": "Heraldo",
+      "tipo": "omision",
+      "fragmento": "en contra del criterio del propio Tribunal Supremo",
+      "explicacion": "Omite que el informe de la Abogacía del Estado avala la legalidad del indulto y que el Gobierno lo considera injusto la sentencia, dando solo el marco crítico."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Ucrania ataca de nuevo el puente de Crimea con más de 200 drones y misiles y corta el tráfico ferroviario",
+      "fuente": "BBC News",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "Fresh strikes on Putin's Crimean Bridge",
+      "explicacion": "Personalizar el puente como de Putin es un encuadre valorativo; lo neutro sería «el puente de Crimea»."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Ucrania ataca de nuevo el puente de Crimea con más de 200 drones y misiles y corta el tráfico ferroviario",
+      "fuente": "Kyiv Independent",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "the attack is another nail in the coffin for Russian logistics",
+      "explicacion": "Metáfora valorativa y calificar el puente de «illegal» en la voz del medio; sería neutro describir el efecto sobre la logística y atribuir la valoración."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Ucrania ataca de nuevo el puente de Crimea con más de 200 drones y misiles y corta el tráfico ferroviario",
+      "fuente": "RFI Español",
+      "tipo": "omision",
+      "fragmento": "denunció entonces estos ataques contra una infraestructura «exclusivamente civil»",
+      "explicacion": "Recoge sin contraste la caracterización de Putin como civil, cuando el puente se usa para el transporte militar según otras fuentes."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "El indulto será sobre todo simbólico, porque García Ortiz tiene nulas posibilidades de volver a ser nombrado fiscal general.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Eliminar la valoración o atribuirla a una fuente, p. ej. «Según [fuente], el indulto tendría un efecto sobre todo simbólico»."
+      },
+      {
+        "frase": "La Moncloa considera la sentencia «injusta» y «no fundamentada». El PP lo califica de «extraordinaria gravedad institucional» y Vox también se opone.",
+        "tipo": "atribucion_asimetrica",
+        "sugerencia": "Dar un tratamiento equilibrado: la postura del Gobierno se detalla con citas y la de Vox solo se menciona. Añadir el motivo de Vox o igualar el desarrollo."
+      },
+      {
+        "frase": "Dio por probado que él, o alguien de su entorno con su conocimiento, filtró el correo en el que el abogado de Alberto González Amador, expareja de la presidenta madrileña Isabel Díaz Ayuso, admitía dos delitos fiscales.",
+        "tipo": "omision",
+        "sugerencia": "Indicar que García Ortiz siempre ha negado haber filtrado el correo, para equilibrar el relato de la sentencia."
+      },
+      {
+        "frase": "Washington mantiene desde abril un bloqueo naval a los puertos iraníes. Según su Mando Central (CENTCOM), ha dejado pasar 122 buques por motivos humanitarios, mientras Teherán lo acusa de impedir la llegada de medicinas.",
+        "tipo": "encuadre",
+        "sugerencia": "Mantener ambas posturas con el mismo peso. La cifra de CENTCOM está atribuida, pero la fuente citada (Fox News) la enmarca como un desmentido a Teherán. Evitar ese enfoque."
+      },
+      {
+        "frase": "Irán restringe el tránsito por el estrecho desde que EE. UU. e Israel atacaron Irán el 28 de febrero, y ataca a los barcos que no usan las rutas que autoriza.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Los proyectiles son de «origen desconocido», pero se afirma como hecho que Irán ataca a los barcos. Atribuirlo: «según [fuente], Irán ataca…», o hablar de «ataques atribuidos a Irán»."
+      },
+      {
+        "frase": "se espera liderado por Alberto Núñez Feijóo (PP)",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Presentarlo como una previsión atribuida o como un hecho comprobado: «según los resultados electorales, Feijóo sería investido…»."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "El indulto será sobre todo simbólico, porque García Ortiz tiene nulas posibilidades de volver a ser nombrado fiscal general.",
+        "reemplazo": "El indulto tendría un efecto sobre todo simbólico, ya que el Gobierno que se espera no sería el que podría volver a nombrarlo fiscal general.",
+        "aplicada": true
+      },
+      {
+        "original": "Irán restringe el tránsito por el estrecho desde que EE. UU. e Israel atacaron Irán el 28 de febrero, y ataca a los barcos que no usan las rutas que autoriza.",
+        "reemplazo": "Irán restringe el tránsito por el estrecho desde que EE. UU. e Israel atacaron Irán el 28 de febrero, y se le atribuyen ataques a los barcos que no usan las rutas que autoriza.",
+        "aplicada": true
+      },
+      {
+        "original": "que se espera liderado por Alberto Núñez Feijóo (PP)",
+        "reemplazo": "cuyo liderazgo se atribuye a Alberto Núñez Feijóo (PP)",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}
