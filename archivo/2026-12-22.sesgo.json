@@ -1,0 +1,141 @@
+{
+  "fecha": "2026-12-22",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta parcialmente al exfiscal general García Ortiz y al maquinista del Alvia",
+      "fuente": "RFI Español",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "condenado sin pruebas a dos años de inhabilitación por un bulo lanzado por el equipo de la presidenta de la Comunidad de Madrid",
+      "explicacion": "Afirma sin atribuir que la condena fue «sin pruebas» y que el origen fue un «bulo» del equipo de Ayuso, cuando el Supremo consideró probada la filtración; lo neutro sería atribuir esas tesis a la defensa o al Gobierno."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta parcialmente al exfiscal general García Ortiz y al maquinista del Alvia",
+      "fuente": "RFI Español",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El Gobierno español indulta al ex fiscal general García Ortiz, condenado tras un bulo",
+      "explicacion": "El titular adopta como hecho el marco de que la condena nace de un «bulo», favoreciendo al indultado; sería neutro decir «condenado por revelación de secretos»."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta parcialmente al exfiscal general García Ortiz y al maquinista del Alvia",
+      "fuente": "RFI Español",
+      "tipo": "omision",
+      "fragmento": "el enredo terminó con la condena, sin pruebas, contra el entonces fiscal general del Estado",
+      "explicacion": "Omite que el Supremo declaró probada la filtración de información confidencial, dato que sí recogen otras fuentes y que cambia la lectura."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta parcialmente al exfiscal general García Ortiz y al maquinista del Alvia",
+      "fuente": "elDiario.es",
+      "tipo": "encuadre",
+      "fragmento": "González Amador sigue sin ser juzgado mientras el ex fiscal general ya ha sido investigado, condenado e indultado",
+      "explicacion": "El encuadre contrapone la lentitud del caso del empresario con la rapidez contra el fiscal, presentando la instrucción como persecución, sin equilibrar con el razonamiento de la sentencia."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta parcialmente al exfiscal general García Ortiz y al maquinista del Alvia",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "una instrucción frenética",
+      "explicacion": "Calificativo valorativo sobre la actuación del juez instructor; sería neutro describir los plazos y actuaciones."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta parcialmente al exfiscal general García Ortiz y al maquinista del Alvia",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "una secuencia de decisiones jamás contempladas en un caso de castigo menor",
+      "explicacion": "Valoración presentada como hecho sin atribución a una fuente."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta parcialmente al exfiscal general García Ortiz y al maquinista del Alvia",
+      "fuente": "Ara",
+      "tipo": "encuadre",
+      "fragmento": "resta importancia al hecho de que el alto tribunal considerara probado –aunque él lo negara– que el exfiscal general filtró información confidencial",
+      "explicacion": "Atribuye al Gobierno una intención («restar importancia») como si fuera un hecho; lo neutro sería exponer su argumento y la sentencia por separado."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "El Gobierno en funciones indulta parcialmente al exfiscal general García Ortiz y al maquinista del Alvia",
+      "fuente": "Ara",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "obviando que el líder del PP, Alberto Núñez Feijóo, había reclamado a Sánchez que no tomara esta decisión",
+      "explicacion": "Imputa al Gobierno que «obvia» un dato; es una valoración del medio presentada como hecho."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox pactan la presidencia del Congreso y el Senado; el PSOE cede puestos en las mesas a ERC y Frente Amplio",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El primer 'pacto de sillones'",
+      "explicacion": "Expresión despectiva para un reparto de cargos parlamentarios; lo neutro sería «acuerdo sobre las presidencias y las mesas»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox pactan la presidencia del Congreso y el Senado; el PSOE cede puestos en las mesas a ERC y Frente Amplio",
+      "fuente": "elDiario.es",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "los ultras volverán a tener presencia en las mesas",
+      "explicacion": "«Ultras» es un término despectivo; la etiqueta neutra habitual sería «extrema derecha» o «Vox»."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "PP y Vox pactan la presidencia del Congreso y el Senado; el PSOE cede puestos en las mesas a ERC y Frente Amplio",
+      "fuente": "Ara",
+      "tipo": "omision",
+      "fragmento": "Ahora bien, esto supone que el Frente Amplio se quede sin representación en la mesa del Congreso",
+      "explicacion": "Sin sesgo claro; no procede."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "La negociación del nuevo estatus vasco pierde impulso con el cambio de Gobierno en Madrid",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Atribuir la valoración en el titular: «Según Berria, la negociación del nuevo estatus vasco pierde impulso con el cambio de Gobierno en Madrid»."
+      },
+      {
+        "frase": "El efecto es sobre todo simbólico: la pena solo le impedía ser fiscal general y hoy trabaja en la Fiscalía del Supremo.",
+        "tipo": "opinion_como_hecho",
+        "sugerencia": "Presentar solo los hechos (la inhabilitación le impedía ejercer como fiscal general; actualmente trabaja en la Fiscalía del Supremo) o atribuir la valoración de «simbólico» a una fuente."
+      },
+      {
+        "frase": "Junts y el PNV, tradicionalmente próximos al mundo empresarial",
+        "tipo": "encuadre",
+        "sugerencia": "Eliminar la caracterización, que sugiere un motivo para su voto, o atribuirla a una fuente concreta."
+      },
+      {
+        "frase": "Surgen tras el escándalo de Nvidia",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "Usar una descripción factual: «Surgen tras la revelación de la relación del consejero delegado de Nvidia con una mujer sospechosa de espiar para China»."
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "**La negociación del nuevo estatus vasco pierde impulso con el cambio de Gobierno en Madrid**",
+        "reemplazo": "**Según Berria, la negociación del nuevo estatus vasco pierde impulso con el cambio de Gobierno en Madrid**",
+        "aplicada": true
+      },
+      {
+        "original": "El efecto es sobre todo simbólico: la pena solo le impedía ser fiscal general y hoy trabaja en la Fiscalía del Supremo.",
+        "reemplazo": "La inhabilitación le impedía ejercer como fiscal general, y hoy trabaja en la Fiscalía del Supremo.",
+        "aplicada": true
+      },
+      {
+        "original": "Junts y el PNV, tradicionalmente próximos al mundo empresarial, se han inclinado",
+        "reemplazo": "Junts y el PNV se han inclinado",
+        "aplicada": true
+      },
+      {
+        "original": "Surgen tras el escándalo de Nvidia, el principal fabricante de estos chips, cuyo consejero delegado, Jensen Huang, reveló una relación con una mujer sospechosa de espiar para China.",
+        "reemplazo": "Surgen tras la revelación por parte de Jensen Huang, consejero delegado de Nvidia, el principal fabricante de estos chips, de una relación con una mujer sospechosa de espiar para China.",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

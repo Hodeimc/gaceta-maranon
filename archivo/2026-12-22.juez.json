@@ -1,0 +1,44 @@
+{
+  "fecha": "2026-12-22",
+  "metricas": {
+    "palabras": 1642,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 1,
+    "titulares_recogidos": 702,
+    "fuentes_usadas": 18,
+    "regiones_usadas": 13,
+    "texto_completo_pct": 92,
+    "repetidos_descartados": [
+      "La OMS alerta de que combatir el ébola en el Congo es casi imposible por la violencia armada",
+      "Oleada de ciberataques en España y Europa: DGT, Renfe, Caixa Geral y alerta del BCE",
+      "EE.UU. intensifica las amenazas militares contra Cuba",
+      "La UE envía expertos a Serbia para investigar la explosión de la fábrica de explosivos Prva Iskra",
+      "Casi 4.000 menores no acompañados, atrapados en Ceuta",
+      "Tubos Reunidos recibe dos ofertas, ambas limitadas a la planta de Trapagaran"
+    ],
+    "seguimientos": 3,
+    "alertas_sesgo": 11,
+    "problemas_neutralidad": 4,
+    "correcciones_aplicadas": 4,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": [
+      "ASML",
+      "RAS"
+    ]
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 3
+    },
+    "mejoras": [
+      "Variedad: las principales no encajan con la línea editorial. Hay 3 de España, pero Economía (impuesto a la banca) es también España, así que son 4 en total. La ONU es la única noticia internacional además de Irán y EE. UU. (chips). Faltan África, Asia y América Latina, y la sección internacional queda muy centrada en Irán/EE. UU. Hay además dos noticias de salud en «Buenas noticias», y la del Sorteo de Navidad es sobre todo de servicio.",
+      "Contexto: el Gobierno está «en funciones» y la «Diputación Permanente» se explica en Economía, pero no en la noticia del PP y Vox. Ahí se dice que el Frente Amplio «lidera Ada Colau» sin explicar qué es. En la noticia de Irán, «Jask» y la guerra de febrero se citan sin ubicar ni aclarar quién ataca a quién. En el titular del Alvia, «indulta también al maquinista» da por sabido el caso.",
+      "Neutralidad: en la noticia de Irán se reproduce el «fallido intento de invasión» como versión iraní, pero no se recoge la versión de EE. UU. ni se confirma de forma independiente. En la del indulto, la cita de Ayuso («régimen autoritario») no está contrapesada con la de otra voz crítica o favorable, y el titular «rebaja» es neutro. En la noticia de las exportaciones de chips, «relación con una mujer sospechosa de espiar» necesita más atribución."
+    ]
+  }
+}
