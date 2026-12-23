@@ -1,0 +1,106 @@
+{
+  "fecha": "2026-12-23",
+  "alertas": [
+    {
+      "tema": 1,
+      "titulo_tema": "Se constituyen las Cortes con Cayetana Álvarez de Toledo al frente del Congreso y Pedro Rollán en el Senado",
+      "fuente": "infoLibre",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "aparta del Gobierno a su \"verso suelto\" y le entrega el poder de arbitrar el Congreso",
+      "explicacion": "El titular da por hecho que Feijóo la \"aparta\" y le \"entrega poder\"; lo neutro sería decir que el PP la propone para presidir el Congreso."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Se constituyen las Cortes con Cayetana Álvarez de Toledo al frente del Congreso y Pedro Rollán en el Senado",
+      "fuente": "infoLibre",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "evidencia hasta qué punto el líder del PP está dispuesto a prolongar la estrategia de confrontación con la izquierda",
+      "explicacion": "Interpretación de las intenciones de Feijóo presentada como hecho, sin atribuirla a nadie."
+    },
+    {
+      "tema": 1,
+      "titulo_tema": "Se constituyen las Cortes con Cayetana Álvarez de Toledo al frente del Congreso y Pedro Rollán en el Senado",
+      "fuente": "Ara",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "se ha convertido en el azote parlamentario del ministro de Justicia",
+      "explicacion": "Expresión valorativa; la versión neutra sería que ha sido una de las principales críticas del ministro."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "El Supremo confirma la condena a Luis Rubiales por el beso a Jenni Hermoso, con un voto particular discrepante",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "los jueces que empatizan más con los agresores que con las víctimas",
+      "explicacion": "Atribuye como hecho una motivación (empatía con agresores) al magistrado discrepante; la versión neutra describiría su argumentación jurídica sin juzgar sus intenciones."
+    },
+    {
+      "tema": 2,
+      "titulo_tema": "El Supremo confirma la condena a Luis Rubiales por el beso a Jenni Hermoso, con un voto particular discrepante",
+      "fuente": "elDiario.es",
+      "tipo": "opinion_como_hecho",
+      "fragmento": "Obvia, por tanto, esa cultura de la violación de la que tanto hemos hablado en los últimos años",
+      "explicacion": "Presenta como hecho una tesis ideológica y una valoración sobre el juez, sin atribuirla ni distinguirla de la información."
+    },
+    {
+      "tema": 4,
+      "titulo_tema": "Zapatero, imputado por cuatro delitos en la investigación sobre el rescate de Plus Ultra",
+      "fuente": "20minutos",
+      "tipo": "lenguaje_cargado",
+      "fragmento": "El año de la caída de Zapatero: de faro moral de la izquierda",
+      "explicacion": "El titular usa un marco valorativo («caída», «faro moral») en vez de describir la imputación; también se usan «mordidas» y «testaferro» pese a ser presuntos."
+    }
+  ],
+  "auditoria": {
+    "neutral": false,
+    "problemas": [
+      {
+        "frase": "Euskadi lidera el gasto por alumno pese a sus malos resultados en PISA",
+        "tipo": "encuadre",
+        "sugerencia": "Euskadi lidera el gasto por alumno y su puntuación en PISA bajó 47 puntos en comprensión lectora"
+      },
+      {
+        "frase": "Pese a ello, en el último informe PISA",
+        "tipo": "encuadre",
+        "sugerencia": "En el último informe PISA, ... (evitar establecer una relación causal implícita entre gasto y resultados)"
+      },
+      {
+        "frase": "una situación sin precedentes entre los presidentes de la democracia, según 20minutos",
+        "tipo": "encuadre",
+        "sugerencia": "Mantener la atribución clara o eliminar el énfasis; indicar solo que está investigado por la Audiencia Nacional"
+      },
+      {
+        "frase": "esas joyas le costaron una imputación por fraude fiscal y contrabando",
+        "tipo": "lenguaje_cargado",
+        "sugerencia": "por esas joyas fue imputado por presuntos delitos de fraude fiscal y contrabando"
+      },
+      {
+        "frase": "Zapatero cierra el año investigado por cuatro delitos en el caso Plus Ultra",
+        "tipo": "encuadre",
+        "sugerencia": "Zapatero está investigado por presuntos delitos en el caso Plus Ultra"
+      }
+    ],
+    "correcciones": [
+      {
+        "original": "Euskadi lidera el gasto por alumno pese a sus malos resultados en PISA",
+        "reemplazo": "Euskadi lidera el gasto por alumno y su puntuación en PISA bajó 47 puntos en comprensión lectora",
+        "aplicada": true
+      },
+      {
+        "original": "Pese a ello, en el último informe PISA",
+        "reemplazo": "En el último informe PISA",
+        "aplicada": true
+      },
+      {
+        "original": "una situación sin precedentes entre los presidentes de la democracia, según 20minutos",
+        "reemplazo": "según 20minutos, algo sin precedentes entre los presidentes de la democracia",
+        "aplicada": true
+      },
+      {
+        "original": "esas joyas le costaron una imputación por fraude fiscal y contrabando",
+        "reemplazo": "por esas joyas fue imputado por presuntos delitos de fraude fiscal y contrabando",
+        "aplicada": true
+      }
+    ],
+    "repeticiones": []
+  }
+}

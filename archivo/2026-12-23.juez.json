@@ -1,0 +1,39 @@
+{
+  "fecha": "2026-12-23",
+  "metricas": {
+    "palabras": 1506,
+    "noticias": 8,
+    "breves": 2,
+    "buenas_noticias": 2,
+    "temas_conflicto": 2,
+    "titulares_recogidos": 703,
+    "fuentes_usadas": 17,
+    "regiones_usadas": 11,
+    "texto_completo_pct": 100,
+    "repetidos_descartados": [
+      "PP y Vox negocian el Gobierno: Vox garantiza la investidura de Feijóo, pero sin acuerdo programático ni decisión sobre entrar en el Ejecutivo",
+      "Sánchez concede un indulto parcial al exfiscal general Álvaro García Ortiz",
+      "El Congreso de EE. UU. aprueba nuevos controles a la exportación de chips de IA y China amenaza con represalias",
+      "Sjögren, enfermedad autoinmune poco comprendida, recibe por primera vez un tratamiento"
+    ],
+    "seguimientos": 1,
+    "alertas_sesgo": 6,
+    "problemas_neutralidad": 5,
+    "correcciones_aplicadas": 4,
+    "fuentes_caidas": [],
+    "siglas_sin_explicar": []
+  },
+  "evaluacion": {
+    "puntuaciones": {
+      "claridad": 4,
+      "contexto": 4,
+      "neutralidad": 4,
+      "variedad": 4
+    },
+    "mejoras": [
+      "Cortes: faltan los datos básicos de las elecciones del 29 de noviembre. No se dice quién ganó ni cuántos escaños suman PP y Vox frente a la mayoría absoluta (176). Sin eso, «132 y 52 diputados» no dice si la investidura de Feijóo está asegurada. El detalle de que su nombre «sonaba para Exteriores» sobra.",
+      "Zapatero: «algo sin precedentes entre los presidentes de la democracia» queda ambiguo, porque no se sabe si lo dice 20minutos o es un hecho. Habría que atribuirlo con claridad o quitarlo. El párrafo mezcla «investigado» e «imputado» y la cronología de las joyas (mayo, «semanas después») se lee con dificultad.",
+      "Cuba e Irán: dan por sabido el contexto. «Ese mismo mes» (enero) está lejos del dato al que se refiere, y no se explica el «conflicto militar» entre Irán y EE. UU. desde febrero. En el texto de Euskadi sobre PISA falta el año del informe. El titular, que opone gasto alto y caída en PISA, sugiere una paradoja que la noticia no demuestra."
+    ]
+  }
+}
